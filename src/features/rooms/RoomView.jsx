@@ -1,13 +1,16 @@
+import { useState } from 'react'
 import Card from '../../components/Card'
 import useNow from '../../hooks/useNow'
 import { getMemberTiming, isMemberOnline, secondsBetween, startOfLocalDay } from '../../lib/studyTime'
 import InviteCodePanel from './InviteCodePanel'
 import ParticipantCard from './ParticipantCard'
+import RoomChat from './RoomChat'
 import StudyControls from './StudyControls'
 import './RoomView.css'
 
 function RoomView({ userId, studyRoom }) {
   const { room, members, myState, clockOffset, liveStatus, busy } = studyRoom
+  const [chatOpen, setChatOpen] = useState(true)
   const now = useNow(1000)
   const serverNowMs = now + clockOffset
   const dayStartMs = startOfLocalDay(now) + clockOffset
@@ -66,9 +69,20 @@ function RoomView({ userId, studyRoom }) {
             {liveStatus === 'offline' && 'Anlık güncelleme bağlantısı kurulamadı; bilgiler 30 saniyede bir yenileniyor.'}
           </p>
         </div>
-        <button type="button" className="room-button" disabled={busy} onClick={handleLeave}>
-          Lobiden ayrıl
-        </button>
+        <div className="room-view-actions">
+          <button
+            type="button"
+            className="room-button"
+            aria-expanded={chatOpen}
+            aria-controls="room-chat-panel"
+            onClick={() => setChatOpen((open) => !open)}
+          >
+            {chatOpen ? 'Sohbeti gizle' : 'Sohbeti aç'}
+          </button>
+          <button type="button" className="room-button" disabled={busy} onClick={handleLeave}>
+            Lobiden ayrıl
+          </button>
+        </div>
       </Card>
 
       {studyRoom.notice && (
@@ -86,7 +100,7 @@ function RoomView({ userId, studyRoom }) {
         </p>
       )}
 
-      <div className="room-view-grid">
+      <div className={`room-view-grid${chatOpen ? ' room-view-grid--chat' : ''}`}>
         <div className="room-view-side">
           <StudyControls
             status={myState.status}
@@ -132,6 +146,18 @@ function RoomView({ userId, studyRoom }) {
             </ul>
           )}
         </Card>
+
+        {/* Panel kapalıyken de bağlı kalır: yeni mesaj sinyali yalnızca işaretlenir, sorgu yapılmaz. */}
+        <div id="room-chat-panel" className="room-view-chat" hidden={!chatOpen}>
+          <RoomChat
+            key={room.id}
+            roomId={room.id}
+            userId={userId}
+            subscribeChat={studyRoom.subscribeChat}
+            isOpen={chatOpen}
+            onClose={() => setChatOpen(false)}
+          />
+        </div>
       </div>
     </div>
   )

@@ -1,21 +1,14 @@
 import Avatar from '../../components/Avatar'
+import { avatarToneFor } from '../../lib/avatarTone'
 import { formatMinutes } from '../../lib/format'
 import { STUDY_STATUS_LABELS, formatClock } from '../../lib/studyTime'
-
-const AVATAR_TONES = ['sage', 'primary', 'wood']
-
-function toneFor(userId) {
-  let sum = 0
-  for (const char of userId) sum += char.charCodeAt(0)
-  return AVATAR_TONES[sum % AVATAR_TONES.length]
-}
 
 function ParticipantCard({ member, isMe, isOwner, displayStatus, currentSeconds, todaySeconds }) {
   const showTimer = displayStatus === 'focus' || displayStatus === 'break'
 
   return (
     <li className={`participant-card${isMe ? ' participant-card--me' : ''}`}>
-      <Avatar name={member.displayName} tone={toneFor(member.userId)} size={52} />
+      <Avatar name={member.displayName} tone={avatarToneFor(member.userId)} size={52} />
       <div className="participant-info">
         <p className="participant-name">
           {member.displayName}

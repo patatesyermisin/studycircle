@@ -142,5 +142,7 @@ export async function sendHeartbeat() {
   return mapResult(await rpc('heartbeat'), (data) => ({
     isMember: data.is_member,
     myState: toMyState(data.my_state),
+    // Lobinin son sohbet mesajının numarası (mesaj yoksa veya sohbet migration'ı uygulanmadıysa null).
+    lastMessageId: data.last_message_id == null ? null : Number(data.last_message_id),
   }))
 }

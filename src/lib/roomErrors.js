@@ -13,6 +13,11 @@ const ROOM_MESSAGES = {
   invalid_input: 'Girilen bilgiler geçersiz. Lütfen kontrol edip tekrar dene.',
   not_authenticated: 'Oturumunun süresi dolmuş. Lütfen tekrar giriş yap.',
   not_configured: 'Sunucu bağlantısı yapılandırılmamış.',
+  // Lobi sohbeti
+  empty_message: 'Boş mesaj gönderilemez.',
+  message_too_long: 'Mesaj en fazla 500 karakter olabilir.',
+  rate_limited: 'Çok hızlı mesaj gönderiyorsun. Birkaç saniye bekleyip tekrar dene.',
+  duplicate_message: 'Aynı mesajı az önce gönderdin.',
 }
 
 export function getRoomErrorMessage(error, fallback) {

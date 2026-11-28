@@ -45,7 +45,9 @@ Geliştirme ortamında Node.js v24.20.0 kullanılıyor.
   - `20261128130000_create_study_rooms.sql`: `rooms`, `room_members`, `study_sessions`, `study_intervals`; `private` şemasında `room_invites` (davet kodları) ve `heartbeats` (bağlantı sinyalleri); yazma işlemleri için RPC fonksiyonları.
   - `20261128130100_study_rooms_realtime.sql`: `room_members` / `study_sessions` değişince `room:<id>` özel kanalına "room_changed" broadcast'i gönderen trigger; kanal için `realtime.messages` okuma politikası.
   - `20261128130200_schedule_stale_cleanup.sql`: `pg_cron` ile dakikada bir kopmuş oturum/üyelik temizliği (önce pg_cron eklentisi etkinleştirilmeli).
-- **Henüz yok:** Arkadaşlık ve mesajlaşma tabloları; şifre sıfırlama.
+- **Lobi sohbeti (kullanıcı tarafından uygulandı, 2026-11-28):**
+  - `20261128140000_create_room_chat.sql`: `room_messages` tablosu (düz metin, en fazla 500 karakter), `send_room_message` / `get_room_messages` RPC'leri, mevcut `room:<id>` kanalına "chat_message" sinyali gönderen trigger, günde bir çalışan mesaj temizliği (`pg_cron`, `studycircle-cleanup-chat`).
+- **Henüz yok:** Arkadaşlık tabloları; özel mesajlaşma; şifre sıfırlama.
 
 ### Planlanan (henüz kurulmadı)
 
@@ -66,12 +68,12 @@ Durum etiketleri:
 | Çalışma lobisi oluşturma | Çalışıyor (backend) | Herkese açık veya davetli; kapasite 2–20; kurucu otomatik üye. İki hesapla manuel test edildi (2026-11-28) |
 | Lobilere katılma ve ayrılma | Çalışıyor (backend) | Açık lobi listesi ve arama, davet koduyla katılma, kapasite ve tek aktif lobi sunucuda kontrol edilir. Manuel test edildi; eşzamanlı kapasite testi yapılmadı |
 | Katılımcıları anlık görme | Çalışıyor (backend) | Supabase Realtime: veritabanından gönderilen "yenile" sinyali (özel kanal) + RPC ile güncel durum. Bağlantısı kopan katılımcıda "Bağlantı yok" öncelikli gösterilir |
-| Arkadaş ekleme | Demo | Ana sayfada 3 demo arkadaş ve durumları gösteriliyor; ekleme işlevi yok. Sohbetten sonra geliştirilecek |
-| Grup içi mesajlaşma (canlı lobi sohbeti) | Başlanmadı | Temel özellik; sıradaki geliştirme görevi (kullanıcı kararı, 2026-11-28) |
+| Arkadaş ekleme | Demo | Ana sayfada 3 demo arkadaş ve durumları gösteriliyor; ekleme işlevi yok. Sohbetten sonra geliştirilecek (kapsam aşağıda) |
+| Grup içi mesajlaşma (canlı lobi sohbeti) | Çalışıyor (backend) | Temel özellik. Lobi üyeleri arasında gerçek zamanlı, kalıcı, düz metin sohbet; açılıp kapanan panel; spam engeli. İki hesapla 10 manuel test başarılı (2026-11-28). Otomatik temizlik, doğrudan API güvenliği, eşzamanlı gönderim ve bağlantı kesintisi testleri yapılmadı |
 | Çalışma sayacı | Çalışıyor (backend) | Kişisel sayaç: Hazırlanıyor / Çalışıyor / Molada; süreler sunucu zaman damgalarından; geçmiş kalıcı. Manuel test edildi |
+| Günlük seri ve kişisel ilerleme | Demo | Haftalık grafik ve 5 günlük seri örnek veridir; gerçek hesaplama yok |
 
 Lobi sisteminde doğrudan API güvenlik testleri (RLS/RPC yetki denemeleri) ve eşzamanlı kapasite testleri henüz yapılmadı.
-| Günlük seri ve kişisel ilerleme | Demo | Haftalık grafik ve 5 günlük seri örnek veridir; gerçek hesaplama yok |
 
 ### Backend ile Çalışan İşlevler (Supabase Auth)
 
@@ -111,13 +113,22 @@ Lobi sisteminde doğrudan API güvenlik testleri (RLS/RPC yetki denemeleri) ve e
 5. Çalışma ve mola durumları
 6. Arkadaş ekleme
 
-**Sonraki aşamalara bırakıldı:** Günlük seri, ustalık sistemi, Türkiye Çalışma Ormanı haritası.
+**Sonraki aşamalara bırakıldı:** Günlük seri, ustalık sistemi.
 
 İlk beş madde tamamlandı: SQL kullanıcı tarafından uygulandı, iki hesaplı manuel testler başarılı. Doğrudan API güvenlik testleri ve eşzamanlı kapasite testleri henüz yapılmadı.
 
-**Öncelik değişikliği (kullanıcı kararı, 2026-11-28):** Canlı lobi sohbeti (grup sohbeti) artık StudyCircle'ın temel özelliklerinden biridir ve **sıradaki geliştirme görevidir** (henüz başlanmadı; ayrıntılar o görevde kararlaştırılacak). Arkadaşlık sistemi sohbetten sonra gelecek.
+**Öncelik değişikliği (kullanıcı kararı, 2026-11-28):** Canlı lobi sohbeti (grup sohbeti) artık StudyCircle'ın temel özelliklerinden biridir. Tamamlandı: SQL uygulandı, iki hesaplı manuel testler başarılı.
 
-**Kapsam dışı (sonraki aşamalar):** Ustalık seviyeleri, rozet ve ödüller, Türkiye Çalışma Ormanı haritası, Vercel deployment.
+**Sıradaki geliştirme (kullanıcı kararı, 2026-11-28):** arkadaşlık ve profil özelleştirme sistemi (kapsam aşağıda). Henüz başlanmadı.
+
+**Ürün kararı değişikliği (kullanıcı kararı, 2026-11-28; henüz kodlanmadı):**
+
+- **Türkiye Çalışma Ormanı haritası iptal edildi.** Geliştirilmeyecek.
+- **Arkadaşlık aşamasında** şunlar geliştirilecek: profil görüntüleme, profil özelleştirme, avatar, biyografi ve isteğe bağlı ülke seçimi. Ayrıntılar (avatar yükleme mi seçim mi, biyografi uzunluğu, ülke listesinin görünürlüğü vb.) o aşamada kararlaştırılacak. Küçük yaştaki kullanıcılar için gizlilik ilkesi (DESIGN.md §10) geçerlidir: ülke isteğe bağlıdır, kesin konum istenmez.
+
+**Lobi sohbetinde bu aşamada yapılmayanlar (kullanıcı kararı):** okunmamış mesaj sayacı, yazıyor göstergesi, okundu bilgisi, mesaj düzenleme/silme, özel mesajlaşma, sesli sohbet, dosya gönderme.
+
+**Kapsam dışı (sonraki aşamalar):** Ustalık seviyeleri, rozet ve ödüller, Vercel deployment.
 
 ### Kesinleşmiş Lobi Kararları (kullanıcı kararı, 2026-11-28)
 
@@ -137,6 +148,7 @@ Ayrıntılar: DESIGN.md §7.1.
 - Dinamik avatarlar
 - Gerçek zamanlı kullanıcı takibi
 - Odaklanma sayacı (çalışma sayacıyla ilişkisi henüz netleşmedi)
+- Lobi sohbetinde resim ve PDF paylaşımı (kullanıcı notu, 2026-11-28; depolama, boyut sınırı, güvenlik ve moderasyon kararları gerekecek)
 
 ## Sayfalar
 
@@ -194,6 +206,13 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | 2026-11-28 | Katılımcı kartında bağlantı durumu önceliklidir: son sinyali 100 sn'den eski olan katılımcı, oturumu zaman aşımıyla kapanmış ("Hazırlanıyor") olsa bile "Bağlantı yok" gösterilir (kullanıcının manuel testinde bulunan sorun). |
 | 2026-11-28 | Realtime yetki önbelleği: kanal yetkisi bağlantı süresince önbellekte kalabilir; lobiden ayrılan ve kanalı kapatmayan bir istemci bir süre daha "room_changed" sinyali alabilir. Sinyal yalnızca lobi kimliği taşıdığı ve lobi verileri aktif üyelik gerektiren RPC'lerle okunduğu için kabul edildi. Uygulama ayrılınca kanalı hemen kapatır. İstemciler kanala mesaj gönderemez. |
 | 2026-11-28 | Çalışma geçmişi `study_intervals` tablosunda UTC başlangıç/bitiş olarak saklanır; günlük toplam, istemcinin gönderdiği yerel gün başlangıcına göre sunucuda hesaplanır. İleride seri, haftalık grafik ve ustalık hesapları bu tablodan yapılacak. |
+| 2026-11-28 | Lobi sohbeti veri modeli: `public.room_messages` (id, room_id, user_id, body ≤ 500, created_at). RLS açık, politika ve tablo izni yok; okuma/yazma yalnızca `get_room_messages` ve `send_room_message` RPC'leriyle (security definer, `auth.uid()`, aktif üyelik kontrolü). Üyelik kontrolü mevcut `room_members_one_active_room` indeksini kullanır; sohbet RPC'leri heartbeat veya oturum yazmaz. |
+| 2026-11-28 | Sohbet eşzamanlılığı: `send_room_message` lobi RPC kalıbını izler (`lock_user` → `expire_user_if_stale` → üyelik kontrolü); böylece `leave_room` ile sırayla çalışır ve spam kontrolü paralel isteklerle aşılamaz. INSERT'ten önce lobi başına transaction kilidi (advisory lock 7303) alınır: aynı lobide mesaj numaraları commit sırasıyla atanır, okuyan istemci küçük numaralı geç commit edilmiş mesajı atlamaz. Kilit sırası: kullanıcı (7301) → lobi sohbeti (7303) → rooms satırı. |
+| 2026-11-28 | Sohbet gerçek zamanlılığı: yeni mesajda mevcut `room:<id>` özel kanalına "chat_message" sinyali gönderilir (yalnızca lobi kimliği ve mesaj numarası; içerik yok). Yeni kanal, abonelik veya Realtime politikası eklenmedi. İstemci ilk açılışta son 50 mesajı, sonra yalnızca sunucudan aldığı son numaradan sonrakileri çeker; kendi gönderdiği mesaj bu numarayı ilerletmez. Panel kapalıyken sorgu yapılmaz. Kaçırılan sinyaller için ayrı zamanlayıcı yoktur: mevcut 30 sn'lik `heartbeat` yanıtı lobinin son mesaj numarasını içerir, istemci yalnızca eksik varsa sorgu yapar. |
+| 2026-11-28 | Sohbet geçmişi lobinin tüm aktif üyelerine açıktır: lobiye sonradan katılan kişi son 50 mesajı görür. (Geri alınabilir prototip kararı; yalnızca katıldıktan sonraki mesajları göstermek istenirse `get_room_messages` içinde `joined_at` filtresi eklenir.) |
+| 2026-11-28 | Basit spam engeli (sunucuda): kullanıcı başına 10 sn'de en fazla 5 mesaj; aynı metin 60 sn içinde art arda gönderilemez. Kontroller kullanıcı kilidi (7301) altında yapılır. Metin sunucuda temizlenir (kontrol karakterleri, fazla boş satırlar, baş/son boşluk). |
+| 2026-11-28 | Sohbet saklama süresi: 30 günden eski mesajlar ve 24 saatten uzun süredir kapalı lobilerin mesajları günde bir (`pg_cron`, 03:17 UTC) silinir. Temizlik yalnızca `room_messages` tablosunu siler. |
+| 2026-11-28 | Mesajlar düz metin olarak gösterilir (React metin düğümü, `white-space: pre-wrap`); HTML/Markdown yorumlanmaz. Gönderilen mesaj sunucu onayından sonra listeye eklenir (iyimser güncelleme yok). |
 | 2026-11-28 | Hesaptan bilinçli çıkış: önce `leave_room` çağrılır (çalışma oturumu bitirilir, lobiden ayrılınır; en fazla 4 sn beklenir), ardından hesaptan çıkılır. Ayrılma isteği başarısız olursa çıkış yine denenir; oturum sunucuda 150 sn / 10 dk kuralıyla kapanır. (Önceki "çıkış lobiden ayrılmaz" kararının yerine geçer.) |
 
 ### Görsel Tasarım
@@ -234,7 +253,8 @@ Ayrıntılı liste için `DESIGN.md` §13'e bakın.
 - Supabase veri modeli, tablolar ve RLS politikaları (kullanıcı, lobi, mesaj, arkadaşlık vb.)
 - E-posta doğrulamasının ne zaman zorunlu yapılacağı; şifre sıfırlama, profil düzenleme ve hesap silme akışları
 - Yaşa uygunluk ve küçük yaştaki kullanıcılar için gizlilik kuralları (DESIGN.md §10)
-- Mesajlaşma ve gerçek zamanlı özelliklerin nasıl yapılacağı
+- Sohbet moderasyonu (mesaj bildirme, kurucunun mesaj silmesi, engelleme) — bu aşamada yok
+- Arkadaşlık aşamasının ayrıntıları: avatar biçimi, biyografi uzunluğu, ülke seçiminin görünürlüğü
 - Çalışma sayacının işleyişi (ör. Pomodoro olup olmayacağı)
 - Günlük seri ve ilerlemenin nasıl hesaplanacağı
 - Durum yönetimi yaklaşımı (şu an yalnızca React state ve bir özel hook)

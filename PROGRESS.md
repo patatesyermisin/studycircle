@@ -14,11 +14,17 @@ Kullanıcı profilleri (`profiles`) ve kalıcı hedefler (`goals`) tamamlandı. 
 
 **Gerçek zamanlı çalışma lobileri tamamlandı** (lobi oluşturma/listeleme, katılma/ayrılma, davet kodu, canlı katılımcılar, kişisel çalışma/mola sayacı, kalıcı çalışma geçmişi). Üç SQL migration kullanıcı tarafından Supabase'de uygulandı (`pg_cron` etkin, Realtime "Allow public access" kapalı). İki hesaplı manuel testler başarılı. Doğrudan API güvenlik testleri ve eşzamanlı kapasite testleri **henüz yapılmadı**.
 
-**Sıradaki görev (kullanıcı kararı, 2026-11-28):** canlı lobi sohbeti (grup sohbeti). Sohbet artık temel özelliklerden biri; henüz geliştirilmeye başlanmadı. Arkadaşlık sistemi sohbetten sonra gelecek.
+**Canlı lobi sohbeti tamamlandı** (gerçek zamanlı, kalıcı, düz metin; açılıp kapanan panel; son 50 mesaj + yalnızca yeni mesajları çekme; spam engeli; günlük temizlik). SQL migration kullanıcı tarafından Supabase'de uygulandı; iki hesaplı 10 manuel test başarılı. Otomatik temizliğin gerçekten çalışması, doğrudan API güvenliği, eşzamanlı gönderim ve bağlantı kesintisinde eksik mesaj alma **henüz test edilmedi**.
 
-Kapsam dışı (sonraki aşamalar): arkadaşlık (sohbetten sonra), ustalık, rozet, Türkiye Çalışma Ormanı haritası, Vercel.
+**Sıradaki geliştirme (kullanıcı kararı, 2026-11-28):** arkadaşlık ve profil özelleştirme sistemi. Henüz başlanmadı.
 
-Son başarılı commit: `b8da48f` (Implement persistent user profiles and daily goals).
+**İleride değerlendirilecek (karar verilmedi):** sohbette resim ve PDF paylaşımı.
+
+**Ürün kararı değişikliği (2026-11-28):** Türkiye Çalışma Ormanı haritası iptal edildi. Arkadaşlık aşamasında profil görüntüleme, profil özelleştirme, avatar, biyografi ve isteğe bağlı ülke seçimi geliştirilecek (henüz kodlanmadı).
+
+Kapsam dışı (sonraki aşamalar): arkadaşlık ve profil özelleştirme (sohbetten sonra), ustalık, rozet, Vercel.
+
+Son başarılı commit: `f5b7627` (Implement realtime study rooms and persistent study sessions).
 
 ## Tamamlanan İşler
 
@@ -39,10 +45,52 @@ Son başarılı commit: `b8da48f` (Implement persistent user profiles and daily 
 | 2026-11-28 | Profiller ve kalıcı hedefler: SQL migration'lar + Bugünkü Odak'ın Supabase'e bağlanması (ayrıntılar aşağıda) | `b8da48f` |
 | 2026-11-28 | Bugünkü Odak kartı tasarım düzeltmesi: sabit yükseklik, kaydırılabilir liste (DESIGN.md §15.1) | `b8da48f` |
 | 2026-11-28 | profiles/goals SQL migration'ları kullanıcı tarafından Supabase'de uygulandı | — |
-| 2026-11-28 | Gerçek zamanlı çalışma lobileri: SQL migration'lar + lobi arayüzü + kişisel sayaç (ayrıntılar aşağıda) | (bu commit) |
-| 2026-11-28 | Lobi SQL'i inceleme düzeltmeleri (eşzamanlılık, temizlik, RLS, Realtime, çıkış; ayrıntılar aşağıda) | (bu commit) |
+| 2026-11-28 | Gerçek zamanlı çalışma lobileri: SQL migration'lar + lobi arayüzü + kişisel sayaç (ayrıntılar aşağıda) | `f5b7627` |
+| 2026-11-28 | Lobi SQL'i inceleme düzeltmeleri (eşzamanlılık, temizlik, RLS, Realtime, çıkış; ayrıntılar aşağıda) | `f5b7627` |
 | 2026-11-28 | Lobi migration'ları kullanıcı tarafından Supabase'de uygulandı; iki hesaplı manuel testler başarılı | — |
-| 2026-11-28 | Kopuk katılımcıda "Bağlantı yok" durumunun "Hazırlanıyor" yerine öncelikli gösterilmesi | (bu commit) |
+| 2026-11-28 | Kopuk katılımcıda "Bağlantı yok" durumunun "Hazırlanıyor" yerine öncelikli gösterilmesi | `f5b7627` |
+| 2026-11-28 | Canlı lobi sohbeti: SQL migration + sohbet paneli + inceleme düzeltmeleri (ayrıntılar aşağıda) | (bu commit) |
+| 2026-11-28 | Ürün kararları kaydedildi: Türkiye Çalışma Ormanı haritası iptal; arkadaşlık aşamasının kapsamı (profil, avatar, biyografi, isteğe bağlı ülke) | (bu commit) |
+| 2026-11-28 | Sohbet migration'ı kullanıcı tarafından Supabase'de uygulandı; iki hesaplı 10 manuel test başarılı | — |
+
+### Canlı lobi sohbeti
+
+**SQL migration** (`supabase/migrations/20261128140000_create_room_chat.sql`, kullanıcı tarafından uygulandı; lobi migration'larından sonra, `pg_cron` etkinken):
+
+| Bölüm | İçerik |
+| --- | --- |
+| Tablo | `public.room_messages`: `id` (bigint), `room_id`, `user_id`, `body` (1–500 karakter), `created_at`. Lobi veya profil silinirse mesajlar da silinir |
+| İndeksler | `(room_id, id desc)`: son 50 mesaj, "şu numaradan sonrakiler", kapalı lobi temizliği. `(user_id, id desc)`: spam kontrolü. `(created_at)`: 30 günlük temizlik. `rooms (closed_at) where closed_at is not null`: kapalı lobilerin bulunması |
+| Güvenlik | RLS açık, politika yok; `anon` ve `authenticated` için tablo izni yok. Erişim yalnızca iki RPC ile; ikisi de `auth.uid()` ve aktif üyelik (tek indeks araması) kontrol eder. Yalnızca `authenticated` çalıştırabilir |
+| `send_room_message(room_id, body)` | Metni temizler (kontrol karakterleri, 3+ boş satır, baş/son boşluk), boş/500+ karakteri reddeder, üyeliği kontrol eder, spam kurallarını uygular, kaydeder. Heartbeat yazmaz; oturuma yalnızca bağlantısı kopmuş kullanıcıda (diğer lobi RPC'leri gibi `expire_user_if_stale` ile) dokunur |
+| `get_room_messages(room_id, after_id)` | `after_id` boşsa son 50 mesaj; doluysa yalnızca sonrakiler (en fazla 50; daha fazlaysa en yeni 50 + `reset`) |
+| Spam engeli | 10 sn'de en fazla 5 mesaj; aynı metin 60 sn içinde art arda gönderilemez. Mevcut kullanıcı kilidi (7301) altında yapılır; paralel isteklerle aşılamaz |
+| Eşzamanlılık | `send_room_message` lobi RPC kalıbını izler: `lock_user` → `expire_user_if_stale` → üyelik kontrolü (leave_room ile sırayla çalışır). INSERT'ten önce lobi başına transaction kilidi (7303): aynı lobide mesaj numaraları commit sırasıyla atanır. Kilit sırası: kullanıcı (7301) → lobi sohbeti (7303) → rooms satırı (yabancı anahtar KEY SHARE) |
+| Kaçırılan sinyal | Mevcut `heartbeat` yanıtına `last_message_id` eklendi (dosyada `create or replace`; lobi mantığı aynı). İstemci yalnızca bu numara elindekinden büyükse yeni mesajları çeker |
+| Realtime | `room_messages` INSERT trigger'ı mevcut `room:<id>` kanalına "chat_message" gönderir: yalnızca `room_id` ve `message_id`, içerik yok. Yeni kanal veya politika yok |
+| Temizlik | `private.cleanup_room_messages()`, `pg_cron` görevi `studycircle-cleanup-chat`, her gün 03:17 UTC. 30 günden eski mesajlar + 24 saatten uzun süredir kapalı lobilerin mesajları. Yalnızca `room_messages` silinir |
+
+**Arayüz** (DESIGN.md §15.3): `src/features/rooms/RoomChat.jsx` + `RoomChat.css`, `src/hooks/useRoomChat.js`, `src/lib/chatApi.js`. Lobi ekranında "Sohbeti gizle / aç" butonu. Avatar tonu katılımcı kartıyla ortak (`src/lib/avatarTone.js`).
+
+**İstemci verimliliği:**
+
+- İlk açılışta tek sorgu (son 50 mesaj). Sonra yalnızca bilinen son numaradan sonraki mesajlar alınır.
+- Sinyaldeki mesaj zaten alınmışsa sorgu yapılmaz. Aynı anda tek sorgu çalışır; bu sırada gelen sinyaller tek bir ek sorguda birleşir.
+- Panel kapalıyken sorgu yapılmaz; açılınca kaçırılanlar tek sorguyla alınır. Lobi ekranından çıkınca sohbet sorgusu yapılmaz.
+- Ayrı polling zamanlayıcısı yok. Mevcut 30 sn'lik bağlantı sinyali lobinin son mesaj numarasını getirir; sorgu yalnızca eksik mesaj varsa yapılır. Kanal yeniden bağlanınca (ilk bağlantıda değil) bir kez kontrol edilir.
+- "Son alınan numara" yalnızca sunucu sorgusunun döndürdüğü en büyük numaradır. Kendi gönderdiğin mesaj listeye eklenir ama bu numarayı ilerletmez; araya giren başka mesajlar atlanmaz.
+- Sorgu durumu (son numara, sürmekte olan sorgu, bekleyen kontrol) her effect çalışmasına özeldir; StrictMode veya "Tekrar dene" sonrasında eski bir istek yeni durumu bozamaz.
+- Bellekte en fazla 200 mesaj tutulur.
+- `useStudyRoom` değişikliği: mevcut kanala `chat_message` dinleyicisi, `subscribeChat` ve heartbeat'teki son mesaj numarasının sohbete iletilmesi eklendi; lobi/sayaç mantığı değişmedi.
+
+**İnceleme düzeltmeleri (kullanıcının sohbet SQL incelemesi sonrası, 2026-11-28):**
+
+| # | Sorun | Düzeltme |
+| --- | --- | --- |
+| 1 | Eşzamanlı gönderimde numara sırası ile commit sırası farklılaşabilir; istemci büyük numarayı görüp küçüğü kalıcı olarak atlayabilir | INSERT'ten önce lobi başına transaction kilidi (advisory lock 7303), commit'e kadar. Aynı lobide numaralar commit sırasıyla atanır. `created_at` da kilit altında `clock_timestamp()` ile yazılır |
+| 2 | İstemcide kendi mesajın, alınmamış mesajların atlanmasına yol açabilir; eşzamanlı sorgu durumu | Kendi mesajın son numarayı ilerletmez; son numara yalnızca sunucu sorgusundan gelir. `reset` yanıtında sonradan eklenen kendi mesajların korunur. Sorgu durumu effect çalışmasına özel |
+| 3 | Mesaj gönderme ile lobiden ayrılmanın çakışması | Ayrı sohbet kilidi (7302) kaldırıldı; `send_room_message` mevcut kullanıcı kilidini (`lock_user`) ve `expire_user_if_stale`'i kullanır, üyeliği kilit altında kontrol eder |
+| 4 | Broadcast kaçırılınca eksik mesajlar | `heartbeat` yanıtında lobinin son mesaj numarası; istemci yalnızca eksik varsa sorgu yapar (yeni zamanlayıcı yok) |
 
 ### Gerçek zamanlı çalışma lobileri
 
@@ -456,6 +504,93 @@ Kalıcılık ve güvenlik (Supabase SQL Editor):
 - [ ] Tarayıcı konsolunda (giriş yapmış B ile) `supabase.from('study_sessions').update({ focus_seconds: 99999 })` benzeri doğrudan yazma denemesi reddediliyor (tabloda UPDATE izni yok). Not: uygulama `supabase` nesnesini global yapmıyor; bu test geliştirici araçlarıyla ayrıca hazırlanmalı.
 - [ ] B, üyesi olmadığı davetli lobinin `get_room_state` / `get_room_invite_code` çağrılarında `not_member` hatası alıyor
 
+### Testler — Canlı lobi sohbeti (2026-11-28)
+
+Yapılanlar:
+
+- `npm run lint`: hatasız.
+- `npm run build`: başarılı. CSS 32,8 kB; JS 508 kB / gzip 145 kB. Vite 500 kB uyarısı sürüyor (hata değil).
+- İnceleme düzeltmelerinden sonra: `npm run lint` hatasız, `npm run build` başarılı (JS 508 kB, aynı uyarı).
+
+
+**Kullanıcının Supabase'de yaptıkları (kullanıcı bildirimi, 2026-11-28):**
+
+- `20261128140000_create_room_chat.sql` SQL Editor'da başarıyla uygulandı.
+- Kontrol sorgusu beklenen değerleri verdi: `1`, `true`, `1`, `2`, `1` (tablo, RLS açık, trigger, 2 RPC, cron görevi).
+- İki hesapla yapılan 10 manuel testin tamamı başarılı (işaretli maddeler aşağıda).
+
+**Yapılmadı (başarılı olarak işaretlenmemeli):**
+
+- Otomatik mesaj temizliğinin gerçekten çalışması (`cleanup_room_messages`, `cron.job_run_details`).
+- Doğrudan API güvenlik testleri (üye olmayan hesapla RPC çağrısı, tabloya doğrudan erişim).
+- Eşzamanlı mesaj gönderimi (numara/commit sırası) ve gönderme–ayrılma yarışı.
+- Bağlantı kesintisinde eksik mesajların bağlantı sinyaliyle alınması.
+- Otomatik ekran görüntüsü testi (kullanıcı kararı); görsel kontrol kullanıcıda.
+
+### Manuel kontrol listesi — Canlı lobi sohbeti (iki hesapla, SQL uygulandıktan sonra)
+
+İşaretli maddeler kullanıcının bildirdiği sonuçlardır; bildirilmeyenler işaretsiz bırakıldı.
+
+Uygulama: SQL Editor'da `20261128140000_create_room_chat.sql` dosyasının tamamını çalıştırın. Kontrol sorgusu (veri değiştirmez):
+
+```sql
+select
+  (select count(*) from pg_tables where schemaname = 'public' and tablename = 'room_messages') as tablo,
+  (select relrowsecurity from pg_class where oid = 'public.room_messages'::regclass) as rls_acik,
+  (select count(*) from pg_trigger where tgname = 'room_messages_notify') as trigger,
+  (select count(*) from pg_proc where proname in ('send_room_message', 'get_room_messages')) as rpc,
+  (select count(*) from cron.job where jobname = 'studycircle-cleanup-chat') as cron_gorevi;
+```
+
+Beklenen: `1`, `true`, `1`, `2`, `1`.
+
+Temel mesajlaşma:
+
+- [ ] A ve B aynı lobide; sohbet paneli açık, "Henüz mesaj yok" görünüyor
+- [x] A mesaj gönderiyor, B alıyor (mesaj gönderme ve alma)
+- [x] B'nin ekranında mesaj sayfa yenilemeden (F5 yapmadan) beliriyor
+- [x] Karşılıklı mesajlaşma (A ↔ B)
+- [ ] Kendi mesajın sağda, koyu yeşil balonda, "Sen" ve saatle; karşı tarafınki solda ad, avatar ve saatle (görsel ayrıntı ayrıca bildirilmedi)
+- [ ] Shift+Enter yeni satır ekliyor; satır sonları mesajda korunuyor
+- [ ] Boş veya yalnızca boşluk içeren mesaj gönderilmiyor (buton devre dışı)
+- [ ] 500 karakterden fazla yazılamıyor; sayaç "0 karakter kaldı" gösteriyor
+- [ ] `<b>deneme</b>` veya `<script>` içeren mesaj düz metin olarak görünüyor, yorumlanmıyor
+- [ ] Çok uzun tek kelime (ör. 200 harf) balondan taşmıyor
+
+Geçmiş ve verimlilik:
+
+- [x] F5 sonrası mesaj geçmişi korunuyor
+- [x] Sohbet paneli açılıp kapanıyor
+- [x] Panel kapalıyken gelen mesajlar panel tekrar açılınca görünüyor
+- [ ] 60'tan fazla mesaj varken ilk açılışta yalnızca son 50 görünüyor
+- [ ] Geliştirici araçları → Network: yeni mesaj gelince yalnızca `get_room_messages` çağrısı `p_after_id` dolu olarak gidiyor; geçmiş tekrar istenmiyor
+- [ ] Sohbet gizliyken mesaj gelince ağ isteği yok; panel açılınca tek istekle yeni mesajlar geliyor
+- [ ] Yukarı kaydırıp eski mesaj okurken yeni mesaj gelince konum korunuyor; alttayken en alta kayıyor
+- [ ] A ve B aynı anda birkaç mesaj gönderiyor → iki ekranda da bütün mesajlar aynı sırayla görünüyor, eksik yok
+- [ ] B'nin internetini ~20 sn kes, bu sırada A mesaj göndersin, sonra bağlantıyı aç → mesajlar en geç ~30 sn içinde (bağlantı sinyaliyle) geliyor
+- [ ] Network: bağlantı sinyali (`heartbeat`) sırasında yeni mesaj yoksa `get_room_messages` isteği gitmiyor
+
+Spam ve yetki:
+
+- [x] 10 sn içinde 5 mesaj sınırı çalışıyor
+- [x] Aynı mesajın art arda gönderilmesi engelleniyor
+- [ ] B lobiden ayrılınca B'nin ekranında sohbet kapanıyor; A'nın mesajları B'ye gelmiyor
+- [ ] B bir sekmede "Lobiden ayrıl", hemen ardından diğer sekmede mesaj gönder → mesaj reddediliyor ("Bu lobinin üyesi değilsin")
+- [ ] Lobide olmayan bir hesap (C) tarayıcı konsolundan `get_room_messages` / `send_room_message` çağırınca `not_member` alıyor (geliştirici araçlarıyla ayrıca hazırlanmalı)
+- [ ] C, `room_messages` tablosunu doğrudan okuyamıyor/yazamıyor (izin hatası)
+
+Düzen ve mevcut özellikler:
+
+- [x] Sohbet sırasında çalışma sayacı düzgün ilerliyor
+- [x] Mola sırasında sohbet çalışmaya devam ediyor
+- [ ] 1440px: üç sütun; 1024px: sohbet katılımcıların altında; 390px: tek sütun, yazma alanı rahat kullanılıyor
+- [ ] Klavye ile Tab: "Sohbeti gizle/aç" → mesaj listesi → metin kutusu → Gönder; odak görünür
+
+Temizlik (SQL Editor, isteğe bağlı):
+
+- [ ] `select private.cleanup_room_messages();` hata vermeden bir sayı döndürüyor; `study_sessions`, `study_intervals`, `goals`, `profiles` satır sayıları değişmiyor
+- [ ] Ertesi gün `select status, start_time from cron.job_run_details where command like '%cleanup_room_messages%' order by start_time desc limit 1;` → `succeeded`
+
 ### Manuel kontrol listesi — Profiller ve hedefler
 
 İşaretli maddeler kullanıcının bildirdiği sonuçlardır. Kullanıcı kalıcı hedef sisteminin bütün manuel testlerinin başarılı olduğunu bildirdi; profil trigger'ına özgü maddeler için ayrı sonuç bildirilmedi, bu yüzden işaretsiz bırakıldı.
@@ -502,6 +637,12 @@ Bugünkü Odak tasarımı:
 - Mobilde menü yatay kaydırmalı; tüm öğeler ilk bakışta görünmüyor. Nihai mobil navigasyon kararı bekliyor.
 - `src/assets/` boş; git tarafından takip edilmiyor.
 - Lobi sisteminde doğrudan API güvenlik testleri ve eşzamanlı kapasite testleri yapılmadı.
+- Lobi sohbetinde otomatik temizlik, doğrudan API güvenliği, eşzamanlı gönderim ve bağlantı kesintisinde eksik mesaj alma test edilmedi.
+- Sohbette moderasyon yok: mesaj bildirme, silme, engelleme ve kurucu yetkisi bulunmuyor.
+- Lobiye sonradan katılan kişi, katılmadan önce yazılmış son 50 mesajı görür (geri alınabilir prototip kararı).
+- Her sohbet mesajı Supabase'in `realtime.messages` tablosuna bir sinyal satırı yazar (Supabase tarafından birkaç gün içinde temizlenir; uygulama yönetmez).
+- Sohbet, lobi ekranından çıkınca kapanır; ana sayfaya geçip dönünce son 50 mesaj yeniden yüklenir.
+- JS paketi 508 kB'a çıktı (Vite 500 kB uyarısı).
 - Lobi kurucusunun ek yetkisi yok (lobi düzenleme, üye çıkarma); kurucu ayrılınca lobi diğer üyelerle devam eder, kuruculuk devredilmez.
 - Davet kodu yenilenemiyor/iptal edilemiyor.
 - Zamanlanmış temizlik `pg_cron` eklentisine bağlı; 3. migration uygulanmazsa temizlik yalnızca RPC çağrılarında yapılır ve kimse işlem yapmazsa kopmuş oturum veritabanında "active" kalır (süre hesabı yine son sinyal anına göre yapılır).
@@ -540,10 +681,13 @@ Supabase için:
 - [x] Çalışma ve mola durumları (kullanıcı tarafından test edildi)
 - [x] Kullanıcı lobi migration'larını uyguladı ve iki hesaplı kontrol listesini yaptı
 - [ ] Lobi doğrudan API güvenlik testleri ve eşzamanlı kapasite testleri
-- [ ] **Sıradaki görev:** canlı lobi sohbeti (grup sohbeti) — temel özellik; henüz başlanmadı
-- [ ] Arkadaş ekleme (sohbetten sonra)
+- [x] Canlı lobi sohbeti (kullanıcı tarafından test edildi)
+- [x] Kullanıcı sohbet migration'ını uyguladı ve iki hesaplı testleri yaptı
+- [ ] Sohbet: otomatik temizlik, doğrudan API güvenliği, eşzamanlı gönderim ve bağlantı kesintisi testleri
+- [ ] **Sıradaki görev:** arkadaşlık ve profil özelleştirme sistemi: arkadaş ekleme, profil görüntüleme, profil özelleştirme, avatar, biyografi, isteğe bağlı ülke seçimi (henüz başlanmadı)
+- [ ] İleride değerlendirilecek: sohbette resim ve PDF paylaşımı (karar verilmedi)
 
-**Sonraki aşamalara bırakılanlar:** günlük seri, ustalık sistemi, Türkiye Çalışma Ormanı haritası.
+**Sonraki aşamalara bırakılanlar:** günlük seri, ustalık sistemi. (Türkiye Çalışma Ormanı haritası iptal edildi.)
 
 Frontend için:
 

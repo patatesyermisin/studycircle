@@ -53,7 +53,26 @@ export default function useStudyRoom() {
   const [reloadToken, setReloadToken] = useState(0)
   const myStateRef = useRef(IDLE_STATE)
   const refreshRef = useRef(() => {})
+  // Sohbet paneli aynı kanalı kullanır; ayrı abonelik açılmaz. Panel bu kümeye dinleyici ekler.
+  const [chatListeners] = useState(() => new Set())
   const roomId = room?.id ?? null
+
+  // messageId: lobide bilinen bir mesaj numarası (yeni mesaj sinyali veya heartbeat'teki son numara);
+  // null ise "kaçırılmış olabilecek mesajları kontrol et" (kanal yeniden bağlandığında).
+  const emitChat = useCallback(
+    (messageId) => {
+      chatListeners.forEach((listener) => listener(messageId))
+    },
+    [chatListeners],
+  )
+
+  const subscribeChat = useCallback(
+    (listener) => {
+      chatListeners.add(listener)
+      return () => chatListeners.delete(listener)
+    },
+    [chatListeners],
+  )
 
   const applyMyState = useCallback((next) => {
     if (!next) return
@@ -117,6 +136,8 @@ export default function useStudyRoom() {
 
   // Canlı kanal: veritabanı, lobide bir üyelik veya oturum değiştiğinde "room_changed" sinyali
   // gönderir (yalnızca lobi kimliği). Sinyal alınınca durum get_room_state ile yeniden okunur.
+  // Yeni sohbet mesajında "chat_message" sinyali gelir (yalnızca mesaj numarası, içerik yok);
+  // sohbet paneli yeni mesajları kendisi çeker.
   // Presence kullanılmaz; çevrim içi bilgisi sunucudaki bağlantı sinyalinden hesaplanır.
   useEffect(() => {
     if (!roomId || !supabase) return undefined
@@ -124,6 +145,7 @@ export default function useStudyRoom() {
     let active = true
     let channel = null
     let refreshTimer = null
+    let subscribedBefore = false
 
     const scheduleRefresh = () => {
       clearTimeout(refreshTimer)
@@ -142,11 +164,19 @@ export default function useStudyRoom() {
 
       channel
         .on('broadcast', { event: 'room_changed' }, scheduleRefresh)
+        .on('broadcast', { event: 'chat_message' }, ({ payload }) => {
+          const messageId = Number(payload?.message_id)
+          emitChat(Number.isFinite(messageId) ? messageId : null)
+        })
         .subscribe((state) => {
           if (!active) return
           if (state === 'SUBSCRIBED') {
             setLiveStatus('live')
             scheduleRefresh()
+            // Kanal YENİDEN bağlandıysa arada kaçırılan mesajlar bir kez kontrol edilir.
+            // İlk bağlantıda gerek yok: sohbet ilk açılışta son mesajları zaten yükler.
+            if (subscribedBefore) emitChat(null)
+            subscribedBefore = true
           } else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT' || state === 'CLOSED') {
             setLiveStatus('offline')
           }
@@ -161,7 +191,7 @@ export default function useStudyRoom() {
       clearTimeout(refreshTimer)
       if (channel) supabase.removeChannel(channel)
     }
-  }, [roomId])
+  }, [roomId, emitChat])
 
   // Bağlantı sinyali: oturumun ve üyeliğin canlı tutulması. Sekme görünür olduğunda hemen gönderilir.
   useEffect(() => {
@@ -180,6 +210,9 @@ export default function useStudyRoom() {
       applyMyState(data.myState)
       // Canlı bağlantı kurulamadıysa katılımcılar bu yolla düzenli güncellenir.
       refreshRef.current()
+      // Sohbet için ayrı zamanlayıcı yoktur. Bağlantı sinyali lobinin son mesaj numarasını döndürür;
+      // sohbet yalnızca bu numara elindekinden büyükse (sinyal kaçırıldıysa) yeni mesajları çeker.
+      emitChat(data.lastMessageId ?? 0)
     }
 
     const intervalId = setInterval(beat, HEARTBEAT_INTERVAL_MS)
@@ -197,7 +230,7 @@ export default function useStudyRoom() {
       document.removeEventListener('visibilitychange', handleVisible)
       window.removeEventListener('online', beat)
     }
-  }, [roomId, applyMyState, reload])
+  }, [roomId, applyMyState, reload, emitChat])
 
   async function run(action, fallbackMessage) {
     setActionError('')
@@ -294,7 +327,8 @@ export default function useStudyRoom() {
     startFocus,
     startBreak,
     endSession,
-    dismissNotice: () => setNotice(''),
+    subscribeChat,
+    dismissNotice:() => setNotice(''),
     clearActionError: () => setActionError(''),
   }
 }

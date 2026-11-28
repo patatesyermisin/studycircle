@@ -21,9 +21,9 @@ Bu dosya, StudyCircle üzerinde çalışan Claude Code (ve diğer geliştiricile
 - **Tür:** Tek sayfalık uygulama (SPA), React + Vite.
 - **Dil:** JavaScript (TypeScript kullanılmıyor).
 - **Stil:** Düz CSS (CSS framework'ü yok).
-- **Backend:** Supabase (`src/lib/supabaseClient.js`). Auth (e-posta + şifre), PostgreSQL tabloları `profiles`, `goals` ve çalışma lobileri (`rooms`, `room_members`, `study_sessions`, `study_intervals`; `private` şemasında `room_invites`, `heartbeats`). Realtime: lobi başına `room:<id>` özel kanalı; veritabanı trigger'ı yalnızca "room_changed" sinyali gönderir, veri her zaman RPC ile okunur. Presence ve `postgres_changes` kullanılmaz.
+- **Backend:** Supabase (`src/lib/supabaseClient.js`). Auth (e-posta + şifre), PostgreSQL tabloları `profiles`, `goals` ve çalışma lobileri (`rooms`, `room_members`, `study_sessions`, `study_intervals`; `private` şemasında `room_invites`, `heartbeats`). Lobi sohbeti: `room_messages` (yalnızca `get_room_messages` / `send_room_message` RPC'leriyle erişilir). Realtime: lobi başına `room:<id>` özel kanalı; veritabanı trigger'ları yalnızca "room_changed" ve "chat_message" sinyalleri gönderir (içerik yok), veri her zaman RPC ile okunur. Sohbet aynı kanalı kullanır (`studyRoom.subscribeChat`); yeni kanal açılmaz. Presence ve `postgres_changes` kullanılmaz.
 - **Lobi kuralları sunucudadır:** Lobi/oturum tablolarına istemci yalnızca SELECT yapar; tüm yazma işlemleri `security definer` RPC'lerle (`create_room`, `join_*`, `leave_room`, `start_focus`, `start_break`, `end_session`, `heartbeat`). Süreler yalnızca sunucu zaman damgalarından hesaplanır; istemciden süre gönderilmez.
-- **Lobi SQL'inde kilit kuralı:** Kullanıcı durumunu değiştiren her RPC önce `private.lock_user` alır ve `private.expire_user_if_stale` çalıştırır. Kilit sırası: kullanıcı → lobi satırı → oturum satırı. Başkası adına temizlik kilit beklemez (try-lock / `SKIP LOCKED`). Yeni lobi RPC'leri bu kalıba uymalı.
+- **Lobi SQL'inde kilit kuralı:** Kullanıcı durumunu değiştiren her RPC önce `private.lock_user` alır ve `private.expire_user_if_stale` çalıştırır. Kilit sırası: kullanıcı → lobi satırı → oturum satırı. Başkası adına temizlik kilit beklemez (try-lock / `SKIP LOCKED`). Yeni lobi RPC'leri bu kalıba uymalı. Sohbet: `send_room_message` de bu kalıbı izler ve INSERT'ten önce lobi başına sohbet kilidini (7303) alır; istemci "son alınan mesaj numarasını" yalnızca sunucu sorgusundan ilerletir.
 - **Lobi durumu uygulama genelindedir:** `useStudyRoom` uygulama kabuğunda bir kez çalışır (Realtime kanalı + 30 sn bağlantı sinyali). Yeni bir yerde tekrar çağrılmamalı; `studyRoom` nesnesi prop olarak iletilir. Şema `supabase/migrations/` içindeki SQL dosyalarıyla yönetilir; kullanıcı bunları SQL Editor'da uygular. Vercel planlanıyor, kurulmadı.
 - **Veri erişimi:** Bileşenler Supabase'i doğrudan çağırmaz; `src/lib/*Api.js` fonksiyonları ve `src/hooks/` içindeki hook'lar üzerinden erişir.
 - **Oturum:** `src/features/auth/AuthProvider.jsx` (`main.jsx` içinde uygulamayı sarar). Bileşenler oturuma `useAuth()` ile erişir. `App.jsx` oturum durumuna göre yükleme ekranı, giriş/kayıt ekranı veya uygulama kabuğunu gösterir. Kabuk `key={user.id}` ile render edilir; kullanıcı değişince geçici state sıfırlanır.
@@ -60,12 +60,15 @@ studycircle/
 │   │   ├── roomsApi.js     → Lobi ve çalışma oturumu RPC çağrıları
 │   │   ├── roomErrors.js   → Lobi hata kodlarının Türkçe mesajları
 │   │   ├── studyTime.js    → Sayaç hesapları ve durum etiketleri
+│   │   ├── chatApi.js      → Lobi sohbeti RPC çağrıları
+│   │   ├── avatarTone.js   → Kullanıcıya göre kararlı avatar tonu
 │   │   ├── navigation.js   → Menü öğeleri
 │   │   └── format.js       → Süre biçimlendirme, saate göre selamlama
 │   ├── hooks/
 │   │   ├── useGoals.js     → Bugünün hedefleri (Supabase; yükleme/hata durumu)
 │   │   ├── useProfile.js   → Oturum açan kullanıcının profili
 │   │   ├── useStudyRoom.js → Aktif lobi, canlı kanal, bağlantı sinyali, sayaç işlemleri, çıkışta ayrılma
+│   │   ├── useRoomChat.js  → Lobi sohbeti: son 50 mesaj, yalnızca yeni mesajları çekme, gönderme
 │   │   ├── usePublicRooms.js → Açık lobi listesi ve arama
 │   │   └── useNow.js       → Ekran sayaçları için saniyelik zaman
 │   ├── components/         → Ortak bileşenler
@@ -79,7 +82,7 @@ studycircle/
 │   │   ├── home/           → Ana sayfa kartları: HeroCard, TodayFocusCard, FeaturedRoomCard,
 │   │   │                     QuickActions, WeeklyProgressCard, StreakCard, FriendsSummaryCard
 │   │   └── rooms/          → Lobi arayüzü: RoomList, CreateRoomForm, JoinByCodeForm, RoomView,
-│   │                         StudyControls, ParticipantCard, InviteCodePanel, rooms.css
+│   │                         StudyControls, ParticipantCard, InviteCodePanel, RoomChat, rooms.css
 │   └── pages/
 │       ├── HomePage        → Ana sayfa (CSS Grid bento düzeni)
 │       ├── RoomsPage       → Çalışma Odaları: lobi listesi/oluşturma veya canlı lobi ekranı

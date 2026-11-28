@@ -73,11 +73,33 @@
   background: var(--color-wood-dark);
 }
 
+.room-view-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .room-view-grid {
   display: grid;
   grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
   align-items: start;
   gap: 20px;
+}
+
+/* Sohbet açıkken: geniş ekranda üçüncü sütun, orta genişlikte katılımcıların altında tam genişlik. */
+.room-view-grid--chat .room-view-chat {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+@media (min-width: 1280px) {
+  .room-view-grid--chat {
+    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr) minmax(300px, 380px);
+  }
+
+  .room-view-grid--chat .room-view-chat {
+    grid-column: auto;
+  }
 }
 
 .room-view-side {

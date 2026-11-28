@@ -145,7 +145,7 @@ Aşağıdaki sayfaların menüdeki adları ve ürün fikirleri konuşmada yer al
 | Profil | Daire profil görseli veya yer tutucu, örnek isim, kişisel seri | Hesap ayarları, yaş bilgisi, profil resmi yükleme, rank görünürlüğü |
 | Karşılama / giriş | Mevcut geçici karşılama ekranı ana uygulamayla değiştirilebilir | Kayıt/giriş ekranı, onboarding, Supabase Auth, doğrulamalar |
 | Sohbet / soru sorma | Ana fikirde akran ve öğretmen desteği | UI tasarımı, gerçek sohbet, moderasyon, öğretmen rolü ve güvenlik; bu aşamada entegrasyon yok |
-| Küresel orman | İsteğe bağlı topluluk özeti; yalnızca demo sayılarla veya ileride gerçek toplu veriyle | Ülke/şehir bilgisi, veri toplama, görünürlük, kartın konumu |
+| Küresel orman | **İPTAL EDİLDİ (kullanıcı kararı, 2026-11-28):** Türkiye Çalışma Ormanı haritası geliştirilmeyecek. | — |
 
 Önerilen demo akışı: Ana Sayfa → Katıl / Çalışma Odaları → Orman Kütüphanesi → kişisel hedef → sayacı başlat/duraklat → tamamla veya ayrıl → ana sayfaya dön. Alternatif: Ana Sayfa → Hedef Belirle → hedefi ekle/işaretle → aynı veriyi ana sayfada gör. Arkadaş varlığını görmek motivasyon kaynağıdır; çalışmayan öğrenciye suçluluk veya baskı mesajı gösterme. Arama/filtre yalnızca mevcut yerel veriye uygulanır. Her gösterilen birincil CTA çalışmalı; kapsam dışı aksiyonlar açıkça devre dışı veya önizleme olarak belirtilmeli.
 
@@ -250,3 +250,18 @@ Bunlar hakkında yeni gereksinim uydurma. İlk frontend için geri alınabilir p
 - 900px altında tek sütun; 480px altında katılımcı kartları tek sütun.
 
 **Ana sayfa lobi kartı:** Demo "Orman Kütüphanesi" verisi kaldırıldı. Kart artık gerçek veri gösteriyor: kullanıcının lobisi ("Lobiye dön"), yoksa en kalabalık açık lobi ("Katıl"), hiç lobi yoksa "Lobi oluştur". Kütüphane illüstrasyonu dekor olarak korundu.
+
+### 15.3 Lobi sohbeti — işlevsel arayüz prototipi (2026-11-28)
+
+**Durum: ÖNERİ / PROTOTİP.** Lobi ekranının (§15.2) mevcut düzeni ve sayaçları korunarak eklendi; Sage & Wood paleti ve kart dili kullanıldı.
+
+- Başlık kartında "Sohbeti gizle / Sohbeti aç" butonu (`aria-expanded`); panel varsayılan olarak açık. Panel içinde de "Sohbeti gizle" bağlantısı var.
+- Yerleşim: ≥1280px'te üçüncü sütun (sayaç | katılımcılar | sohbet); 900–1279px'te katılımcıların altında tam genişlik; 900px altında tek sütun, en altta.
+- Mesaj listesi sabit yükseklikte kendi içinde kayar (360px; ≥1280px 440px; ≤640px en fazla 55vh). Kaydırma çubuğu §15.1 ile aynı. Kullanıcı alttaysa yeni mesajda en alta inilir; yukarıda okuyorsa konum korunur.
+- Başkalarının mesajı: solda 32px baş harfli avatar, pastel yeşil balon, ad ve saat. Kendi mesajın: sağa yaslı, koyu yeşil balon, krem yazı, ad yerine "Sen", avatarsız.
+- Saat: bugünse "14:05", önceki günse "27 Kas 14:05".
+- Yazma alanı: 2 satırlık metin kutusu; Enter gönderir, Shift+Enter yeni satır; "x karakter kaldı" sayacı (son 50 karakterde kalın); 500 karakter sınırı. Hata mesajları formun altında (koyu ahşap kenarlı krem kutu).
+- Durumlar: "Mesajlar yükleniyor…", boş sohbet ("Henüz mesaj yok…"), yükleme hatası + "Tekrar dene".
+- Erişilebilirlik: liste `role="log"` ve `aria-live="polite"`; görünmez etiketli metin kutusu; durumlar yalnızca renkle verilmez.
+- Yok (kullanıcı kararı): okunmamış sayacı, yazıyor göstergesi, okundu bilgisi, düzenleme, özel mesaj, ses, dosya.
+
