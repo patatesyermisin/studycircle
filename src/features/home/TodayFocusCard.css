@@ -1,7 +1,63 @@
+/*
+ * Kart sabit yükseklikte kalır; hedef sayısı arttığında yalnızca liste alanı kayar.
+ * Liste alanının (today-focus-body) yüksekliği sabit verildiği için hedef sayısı
+ * grid satırını ve yandaki kartları etkilemez. Başlık, ilerleme çubuğu ve form sabit kalır.
+ */
+.today-focus {
+  display: flex;
+  flex-direction: column;
+}
+
+.today-focus-header {
+  margin-bottom: 10px;
+}
+
 .today-focus-count {
   color: var(--color-text-muted);
   font-size: 0.875rem;
   white-space: nowrap;
+}
+
+.today-focus-progress {
+  height: 6px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.today-focus-progress-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+  transition: width 0.2s ease-out;
+}
+
+.today-focus-body {
+  flex: 1 1 auto;
+  height: 216px;
+  min-height: 0;
+  margin-right: -8px;
+  padding-right: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) var(--color-surface);
+}
+
+.today-focus-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.today-focus-body::-webkit-scrollbar-track {
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.today-focus-body::-webkit-scrollbar-thumb {
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
 }
 
 .goal-list {
@@ -16,29 +72,33 @@
 .goal-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 4px;
+  padding-right: 4px;
   border-radius: var(--radius-md);
   background: var(--color-surface);
+}
+
+.goal-label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 6px 12px 14px;
   cursor: pointer;
 }
 
-.goal-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .goal-title {
+  min-width: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.goal-detail {
+.goal-item.is-done .goal-title {
   color: var(--color-text-muted);
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
 
 .goal-checkbox {
@@ -50,9 +110,67 @@
   cursor: pointer;
 }
 
-.goal-empty {
+.goal-checkbox:disabled {
+  cursor: progress;
+}
+
+.goal-delete {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.goal-delete:hover:not(:disabled) {
+  background: var(--color-cream);
+  color: var(--color-text);
+}
+
+.goal-delete:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.goal-status {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+.goal-status--error {
+  padding: 12px 14px;
+  border-left: 4px solid var(--color-wood-dark);
+  border-radius: var(--radius-md);
+  background: rgba(160, 128, 96, 0.18);
+  color: var(--color-text);
+}
+
+.goal-status--error p {
+  margin: 0 0 8px;
+}
+
+.goal-retry {
+  padding: 6px 14px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-strong);
+  color: var(--color-cream);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.goal-action-error {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 4px solid var(--color-wood-dark);
+  border-radius: var(--radius-sm);
+  background: rgba(160, 128, 96, 0.18);
+  font-size: 0.875rem;
 }
 
 .goal-form {
@@ -75,6 +193,10 @@
   color: var(--color-text-muted);
 }
 
+.goal-form input:disabled {
+  opacity: 0.6;
+}
+
 .goal-form button {
   display: grid;
   place-items: center;
@@ -91,4 +213,12 @@
 .goal-form button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Mobilde kart içerik kadar büyür, belirli bir yükseklikten sonra liste kayar. */
+@media (max-width: 640px) {
+  .today-focus-body {
+    height: auto;
+    max-height: 320px;
+  }
 }

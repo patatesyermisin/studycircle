@@ -10,7 +10,7 @@ import { getFeaturedRoom, getFriends, getStreak, getWeeklyStudy } from '../lib/d
 import { getGreeting } from '../lib/format'
 import './HomePage.css'
 
-function HomePage({ displayName, goals, onAddGoal, onToggleGoal, onNavigate }) {
+function HomePage({ displayName, goalsState, onNavigate }) {
   const goalInputRef = useRef(null)
   const featuredRoom = getFeaturedRoom()
 
@@ -27,9 +27,15 @@ function HomePage({ displayName, goals, onAddGoal, onToggleGoal, onNavigate }) {
 
       <TodayFocusCard
         className="home-focus"
-        goals={goals}
-        onAddGoal={onAddGoal}
-        onToggleGoal={onToggleGoal}
+        goals={goalsState.goals}
+        status={goalsState.status}
+        loadError={goalsState.loadError}
+        actionError={goalsState.actionError}
+        pendingIds={goalsState.pendingIds}
+        onAddGoal={goalsState.addGoal}
+        onToggleGoal={goalsState.toggleGoal}
+        onDeleteGoal={goalsState.removeGoal}
+        onRetry={goalsState.reload}
         inputRef={goalInputRef}
       />
 
@@ -57,8 +63,7 @@ function HomePage({ displayName, goals, onAddGoal, onToggleGoal, onNavigate }) {
       />
 
       <p className="home-demo-note">
-        Arkadaşlar, oda bilgileri ve istatistikler örnek verilerdir. Hedeflerin yalnızca bu
-        oturumda tutulur; sayfa yenilenince silinir.
+        Arkadaşlar, oda bilgileri ve istatistikler örnek verilerdir. Hedeflerin hesabına kaydedilir.
       </p>
     </div>
   )

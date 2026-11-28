@@ -193,3 +193,25 @@ Bunlar hakkında yeni gereksinim uydurma. İlk frontend için geri alınabilir p
 - `genel-olarak-kurallar-ve-temalar.txt`: Öğrenmeyi Yeniden Tasarla, Öğretimi Zenginleştir, Okulda Etkileşimi Güçlendir. Hangi temaya resmen başvurulacağı bu konuşmada kesinleşmedi.
 - Bu tasarım sohbetindeki kullanıcı tercihleri ve son onaylı dashboard konsepti; önceki taslaklar nihai referans değildir.
 - Bu belgede uygulama kapsamı/teknik öneriler açıkça ayrılmıştır. Gerçek kod, çalışma ortamı, Git durumu ve mevcut hafıza dosyaları doğrulanmadı; Claude Code yerelde inceleyecektir.
+
+## 15. Uygulama sırasında alınan tasarım düzeltmeleri
+
+### 15.1 Bugünkü Odak kartı — sabit yükseklik ve kaydırılabilir liste (2026-11-28)
+
+**Sorun (kullanıcının manuel testi):** Çok sayıda hedef eklendiğinde Bugünkü Odak kartı uzuyor, aynı grid satırındaki kartların (manzara kartı, Orman Kütüphanesi) boyutunu ve yerleşimini bozuyordu.
+
+**Kullanıcının istediği düzeltme ve uygulanışı:**
+
+- Masaüstünde kartın boyutu sabit kalır. Hedef listesi alanına sabit yükseklik verildi (216px, yaklaşık üç hedef). Hedef sayısı grid satırının yüksekliğini etkilemez.
+- Hedef sayısı arttığında yalnızca hedef listesi dikey kayar (`overflow-y: auto`). Başlık, ilerleme çubuğu ve hedef ekleme alanı sabit kalır.
+- Kaydırma çubuğu Sage & Wood paletiyle uyumlu: ince, başparmak `--color-primary`, iz `--color-surface`.
+- Uzun hedef metinleri satır içinde kırılır (`overflow-wrap: anywhere`); kartın dışına taşmaz.
+- Hedef sayısı sınırlandırılmadı.
+- Mobilde (≤640px) kart içerik kadar büyür; liste en fazla 320px olur, sonrasında kayar.
+
+**Aynı değişiklikle eklenen küçük öğeler (geri alınabilir prototip kararı):**
+
+- Başlığın altında ince ilerleme çubuğu (tamamlanan / toplam hedef; `--color-primary`). Sayısal bilgi "x/y tamamlandı" metniyle de verilir; çubuk dekoratiftir.
+- Her hedefte silme butonu (çöp kutusu ikonu, erişilebilir ad: "… hedefini sil").
+- Tamamlanan hedefin metni soluk ve üstü çizili gösterilir; durum yalnızca renkle değil, onay kutusu ve çizgiyle de belirtilir.
+- Yükleme, boş liste ve bağlantı hatası durumları aynı sabit liste alanında gösterilir; hata durumunda "Tekrar dene" butonu bulunur.

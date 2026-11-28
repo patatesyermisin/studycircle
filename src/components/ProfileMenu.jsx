@@ -3,7 +3,7 @@ import Avatar from './Avatar'
 import Icon from './Icon'
 import './ProfileMenu.css'
 
-function ProfileMenu({ displayName, email, onSignOut }) {
+function ProfileMenu({ displayName, username, email, onSignOut }) {
   const [open, setOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
@@ -57,6 +57,7 @@ function ProfileMenu({ displayName, email, onSignOut }) {
         <div id="profile-menu-panel" className="profile-menu-panel">
           <div className="profile-menu-user">
             <span className="profile-menu-user-name">{displayName}</span>
+            {username && <span className="profile-menu-username">@{username}</span>}
             <span className="profile-menu-email">{email}</span>
           </div>
           {error && (

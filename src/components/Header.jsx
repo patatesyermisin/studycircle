@@ -77,6 +77,7 @@ function Header({ profile, rooms, friends, onNavigate, onSignOut }) {
         </button>
         <ProfileMenu
           displayName={profile.displayName}
+          username={profile.username}
           email={profile.email}
           onSignOut={onSignOut}
         />

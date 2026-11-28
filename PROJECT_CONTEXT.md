@@ -30,15 +30,18 @@ StudyCircle, öğrencilerin sanal çalışma lobilerinde birlikte ders çalışm
 
 Geliştirme ortamında Node.js v24.20.0 kullanılıyor.
 
-### Supabase (Auth kullanımda, veritabanı yok)
+### Supabase (Auth, profiles ve goals kullanımda)
 
 - **Proje:** StudyCircle, ücretsiz plan, Frankfurt bölgesi.
 - **Ayarlar (kullanıcının bildirdiği):** Data API açık, otomatik RLS açık, otomatik tablo erişim izinleri kapalı.
 - **Ayarlar (Auth API'den okunan, 2026-11-28):** E-posta sağlayıcısı açık, yeni kayıt açık, `mailer_autoconfirm` açık (e-posta doğrulaması zorunlu değil).
 - **Frontend:** İstemci `src/lib/supabaseClient.js` içinde. `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` değişkenlerini `.env.local` dosyasından okur (şablon: `.env.example`). Bilgiler eksikse `supabase` = `null` olur; giriş ekranı uyarı gösterir ve formlar devre dışı kalır.
 - **Auth:** E-posta + şifre ile kayıt, giriş, çıkış ve oturum koruma (`src/features/auth/`). Görünen ad `user_metadata.display_name` içinde.
-- **Henüz yok:** Veritabanı tabloları (`profiles` dahil), RLS politikaları, gerçek zamanlı özellikler, şifre sıfırlama.
-- Hangi verilerin Supabase'e taşınacağı ve veri modeli henüz kesinleşmedi.
+- **Veritabanı (migration dosyaları `supabase/migrations/`, kullanıcı tarafından SQL Editor'da uygulandı, 2026-11-28):**
+  - `profiles`: `id` (auth.users), benzersiz `username`, `display_name`, `created_at`, `updated_at`. Yeni hesapta trigger ile otomatik oluşur; mevcut hesaplar için de oluşturulur. E-posta içermez. Giriş yapmış kullanıcılar tüm profilleri okuyabilir (ileride arama/arkadaşlık için); yalnızca sahibi ad alanlarını güncelleyebilir.
+  - `goals`: `id`, `user_id`, `title`, `is_completed`, `goal_date`, `created_at`. Kullanıcı yalnızca kendi hedeflerini okur/ekler/günceller/siler.
+  - Tüm tablolarda RLS açık; otomatik API izinleri kapalı olduğu için GRANT'ler açıkça tanımlı; `anon` rolüne erişim yok.
+- **Henüz yok:** Çalışma lobileri, arkadaşlık, mesajlaşma tabloları; gerçek zamanlı özellikler; şifre sıfırlama.
 
 ### Planlanan (henüz kurulmadı)
 
@@ -70,14 +73,14 @@ Durum etiketleri:
 | Kayıt | Görünen ad, e-posta, şifre, şifre tekrar; Türkçe doğrulama. Kayıttan sonra doğrudan ana sayfa açılır |
 | Giriş / çıkış | E-posta + şifre; çıkış yalnızca bu cihazdaki oturumu kapatır |
 | Oturum koruma | Sayfa yenilenince oturum devam eder; oturum yoksa ana sayfa açılmaz |
-| Kullanıcı adı ve avatar | Selamlamada ve profil menüsünde gerçek görünen ad; avatarda baş harfler |
+| Kullanıcı adı ve avatar | Selamlamada ve profil menüsünde gerçek görünen ad; avatarda baş harfler. Migration sonrası ad `profiles` tablosundan gelir ve menüde `@kullanıcıadı` görünür |
+| Bugünkü Odak hedefleri | Supabase `goals` tablosu: ekle, tamamla/geri al, sil. Sayfa yenilenince ve tekrar girişte korunur; hesaplar birbirinin hedeflerini görmez. Kullanıcı tarafından test edildi (2026-11-28) |
 
 ### Frontend'de Gerçekten Çalışan İşlevler (yerel, backend yok)
 
 | İşlev | Not |
 | --- | --- |
 | Menüyle bölümler arası geçiş | Ana Sayfa dışındaki bölümler önizleme ekranı açar |
-| Bugünkü hedefleri ekleme ve tamamlandı olarak işaretleme | Boş başlar; sayfa yenilenince veya kullanıcı değişince silinir (veritabanına bağlı değil; hesap değişiminde silinmesi kullanıcı tarafından doğrulandı) |
 | Arama | Yalnızca demo oda ve arkadaş adlarında arar, sonuca tıklayınca ilgili bölüme geçer |
 | Hızlı işlemler | "Hedef Belirle" hedef alanına odaklanır; diğerleri önizleme ekranlarına gider |
 | Saate göre selamlama | Günaydın / İyi günler / İyi akşamlar |
@@ -90,6 +93,21 @@ Durum etiketleri:
 - Bu Haftaki Gelişim grafiği ve toplam süre
 - Çalışma serisi
 - Bildirim butonu (devre dışı, "henüz kullanılamıyor" etiketli)
+
+### Geliştirme Önceliği (kullanıcı kararı, 2026-11-28)
+
+**Sıradaki ana geliştirme:**
+
+1. Çalışma lobisi oluşturma
+2. Lobilere katılma ve ayrılma
+3. Katılımcıları anlık görme
+4. Canlı çalışma süreleri
+5. Çalışma ve mola durumları
+6. Arkadaş ekleme
+
+**Sonraki aşamalara bırakıldı:** Günlük seri, ustalık sistemi, Türkiye Çalışma Ormanı haritası.
+
+Bu özelliklerin veri modeli, gerçek zamanlı yöntemi (ör. Supabase Realtime) ve oda kuralları (kapasite, erişim, ortak/kişisel sayaç) henüz kararlaştırılmadı; DESIGN.md §7 ve §13 açık konuları geçerli.
 
 ### İleride Değerlendirilebilecek Fikirler (karar verilmedi)
 
@@ -133,6 +151,12 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | 2026-11-28 | **Geçici karar (hackathon prototipi):** E-posta doğrulaması zorunlu değil; kullanıcı kayıttan sonra doğrudan ana sayfaya yönlendirilir. Mimari doğrulamaya hazır: yalnızca e-postası onaylı kullanıcı giriş yapmış sayılır (`isVerifiedUser`); doğrulama Supabase panelinden açılırsa kayıt sonrası "e-postanı kontrol et" bilgisi gösterilir ve onaysız giriş reddedilir. Kod değişikliği gerekmez. |
 | 2026-11-28 | Görünen ad `user_metadata.display_name` içinde tutuluyor; kullanıcı tarafından değiştirilebildiği için yalnızca görüntüleme amaçlı, yetkilendirmede kullanılmaz. İleride `profiles` tablosuna taşınabilir. |
 | 2026-11-28 | Kullanıcı değişince geçici veriler (hedefler, arama, açık bölüm) sıfırlanır (uygulama kabuğu `key={user.id}`). Gerçek kullanıcıya demo hedef ve demo kullanıcı adı gösterilmez. |
+| 2026-11-28 | Veritabanı şeması SQL migration dosyalarıyla yönetiliyor (`supabase/migrations/`). Migration'lar Claude tarafından çalıştırılmaz; kullanıcı Supabase SQL Editor'da uygular. Supabase CLI kullanılmıyor. |
+| 2026-11-28 | Profil otomatik oluşturma veritabanı trigger'ı ile yapılır (`on_auth_user_created`); frontend profil oluşturmaz. Kullanıcı adı görünen addan türetilir, e-postadan türetilmez. |
+| 2026-11-28 | `profiles` tablosu tüm giriş yapmış kullanıcılara okunabilir (ileride kullanıcı arama ve arkadaş ekleme için); bu yüzden tabloya hassas bilgi eklenmemeli. |
+| 2026-11-28 | Hedef işlemleri iyimser güncelleme olmadan yapılır: arayüz yalnızca sunucu onayından sonra değişir. |
+| 2026-11-28 | Bugünkü Odak yalnızca kullanıcının yerel tarihine ait (`goal_date`) hedefleri gösterir; tarih istemcide hesaplanıp gönderilir. Geçici karar. |
+| 2026-11-28 | Bugünkü Odak kartı masaüstünde sabit yükseklikte; hedef listesi kendi içinde kayar (DESIGN.md §15.1). |
 
 ### Görsel Tasarım
 
@@ -173,5 +197,6 @@ Ayrıntılı liste için `DESIGN.md` §13'e bakın.
 - Çalışma sayacının işleyişi (ör. Pomodoro olup olmayacağı)
 - Günlük seri ve ilerlemenin nasıl hesaplanacağı
 - Durum yönetimi yaklaşımı (şu an yalnızca React state ve bir özel hook)
-- Hedeflerin kalıcılığı (localStorage veya backend)
+- Önceki günlerden kalan tamamlanmamış hedeflerin Bugünkü Odak'ta gösterilip gösterilmeyeceği; hedef geçmişi
+- Profil düzenleme ve kullanıcı adı değiştirme kuralları (ayrılmış adlar, değiştirme sıklığı)
 - Test altyapısı (şu an test yok)

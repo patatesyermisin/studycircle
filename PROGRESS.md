@@ -8,9 +8,13 @@ Ana sayfa (dashboard) ve temel navigasyon kodlandı. Tasarım kaynağı `DESIGN.
 
 Supabase bağlantı altyapısı hazırlandı ve gerçek projeye bağlantı test edildi (Auth servisine erişim başarılı).
 
-Supabase Auth ile gerçek hesap sistemi kodlandı: kayıt, giriş, çıkış, oturum koruma. Oturum yoksa yalnızca giriş/kayıt ekranı açılıyor. Ana sayfada oturum açan kullanıcının görünen adı ve baş harfleri gösteriliyor. Kullanıcı farklı hesaplarla kayıt, giriş ve çıkışı manuel olarak test etti; başarılı. Veritabanı tabloları (profiles vb.) henüz yok; hedefler veritabanına bağlı değil.
+Supabase Auth ile gerçek hesap sistemi kodlandı: kayıt, giriş, çıkış, oturum koruma. Oturum yoksa yalnızca giriş/kayıt ekranı açılıyor. Kullanıcı farklı hesaplarla kayıt, giriş, çıkış ve F5 sonrası oturum korunmasını manuel olarak test etti; başarılı.
 
-Son commit'ler: `9006d51` (Implement StudyCircle dashboard and update project documentation) → "Integrate Supabase and implement authentication" (Supabase altyapısı + hesap sistemi).
+Kullanıcı profilleri (`profiles`) ve kalıcı hedefler (`goals`) tamamlandı. SQL migration'lar kullanıcı tarafından Supabase SQL Editor'da başarıyla uygulandı. Bugünkü Odak kartı Supabase'e bağlı; kullanıcı kalıcı hedef sisteminin manuel testlerinin tamamının başarılı olduğunu bildirdi.
+
+Sıradaki ana geliştirme: çalışma lobileri (oluşturma, katılma/ayrılma, katılımcıları anlık görme, canlı çalışma süreleri, çalışma/mola durumları) ve arkadaş ekleme. Günlük seri, ustalık sistemi ve Türkiye Çalışma Ormanı haritası sonraki aşamalara bırakıldı.
+
+Son başarılı commit: `ce75b8b` (Integrate Supabase and implement authentication). Bu çalışma "Implement persistent user profiles and daily goals" mesajıyla commit ediliyor.
 
 ## Tamamlanan İşler
 
@@ -26,8 +30,53 @@ Son commit'ler: `9006d51` (Implement StudyCircle dashboard and update project do
 | 2026-11-28 | `CLAUDE.md`, `PROJECT_CONTEXT.md`, `PROGRESS.md` proje dokümantasyonu oluşturuldu | `66de892` |
 | 2026-11-28 | Ana sayfa ve temel navigasyon (ayrıntılar aşağıda) | `9006d51` |
 | 2026-11-28 | `CLAUDE.md` klasör şeması ve kodlama kuralları, `PROJECT_CONTEXT.md` özellik durumları (demo / çalışan ayrımı) güncellendi | `9006d51` |
-| 2026-11-28 | Supabase bağlantı altyapısı (ayrıntılar aşağıda) | "Integrate Supabase and implement authentication" |
-| 2026-11-28 | Supabase Auth hesap sistemi: kayıt, giriş, çıkış, oturum koruma (ayrıntılar aşağıda) | "Integrate Supabase and implement authentication" |
+| 2026-11-28 | Supabase bağlantı altyapısı (ayrıntılar aşağıda) | `ce75b8b` |
+| 2026-11-28 | Supabase Auth hesap sistemi: kayıt, giriş, çıkış, oturum koruma (ayrıntılar aşağıda) | `ce75b8b` |
+| 2026-11-28 | Profiller ve kalıcı hedefler: SQL migration'lar + Bugünkü Odak'ın Supabase'e bağlanması (ayrıntılar aşağıda) | "Implement persistent user profiles and daily goals" |
+| 2026-11-28 | Bugünkü Odak kartı tasarım düzeltmesi: sabit yükseklik, kaydırılabilir liste (DESIGN.md §15.1) | "Implement persistent user profiles and daily goals" |
+| 2026-11-28 | SQL migration'lar kullanıcı tarafından Supabase'de uygulandı | — |
+
+### Profiller ve kalıcı hedefler
+
+**SQL migration dosyaları** (`supabase/migrations/`, kullanıcı tarafından Supabase SQL Editor'da uygulandı):
+
+| Dosya | İçerik |
+| --- | --- |
+| `20261128120000_create_profiles.sql` | `profiles` tablosu (`id` → `auth.users.id`, `username` benzersiz, `display_name`, `created_at`, `updated_at`). Kullanıcı adı biçimi: küçük harf/rakam/alt çizgi, 3–30 karakter. Yeni hesapta trigger ile otomatik profil. Mevcut hesaplar için profil oluşturma. RLS + GRANT'ler |
+| `20261128120100_create_goals.sql` | `goals` tablosu (`id`, `user_id`, `title` 1–200 karakter, `is_completed`, `goal_date`, `created_at`). `(user_id, goal_date, created_at)` indeksi. RLS + GRANT'ler |
+
+Kullanıcı adı üretimi: görünen addan türetilir ("Ayşe Nur" → `ayse_nur`; Türkçe harfler dönüştürülür; 3 karakterden kısaysa `ogrenci`). Çakışırsa rastgele 4 haneli ek, 10 denemeden sonra 8 karakterlik rastgele ek denenir. Benzersiz indeks ve `unique_violation` yakalama sayesinde eşzamanlı kayıtlarda aynı ad iki kez verilmez. E-posta görünen ada veya kullanıcı adına dönüştürülmez (görünen ad yoksa `Öğrenci`).
+
+Güvenlik:
+
+| Tablo | anon | authenticated |
+| --- | --- | --- |
+| `profiles` | Erişim yok | Tüm profilleri okuyabilir (arama/arkadaşlık için; tabloda e-posta yok). Yalnızca kendi profilinin `username` ve `display_name` alanlarını güncelleyebilir. Ekleme/silme yok (trigger ve cascade) |
+| `goals` | Erişim yok | Yalnızca kendi hedeflerini okur, ekler, günceller (`title`, `is_completed`, `goal_date`), siler. `user_id` değiştirilemez |
+
+- Otomatik API izinleri kapalı olduğu için tüm GRANT'ler açıkça yazıldı; önce `anon` ve `authenticated` izinleri `revoke` ile temizleniyor.
+- Profil oluşturma fonksiyonları `security definer` ve `search_path = ''` ile tanımlı; `anon`/`authenticated` tarafından çağrılamaz (`revoke execute`).
+- Secret / service_role anahtarı kullanılmadı.
+
+**Frontend:**
+
+| Dosya | Amaç |
+| --- | --- |
+| `src/lib/goalsApi.js` | `fetchGoalsForDate`, `createGoal`, `setGoalCompleted`, `deleteGoal` |
+| `src/lib/profilesApi.js` | `fetchProfile` |
+| `src/lib/dbErrors.js` | Veritabanı hatalarını Türkçe mesajlara çevirir (bağlantı yok, tablo yok, yetki yok, oturum süresi doldu) |
+| `src/hooks/useGoals.js` | Bugünün hedeflerini yükler, ekler, tamamlar/geri alır, siler; yükleme/hata durumu, işlem sırasındaki hedefleri kilitler |
+| `src/hooks/useProfile.js` | Profili yükler; yüklenemezse Auth bilgilerine düşer |
+| `src/features/home/TodayFocusCard.jsx` + `.css` | Veritabanı durumları, silme butonu, ilerleme çubuğu, kaydırılabilir liste |
+| `src/components/ProfileMenu.jsx` | Profil menüsünde `@kullanıcıadı` |
+
+Davranış:
+
+- İşlemler sunucu onayından sonra arayüze yansır (iyimser güncelleme yok). Başarısız işlem başarılı gösterilmez: hata mesajı çıkar, yazılan hedef metni korunur.
+- Güncelleme ve silme işlemi sunucudan dönen satırla doğrulanır; hiçbir satır etkilenmediyse hata kabul edilir.
+- Kart yalnızca bugünün (kullanıcının yerel tarihi) hedeflerini gösterir. Önceki günlerin hedefleri veritabanında kalır ama bu kartta görünmez.
+- Görünen ad önce `profiles` tablosundan, yoksa Auth `user_metadata`'dan gelir.
+- Kullanıcı değişince uygulama kabuğu yeniden kurulur; önceki kullanıcının hedefleri bellekte kalmaz.
 
 ### Hesap sistemi (Supabase Auth)
 
@@ -104,7 +153,7 @@ Geçici karşılama ekranı ("Çalışmaya Başla") kaldırıldı; yerini ana sa
 | Arkadaşlar, oda katılımcıları | Kurgu demo veri |
 | Haftalık süre grafiği, 5 günlük seri | Demo veri, "Demo" etiketiyle işaretli; gerçek hesaplama yok |
 | Orman Kütüphanesi katılımcı sayısı | Demo katılımcı dizisinin uzunluğundan türetiliyor (8) |
-| Bugünkü Odak hedefleri | Çalışıyor (ekle, işaretle) ama yalnız bellekte; boş başlar, sayfa yenilenince veya kullanıcı değişince silinir |
+| Bugünkü Odak hedefleri | **Gerçek** (Supabase `goals` tablosu; migration uygulandıktan sonra). Ekle, tamamla/geri al, sil |
 | Arama | Çalışıyor; yalnızca demo oda ve arkadaş adlarında arar |
 | Bildirim butonu | Devre dışı, "henüz kullanılamıyor" etiketli |
 | Menü bölümleri (Ana Sayfa hariç) | Önizleme ekranı: "Bu bölüm henüz geliştirilmedi" |
@@ -209,10 +258,58 @@ Giriş / çıkış / oturum:
 - [x] "Çıkış yap" çalışıyor
 - [ ] Yanlış şifre → "E-posta adresi veya şifre hatalı."
 - [x] Doğru bilgilerle giriş çalışıyor
-- [ ] Ana sayfadayken sayfayı yenile (F5) → oturum devam ediyor; giriş ekranı arada yanıp sönmüyor
+- [x] Ana sayfadayken sayfayı yenile (F5) → oturum devam ediyor (kullanıcı tarafından test edildi, 2026-11-28)
 - [x] Hedef ekle → çıkış yap → başka bir hesapla giriş yap → hedefler boş
 - [ ] Tarayıcı konsolunda şifre, token veya e-posta yazdırılmıyor (yalnızca hata yoksa boş olmalı)
 - [ ] Mobil genişlikte (tarayıcı geliştirici araçları, 390px) giriş ve kayıt formları rahat kullanılıyor
+
+- Kullanıcının bildirdiği ek test (2026-11-28): F5 sonrasında oturum korunuyor — başarılı.
+
+### Testler — Profiller ve kalıcı hedefler (2026-11-28)
+
+Yapılanlar:
+
+- `npm run lint`: hatasız.
+- `npm run build`: başarılı (CSS 20,9 kB, JS 476 kB / gzip 137 kB).
+
+Claude tarafından yapılmayanlar:
+
+- SQL'i Claude çalıştırmadı; veritabanı testleri kullanıcı tarafından yapıldı (aşağıda).
+- Bugünkü Odak kartının otomatik görsel testi: headless Chrome Vite geliştirme sunucusunda takıldı ve kullanıcının isteğiyle atlandı. Görsel kontrolü kullanıcı manuel yaptı.
+
+**Kullanıcının uygulama ve testleri (2026-11-28) — kullanıcının bildirdiği sonuçlar:**
+
+- Her iki migration SQL Editor'da başarıyla çalıştı.
+- Kontrol sorgusu: kullanıcı sayısı 2, profil sayısı 2, `profiles_rls` = true, `goals_rls` = true.
+- Kalıcı hedef sisteminin bütün manuel testleri başarılı: hedef ekleme, tamamlama, silme, F5 sonrası kalıcılık, farklı hesapların hedeflerinin ayrılması, kaydırılabilir hedef listesi.
+
+### Manuel kontrol listesi — Profiller ve hedefler
+
+İşaretli maddeler kullanıcının bildirdiği sonuçlardır. Kullanıcı kalıcı hedef sisteminin bütün manuel testlerinin başarılı olduğunu bildirdi; profil trigger'ına özgü maddeler için ayrı sonuç bildirilmedi, bu yüzden işaretsiz bırakıldı.
+
+Veritabanı:
+
+- [x] İki migration da SQL Editor'da hatasız çalıştı
+- [x] `profiles` ve `goals` tablolarında RLS açık (`true`)
+- [x] Mevcut her hesap için `profiles` satırı oluştu (2 kullanıcı, 2 profil)
+- [ ] Yeni hesap oluşturunca `profiles` satırı otomatik açılıyor; `username` görünen addan türetilmiş
+- [ ] Aynı görünen adla ikinci hesap → farklı `username` (ör. `ayse_nur_4821`)
+
+Uygulama:
+
+- [ ] Profil menüsünde `@kullanıcıadı` görünüyor
+- [x] Hedef ekle → sayfayı yenile (F5) → hedef duruyor
+- [x] Hedefi tamamla ve geri al → F5 sonrası durum korunuyor
+- [x] Hedefi sil → F5 sonrası geri gelmiyor
+- [x] Çıkış yap → tekrar giriş yap → kendi hedeflerin geri geliyor
+- [x] Başka hesapla giriş yap → önceki hesabın hedefleri görünmüyor
+- [x] İnternet bağlantısı kesikken hata yönetimi (kalıcı hedef sisteminin manuel testlerine dahil)
+
+Bugünkü Odak tasarımı:
+
+- [x] Hedef listesi kaydırılabilir; kart ve yanındaki kartlar boyutunu koruyor
+- [x] Başlık, ilerleme çubuğu ve hedef ekleme alanı yerinde kalıyor
+- [x] Uzun hedef metinleri ve mobil görünüm (kalıcı hedef sisteminin manuel testlerine dahil)
 
 ### Manuel kontrol listesi — Ana sayfa
 
@@ -231,7 +328,9 @@ Giriş / çıkış / oturum:
 - Eksik görsel varlıklar: onaylı logo, favicon, orman manzarası, kütüphane odası ve filiz illüstrasyonları. Şu an özgün basit SVG yer tutucular var (`src/components/illustrations/`); onaylı görseller gelince değiştirilmeli.
 - Mobilde menü yatay kaydırmalı; tüm öğeler ilk bakışta görünmüyor. Nihai mobil navigasyon kararı bekliyor.
 - `src/assets/` boş; git tarafından takip edilmiyor.
-- Hedefler veritabanına bağlı değil: sayfa yenilenince veya hesap değişince silinir (kullanıcı tarafından doğrulandı, beklenen davranış).
+- Bugünkü Odak yalnızca bugünün hedeflerini gösteriyor; tamamlanmamış dünkü hedeflerin ne olacağı kararlaştırılmadı.
+- Profil düzenleme (görünen ad / kullanıcı adı değiştirme) arayüzü yok; veritabanı izni hazır.
+- Kayıt sırasında görünen ad hem `user_metadata` hem `profiles` içinde tutuluyor; ileride profil düzenlenirse ikisi ayrışabilir (arayüz `profiles` değerini öncelikli kullanıyor).
 - Şifre sıfırlama ("Şifremi unuttum"), görünen ad değiştirme ve hesap silme yok.
 - `profiles` tablosu yok; görünen ad yalnızca `user_metadata` içinde.
 - E-posta doğrulaması kapalı (hackathon prototipi kararı); sahte veya başkasına ait e-postayla kayıt mümkün.
@@ -246,8 +345,20 @@ Supabase için:
 - [x] Kullanıcı `.env.local` dosyasına bağlantı bilgilerini girdi; gerçek bağlantı test edildi
 - [x] Hesap sistemi (Supabase Auth) kodlandı
 - [x] Hesap sisteminin kullanıcı tarafından manuel testi: kayıt, giriş, çıkış, hesap değişiminde hedeflerin sıfırlanması
-- [ ] Hedeflerin veritabanına kaydedilmesi (tablo + RLS; kullanıcı onayı gerekli)
-- [ ] Veri modeli (profiles ve diğer tablolar, RLS politikaları) için kullanıcı kararı ve onayı
+- [x] `profiles` ve `goals` için SQL migration'lar ve frontend bağlantısı hazırlandı
+- [x] Kullanıcı migration'ları SQL Editor'da uyguladı; kalıcı hedef testleri başarılı
+- [ ] Profil düzenleme ekranı (öncelik verilmedi)
+
+**Sıradaki ana geliştirme önceliği (kullanıcı kararı, 2026-11-28):**
+
+- [ ] Çalışma lobisi oluşturma
+- [ ] Lobilere katılma ve ayrılma
+- [ ] Katılımcıları anlık görme
+- [ ] Canlı çalışma süreleri
+- [ ] Çalışma ve mola durumları
+- [ ] Arkadaş ekleme
+
+**Sonraki aşamalara bırakılanlar:** günlük seri, ustalık sistemi, Türkiye Çalışma Ormanı haritası.
 
 Frontend için:
 
@@ -276,5 +387,7 @@ Açık tasarım kararları için `DESIGN.md` §13 ve `PROJECT_CONTEXT.md` → "H
 | --- | --- | --- | --- |
 | 2026-11-28 | Headless Chrome'da 390px ekran görüntüsünde sayfa sağa taşmış görünüyordu | Chrome penceresi 390px'e kadar küçülmüyor; görüntü kırpılıyordu (uygulama hatası değil) | Sayfa 390px/360px genişliğinde iframe içinde açılarak doğrulandı; taşma yok |
 | 2026-11-28 | Supabase testinin ilk çalıştırmasında `/auth/v1/health` isteği bağlantı zaman aşımına uğradı (`UND_ERR_CONNECT_TIMEOUT`) | Kesin sebep doğrulanmadı; aynı çalıştırmadaki sonraki istekler başarılı olduğu için ilk bağlantıya özgü geçici bir ağ gecikmesi olduğu düşünülüyor | Test tekrarlandı; tüm istekler HTTP 200. Kod değişikliği gerekmedi |
+| 2026-11-28 | Bugünkü Odak kartı çok hedef eklenince uzuyor, yanındaki kartların boyutunu bozuyordu (kullanıcının manuel testi) | Liste yüksekliği içerik kadar büyüyor ve grid satırını uzatıyordu | Liste alanına sabit yükseklik ve `overflow-y: auto`; başlık, ilerleme çubuğu ve form sabit (DESIGN.md §15.1). Görsel doğrulama kullanıcıda |
+| 2026-11-28 | Headless Chrome ekran görüntüsü komutu takıldı (60 sn zaman aşımı) | `--virtual-time-budget` seçeneği, Vite geliştirme sunucusunun açık tuttuğu HMR bağlantısı nedeniyle bitmiyor olabilir (doğrulanmadı) | Komut durduruldu; kullanıcının isteğiyle otomatik görsel test atlandı |
 | 2026-11-28 | `vite preview` başlatılamadı: "Found another Vite preview process" | Önceki oturumda başlatılan önizleme sunucusu kapanmamıştı (arka plan görevi durdurulsa da alt süreç çalışmaya devam etmişti) | Var olan sunucu ekran görüntüleri için kullanıldı, ardından süreç kapatıldı |
 | 2026-11-28 | 1440px'te "Bugünkü Odak" başlığı iki satıra kırılıyordu | Dar sütunda başlık ile sayaç aynı satıra sığmıyordu | `.card-header` satır kaydırmalı yapıldı, başlık daralmıyor |

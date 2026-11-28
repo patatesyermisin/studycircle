@@ -58,6 +58,11 @@
   overflow-wrap: anywhere;
 }
 
+.profile-menu-username {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
 .profile-menu-email {
   color: var(--color-text-muted);
   font-size: 0.875rem;

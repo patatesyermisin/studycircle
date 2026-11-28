@@ -21,7 +21,8 @@ Bu dosya, StudyCircle üzerinde çalışan Claude Code (ve diğer geliştiricile
 - **Tür:** Tek sayfalık uygulama (SPA), React + Vite.
 - **Dil:** JavaScript (TypeScript kullanılmıyor).
 - **Stil:** Düz CSS (CSS framework'ü yok).
-- **Backend:** Supabase (`src/lib/supabaseClient.js`). Kullanımda olan yalnızca Auth (e-posta + şifre); veritabanı tablosu yok. Vercel planlanıyor, kurulmadı.
+- **Backend:** Supabase (`src/lib/supabaseClient.js`). Auth (e-posta + şifre) ve PostgreSQL tabloları `profiles`, `goals`. Şema `supabase/migrations/` içindeki SQL dosyalarıyla yönetilir; kullanıcı bunları SQL Editor'da uygular. Vercel planlanıyor, kurulmadı.
+- **Veri erişimi:** Bileşenler Supabase'i doğrudan çağırmaz; `src/lib/*Api.js` fonksiyonları ve `src/hooks/` içindeki hook'lar üzerinden erişir.
 - **Oturum:** `src/features/auth/AuthProvider.jsx` (`main.jsx` içinde uygulamayı sarar). Bileşenler oturuma `useAuth()` ile erişir. `App.jsx` oturum durumuna göre yükleme ekranı, giriş/kayıt ekranı veya uygulama kabuğunu gösterir. Kabuk `key={user.id}` ile render edilir; kullanıcı değişince geçici state sıfırlanır.
 - **Yönlendirme (routing):** Router kütüphanesi yok. Görünüm geçişi `App.jsx` içinde React state (`activeView`) ile yapılır; URL değişmez. Bu geçici bir prototip kararıdır.
 - **Veri:** Kullanıcı bilgileri Supabase Auth'tan gelir. Diğer tüm veriler `src/lib/demoData.js` içindeki demo verilerdir. Bileşenler veriyi bu dosyadaki fonksiyonlarla alır; gerçek veri kaynağı bağlandığında yalnızca bu katman değişmelidir.
@@ -36,6 +37,7 @@ studycircle/
 ├── .env.local              → Gerçek Supabase bilgileri (git'e YÜKLENMEZ)
 ├── public/                 → Statik dosyalar (boş)
 ├── docs/design/            → Tasarım referans görseli (dashboard-reference.png)
+├── supabase/migrations/    → SQL migration dosyaları (profiles, goals; RLS ve GRANT'ler)
 ├── DESIGN.md               → Tasarım ve kullanıcı deneyimi rehberi
 ├── CLAUDE_TASK.md          → Frontend görev metni
 ├── src/
@@ -49,10 +51,14 @@ studycircle/
 │   ├── lib/
 │   │   ├── demoData.js     → Demo veriler ve veri erişim fonksiyonları
 │   │   ├── supabaseClient.js → Supabase istemcisi (bilgiler eksikse null)
+│   │   ├── goalsApi.js     → goals tablosu işlemleri
+│   │   ├── profilesApi.js  → profiles tablosu işlemleri
+│   │   ├── dbErrors.js     → Veritabanı hatalarının Türkçe mesajları
 │   │   ├── navigation.js   → Menü öğeleri
 │   │   └── format.js       → Süre biçimlendirme, saate göre selamlama
 │   ├── hooks/
-│   │   └── useGoals.js     → Hedef ekleme/işaretleme state'i (yalnızca bellekte)
+│   │   ├── useGoals.js     → Bugünün hedefleri (Supabase; yükleme/hata durumu)
+│   │   └── useProfile.js   → Oturum açan kullanıcının profili
 │   ├── components/         → Ortak bileşenler
 │   │   ├── Sidebar, Header, ProfileMenu, Card, Avatar, DemoBadge (.jsx + .css)
 │   │   ├── Icon.jsx        → Özgün çizgisel SVG ikon seti
@@ -128,3 +134,5 @@ Her geliştirmenin sonunda `npm run lint` ve `npm run build` çalıştırılmal�
 - `user_metadata` kullanıcı tarafından değiştirilebilir; yalnızca görüntüleme için kullanılır, yetkilendirme kararlarında kullanılmaz.
 - Sahte giriş veya localStorage tabanlı sahte hesap sistemi kurulmaz; demo veriler gerçek kullanıcı verisiymiş gibi gösterilmez.
 - Kullanıcı onayı olmadan gerçek Supabase hesabı oluşturan test yapılmaz; bu testler kullanıcıya manuel kontrol listesi olarak verilir.
+- SQL migration'lar Supabase'de Claude tarafından çalıştırılmaz; kullanıcıya SQL Editor adımları verilir. Yeni tablolarda RLS açılır, `anon` erişimi verilmez ve GRANT'ler açıkça yazılır (projede otomatik API izinleri kapalı).
+- Veritabanı işlemleri başarısızsa arayüz başarılıymış gibi davranmaz; Türkçe hata mesajı gösterilir.
