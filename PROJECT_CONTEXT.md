@@ -24,27 +24,38 @@ StudyCircle, öğrencilerin sanal çalışma lobilerinde birlikte ders çalışm
 | Vite | ^8.4.0 |
 | @vitejs/plugin-react | ^6.3.0 |
 | ESLint | ^10.15.0 (react-hooks ve react-refresh eklentileriyle) |
+| @supabase/supabase-js | ^2.119.2 |
 | JavaScript, CSS | — |
 | Git ve GitHub | — |
 
 Geliştirme ortamında Node.js v24.20.0 kullanılıyor.
 
+### Supabase (Auth kullanımda, veritabanı yok)
+
+- **Proje:** StudyCircle, ücretsiz plan, Frankfurt bölgesi.
+- **Ayarlar (kullanıcının bildirdiği):** Data API açık, otomatik RLS açık, otomatik tablo erişim izinleri kapalı.
+- **Ayarlar (Auth API'den okunan, 2026-11-28):** E-posta sağlayıcısı açık, yeni kayıt açık, `mailer_autoconfirm` açık (e-posta doğrulaması zorunlu değil).
+- **Frontend:** İstemci `src/lib/supabaseClient.js` içinde. `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` değişkenlerini `.env.local` dosyasından okur (şablon: `.env.example`). Bilgiler eksikse `supabase` = `null` olur; giriş ekranı uyarı gösterir ve formlar devre dışı kalır.
+- **Auth:** E-posta + şifre ile kayıt, giriş, çıkış ve oturum koruma (`src/features/auth/`). Görünen ad `user_metadata.display_name` içinde.
+- **Henüz yok:** Veritabanı tabloları (`profiles` dahil), RLS politikaları, gerçek zamanlı özellikler, şifre sıfırlama.
+- Hangi verilerin Supabase'e taşınacağı ve veri modeli henüz kesinleşmedi.
+
 ### Planlanan (henüz kurulmadı)
 
-- **Supabase:** Planlanıyor. Hangi amaçlarla kullanılacağı (kimlik doğrulama, veritabanı, gerçek zamanlı özellikler vb.) henüz kesinleşmedi.
 - **Vercel:** Yayınlama (deploy) için planlanıyor.
 
 ## Planlanan Temel Özellikler
 
 Durum etiketleri:
 
+- **Çalışıyor (backend):** Supabase üzerinden gerçekten çalışıyor.
 - **Çalışıyor (yerel):** Arayüzde gerçekten çalışıyor, ancak veri yalnızca tarayıcı belleğinde; kalıcılık ve backend yok.
 - **Demo:** Arayüzde yalnızca örnek veriyle gösteriliyor; arkasında çalışan bir işlev yok.
 - **Başlanmadı:** Kod yok.
 
 | Özellik | Durum | Açıklama |
 | --- | --- | --- |
-| Hesap oluşturma ve giriş yapma | Başlanmadı | Kullanıcı adı (Defne) demo veridir; hesap sistemi yok |
+| Hesap oluşturma ve giriş yapma | Çalışıyor (backend) | Supabase Auth ile e-posta + şifre kayıt, giriş, çıkış, oturum koruma. Kullanıcı farklı hesaplarla kayıt, giriş ve çıkışı test etti (2026-11-28). Şifre sıfırlama ve profil düzenleme yok |
 | Çalışma lobisi oluşturma | Başlanmadı | — |
 | Lobilere katılma | Demo | Ana sayfada Orman Kütüphanesi kartı ve "Katıl" butonu var; buton oda ekranı yerine önizleme ekranı açıyor |
 | Arkadaş ekleme | Demo | Ana sayfada 3 demo arkadaş ve durumları gösteriliyor; ekleme işlevi yok |
@@ -52,12 +63,21 @@ Durum etiketleri:
 | Çalışma sayacı | Başlanmadı | — |
 | Günlük seri ve kişisel ilerleme | Demo | Haftalık grafik ve 5 günlük seri örnek veridir; gerçek hesaplama yok |
 
+### Backend ile Çalışan İşlevler (Supabase Auth)
+
+| İşlev | Not |
+| --- | --- |
+| Kayıt | Görünen ad, e-posta, şifre, şifre tekrar; Türkçe doğrulama. Kayıttan sonra doğrudan ana sayfa açılır |
+| Giriş / çıkış | E-posta + şifre; çıkış yalnızca bu cihazdaki oturumu kapatır |
+| Oturum koruma | Sayfa yenilenince oturum devam eder; oturum yoksa ana sayfa açılmaz |
+| Kullanıcı adı ve avatar | Selamlamada ve profil menüsünde gerçek görünen ad; avatarda baş harfler |
+
 ### Frontend'de Gerçekten Çalışan İşlevler (yerel, backend yok)
 
 | İşlev | Not |
 | --- | --- |
 | Menüyle bölümler arası geçiş | Ana Sayfa dışındaki bölümler önizleme ekranı açar |
-| Bugünkü hedefleri ekleme ve tamamlandı olarak işaretleme | Sayfa yenilenince demo hedeflere döner |
+| Bugünkü hedefleri ekleme ve tamamlandı olarak işaretleme | Boş başlar; sayfa yenilenince veya kullanıcı değişince silinir (veritabanına bağlı değil; hesap değişiminde silinmesi kullanıcı tarafından doğrulandı) |
 | Arama | Yalnızca demo oda ve arkadaş adlarında arar, sonuca tıklayınca ilgili bölüme geçer |
 | Hızlı işlemler | "Hedef Belirle" hedef alanına odaklanır; diğerleri önizleme ekranlarına gider |
 | Saate göre selamlama | Günaydın / İyi günler / İyi akşamlar |
@@ -65,7 +85,6 @@ Durum etiketleri:
 
 ### Yalnızca Demo Olarak Gösterilenler
 
-- Kullanıcı profili (ad ve baş harfli avatar)
 - Orman Kütüphanesi katılımcı sayısı (8, demo katılımcı listesinden sayılıyor)
 - Arkadaşların çalışma durumları ve süreleri
 - Bu Haftaki Gelişim grafiği ve toplam süre
@@ -85,6 +104,7 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 
 | Sayfa | Durum |
 | --- | --- |
+| Giriş / Kayıt | Uygulandı (`src/features/auth/AuthPage.jsx`). Oturum yoksa açılan tek ekran |
 | Ana Sayfa | Uygulandı (`src/pages/HomePage.jsx`). Selamlama, mesaj kartı, Bugünkü Odak, Orman Kütüphanesi, hızlı işlemler, haftalık gelişim, çalışma serisi, arkadaş özeti. |
 | Çalışma Odaları | Önizleme ekranı ("Bu bölüm henüz geliştirilmedi") |
 | Hedefler | Önizleme ekranı |
@@ -92,7 +112,7 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | Takvim | Önizleme ekranı |
 | Arkadaşlar | Önizleme ekranı |
 
-Önceki geçici karşılama ekranı ("Çalışmaya Başla") kaldırıldı; yerini ana sayfa aldı. Kayıt/giriş ekranı yok.
+Önceki geçici karşılama ekranı ("Çalışmaya Başla") kaldırıldı; yerini ana sayfa aldı.
 
 ## Tasarım ve Teknik Kararlar
 
@@ -108,6 +128,11 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | 2026-11-28 | Demo veriler arayüzden ayrıldı (`src/lib/demoData.js`); ileride gerçek veri kaynağı bu katmana bağlanacak. |
 | 2026-11-28 | Onaylı illüstrasyon olmadığı için özgün, basit SVG yer tutucular ve özgün ikon seti kullanıldı. |
 | 2026-11-28 | Demo veriler arayüzde "Demo" etiketiyle işaretleniyor. Referanstaki "Canlı" etiketi, seviye bilgisi ve yüzde artışı eklenmedi. |
+| 2026-11-28 | Supabase seçildi ve `@supabase/supabase-js` kuruldu. Frontend yalnızca publishable anahtar kullanır; bağlantı bilgileri `.env.local` içinde tutulur ve git'e yüklenmez. Bilgiler eksikse uygulama çökmez. |
+| 2026-11-28 | Hesap sistemi Supabase Auth (e-posta + şifre) ile kuruldu. Oturum `AuthProvider` + `useAuth` ile yönetiliyor; yeni paket yüklenmedi. |
+| 2026-11-28 | **Geçici karar (hackathon prototipi):** E-posta doğrulaması zorunlu değil; kullanıcı kayıttan sonra doğrudan ana sayfaya yönlendirilir. Mimari doğrulamaya hazır: yalnızca e-postası onaylı kullanıcı giriş yapmış sayılır (`isVerifiedUser`); doğrulama Supabase panelinden açılırsa kayıt sonrası "e-postanı kontrol et" bilgisi gösterilir ve onaysız giriş reddedilir. Kod değişikliği gerekmez. |
+| 2026-11-28 | Görünen ad `user_metadata.display_name` içinde tutuluyor; kullanıcı tarafından değiştirilebildiği için yalnızca görüntüleme amaçlı, yetkilendirmede kullanılmaz. İleride `profiles` tablosuna taşınabilir. |
+| 2026-11-28 | Kullanıcı değişince geçici veriler (hedefler, arama, açık bölüm) sıfırlanır (uygulama kabuğu `key={user.id}`). Gerçek kullanıcıya demo hedef ve demo kullanıcı adı gösterilmez. |
 
 ### Görsel Tasarım
 
@@ -141,8 +166,9 @@ Ayrıntılı liste için `DESIGN.md` §13'e bakın.
 - Ana sayfa dışındaki ekranların görsel düzeni
 - Kalıcı yönlendirme çözümü (URL tabanlı router kullanılıp kullanılmayacağı)
 - Rank, rozet ve karakter sistemi olup olmayacağı
-- Supabase'in kapsamı ve veri modeli (kullanıcı, lobi, mesaj, arkadaşlık vb.)
-- Kimlik doğrulama yöntemi
+- Supabase veri modeli, tablolar ve RLS politikaları (kullanıcı, lobi, mesaj, arkadaşlık vb.)
+- E-posta doğrulamasının ne zaman zorunlu yapılacağı; şifre sıfırlama, profil düzenleme ve hesap silme akışları
+- Yaşa uygunluk ve küçük yaştaki kullanıcılar için gizlilik kuralları (DESIGN.md §10)
 - Mesajlaşma ve gerçek zamanlı özelliklerin nasıl yapılacağı
 - Çalışma sayacının işleyişi (ör. Pomodoro olup olmayacağı)
 - Günlük seri ve ilerlemenin nasıl hesaplanacağı

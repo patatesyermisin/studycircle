@@ -1,19 +1,33 @@
 import { useRef, useState } from 'react'
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
+import AuthLoading from './features/auth/AuthLoading'
+import AuthPage from './features/auth/AuthPage'
+import { getDisplayName } from './features/auth/authUser'
+import useAuth from './features/auth/useAuth'
 import useGoals from './hooks/useGoals'
-import { getCurrentUser, getFriends, getRooms } from './lib/demoData'
+import { getFriends, getRooms } from './lib/demoData'
 import { NAV_ITEMS } from './lib/navigation'
 import HomePage from './pages/HomePage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import './App.css'
 
-// Yönlendirme şimdilik React state ile yapılır; router kütüphanesi seçilmedi.
 function App() {
+  const { status, user, signOut } = useAuth()
+
+  if (status === 'loading') return <AuthLoading />
+  if (status !== 'signedIn') return <AuthPage />
+
+  // key: kullanıcı değiştiğinde hedefler, arama ve açık bölüm gibi tüm geçici state sıfırlanır.
+  return <AppShell key={user.id} user={user} onSignOut={signOut} />
+}
+
+// Yönlendirme şimdilik React state ile yapılır; router kütüphanesi seçilmedi.
+function AppShell({ user, onSignOut }) {
   const [activeView, setActiveView] = useState('home')
   const { goals, addGoal, toggleGoal } = useGoals()
   const mainRef = useRef(null)
-  const user = getCurrentUser()
+  const profile = { displayName: getDisplayName(user), email: user.email }
   const activeItem = NAV_ITEMS.find((item) => item.id === activeView)
 
   function navigate(view) {
@@ -27,12 +41,18 @@ function App() {
       <Sidebar items={NAV_ITEMS} activeView={activeView} onNavigate={navigate} />
 
       <div className="app-main">
-        <Header user={user} rooms={getRooms()} friends={getFriends()} onNavigate={navigate} />
+        <Header
+          profile={profile}
+          rooms={getRooms()}
+          friends={getFriends()}
+          onNavigate={navigate}
+          onSignOut={onSignOut}
+        />
 
         <main className="app-content" ref={mainRef} tabIndex={-1}>
           {activeView === 'home' ? (
             <HomePage
-              user={user}
+              displayName={profile.displayName}
               goals={goals}
               onAddGoal={addGoal}
               onToggleGoal={toggleGoal}

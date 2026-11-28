@@ -113,13 +113,6 @@
   cursor: not-allowed;
 }
 
-.header-profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 650;
-}
-
 @media (max-width: 900px) {
   .header {
     padding: 16px 16px 8px;
@@ -132,10 +125,6 @@
   }
 
   .header-actions {
-    gap: 10px;
-  }
-
-  .header-profile-name {
-    display: none;
+    gap: 6px;
   }
 }

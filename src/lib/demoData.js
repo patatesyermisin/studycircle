@@ -1,4 +1,5 @@
 // Demo veriler: kurgu kişiler ve örnek değerlerdir, gerçek kullanıcı verisi değildir.
+// Oturum açan kullanıcının bilgileri buradan değil, Supabase Auth'tan gelir.
 // Arayüz bu dosyadaki fonksiyonları kullanır; ileride gerçek bir veri kaynağı
 // (ör. Supabase) bağlandığında yalnızca bu katman değiştirilmelidir.
 
@@ -7,8 +8,6 @@ export const STATUS_LABELS = {
   break: 'Molada',
   idle: 'Müsait',
 }
-
-const currentUser = { id: 'u-defne', displayName: 'Defne', avatarTone: 'wood' }
 
 const users = [
   { id: 'u-mert', displayName: 'Mert', avatarTone: 'sage' },
@@ -46,12 +45,6 @@ const friends = [
   { userId: 'u-deniz', status: 'break', minutes: 5, roomId: 'room-forest-library' },
 ]
 
-const initialGoals = [
-  { id: 'goal-1', title: 'Matematik tekrarı', detail: '30 soru çöz', completed: true },
-  { id: 'goal-2', title: 'İngilizce çalış', detail: 'Kelime tekrarı (20 dk)', completed: false },
-  { id: 'goal-3', title: 'Proje dosyasını tamamla', detail: '', completed: false },
-]
-
 const weeklyStudy = [
   { id: 'mon', label: 'Pzt', fullLabel: 'Pazartesi', minutes: 60 },
   { id: 'tue', label: 'Sal', fullLabel: 'Salı', minutes: 95 },
@@ -63,10 +56,6 @@ const weeklyStudy = [
 ]
 
 const streak = { days: 5 }
-
-export function getCurrentUser() {
-  return currentUser
-}
 
 export function getUserById(id) {
   return users.find((user) => user.id === id)
@@ -82,10 +71,6 @@ export function getFeaturedRoom() {
 
 export function getFriends() {
   return friends.map((friend) => ({ ...friend, user: getUserById(friend.userId) }))
-}
-
-export function getInitialGoals() {
-  return initialGoals
 }
 
 export function getWeeklyStudy() {

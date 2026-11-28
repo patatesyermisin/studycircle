@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import Avatar from './Avatar'
 import Icon from './Icon'
+import ProfileMenu from './ProfileMenu'
 import './Header.css'
 
 function matches(text, query) {
   return text.toLocaleLowerCase('tr').includes(query)
 }
 
-function Header({ user, rooms, friends, onNavigate }) {
+function Header({ profile, rooms, friends, onNavigate, onSignOut }) {
   const [query, setQuery] = useState('')
   const normalizedQuery = query.trim().toLocaleLowerCase('tr')
 
@@ -75,10 +75,11 @@ function Header({ user, rooms, friends, onNavigate }) {
         >
           <Icon name="bell" size={22} />
         </button>
-        <div className="header-profile">
-          <Avatar name={user.displayName} tone={user.avatarTone} size={42} />
-          <span className="header-profile-name">{user.displayName}</span>
-        </div>
+        <ProfileMenu
+          displayName={profile.displayName}
+          email={profile.email}
+          onSignOut={onSignOut}
+        />
       </div>
     </header>
   )

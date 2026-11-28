@@ -10,7 +10,7 @@ import { getFeaturedRoom, getFriends, getStreak, getWeeklyStudy } from '../lib/d
 import { getGreeting } from '../lib/format'
 import './HomePage.css'
 
-function HomePage({ user, goals, onAddGoal, onToggleGoal, onNavigate }) {
+function HomePage({ displayName, goals, onAddGoal, onToggleGoal, onNavigate }) {
   const goalInputRef = useRef(null)
   const featuredRoom = getFeaturedRoom()
 
@@ -18,7 +18,7 @@ function HomePage({ user, goals, onAddGoal, onToggleGoal, onNavigate }) {
     <div className="home">
       <section className="home-greeting" aria-labelledby="home-title">
         <h1 id="home-title" className="home-title">
-          {getGreeting()} {user.displayName}
+          {getGreeting()} {displayName}
         </h1>
         <p className="home-subtitle">Bugün de hedeflerine bir adım daha yaklaşalım.</p>
       </section>
@@ -57,7 +57,8 @@ function HomePage({ user, goals, onAddGoal, onToggleGoal, onNavigate }) {
       />
 
       <p className="home-demo-note">
-        Bu sayfadaki kişiler, oda bilgileri ve istatistikler örnek verilerdir.
+        Arkadaşlar, oda bilgileri ve istatistikler örnek verilerdir. Hedeflerin yalnızca bu
+        oturumda tutulur; sayfa yenilenince silinir.
       </p>
     </div>
   )

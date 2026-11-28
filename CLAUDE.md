@@ -21,9 +21,10 @@ Bu dosya, StudyCircle üzerinde çalışan Claude Code (ve diğer geliştiricile
 - **Tür:** Tek sayfalık uygulama (SPA), React + Vite.
 - **Dil:** JavaScript (TypeScript kullanılmıyor).
 - **Stil:** Düz CSS (CSS framework'ü yok).
-- **Backend:** Henüz yok. Supabase ve Vercel planlanıyor ancak kurulmadı.
+- **Backend:** Supabase (`src/lib/supabaseClient.js`). Kullanımda olan yalnızca Auth (e-posta + şifre); veritabanı tablosu yok. Vercel planlanıyor, kurulmadı.
+- **Oturum:** `src/features/auth/AuthProvider.jsx` (`main.jsx` içinde uygulamayı sarar). Bileşenler oturuma `useAuth()` ile erişir. `App.jsx` oturum durumuna göre yükleme ekranı, giriş/kayıt ekranı veya uygulama kabuğunu gösterir. Kabuk `key={user.id}` ile render edilir; kullanıcı değişince geçici state sıfırlanır.
 - **Yönlendirme (routing):** Router kütüphanesi yok. Görünüm geçişi `App.jsx` içinde React state (`activeView`) ile yapılır; URL değişmez. Bu geçici bir prototip kararıdır.
-- **Veri:** Tüm veriler `src/lib/demoData.js` içindeki demo verilerdir. Bileşenler veriyi bu dosyadaki fonksiyonlarla alır; gerçek veri kaynağı bağlandığında yalnızca bu katman değişmelidir.
+- **Veri:** Kullanıcı bilgileri Supabase Auth'tan gelir. Diğer tüm veriler `src/lib/demoData.js` içindeki demo verilerdir. Bileşenler veriyi bu dosyadaki fonksiyonlarla alır; gerçek veri kaynağı bağlandığında yalnızca bu katman değişmelidir.
 - **Tasarım kaynağı:** `DESIGN.md` ve onaylı ana sayfa referansı `docs/design/dashboard-reference.png`.
 
 ### Klasör Yapısı
@@ -31,13 +32,15 @@ Bu dosya, StudyCircle üzerinde çalışan Claude Code (ve diğer geliştiricile
 ```
 studycircle/
 ├── index.html              → HTML girişi (lang="tr", başlık "StudyCircle")
+├── .env.example            → Ortam değişkeni şablonu (git'e yüklenir)
+├── .env.local              → Gerçek Supabase bilgileri (git'e YÜKLENMEZ)
 ├── public/                 → Statik dosyalar (boş)
 ├── docs/design/            → Tasarım referans görseli (dashboard-reference.png)
 ├── DESIGN.md               → Tasarım ve kullanıcı deneyimi rehberi
 ├── CLAUDE_TASK.md          → Frontend görev metni
 ├── src/
-│   ├── main.jsx            → React giriş noktası (StrictMode)
-│   ├── App.jsx             → Uygulama kabuğu: menü, üst bar, görünüm geçişi
+│   ├── main.jsx            → React giriş noktası (StrictMode + AuthProvider)
+│   ├── App.jsx             → Oturuma göre ekran seçimi + uygulama kabuğu (menü, üst bar, görünüm geçişi)
 │   ├── App.css             → Kabuk düzeni (sol menü + içerik alanı)
 │   ├── index.css           → Global stiller (token'ları import eder)
 │   ├── assets/             → (boş)
@@ -45,15 +48,19 @@ studycircle/
 │   │   └── tokens.css      → Renk, köşe, gölge ve font değişkenleri
 │   ├── lib/
 │   │   ├── demoData.js     → Demo veriler ve veri erişim fonksiyonları
+│   │   ├── supabaseClient.js → Supabase istemcisi (bilgiler eksikse null)
 │   │   ├── navigation.js   → Menü öğeleri
 │   │   └── format.js       → Süre biçimlendirme, saate göre selamlama
 │   ├── hooks/
-│   │   └── useGoals.js     → Hedef ekleme/işaretleme state'i
+│   │   └── useGoals.js     → Hedef ekleme/işaretleme state'i (yalnızca bellekte)
 │   ├── components/         → Ortak bileşenler
-│   │   ├── Sidebar, Header, Card, Avatar, DemoBadge (.jsx + .css)
+│   │   ├── Sidebar, Header, ProfileMenu, Card, Avatar, DemoBadge (.jsx + .css)
 │   │   ├── Icon.jsx        → Özgün çizgisel SVG ikon seti
 │   │   └── illustrations/  → Yer tutucu SVG'ler: LogoMark, ForestLandscape, LibraryRoom, Sprout
 │   ├── features/
+│   │   ├── auth/           → Hesap sistemi: AuthProvider, AuthContext, useAuth, authUser,
+│   │   │                     validation, authErrors, AuthPage, LoginForm, SignUpForm,
+│   │   │                     FormField, PasswordField, AuthLoading
 │   │   └── home/           → Ana sayfa kartları: HeroCard, TodayFocusCard, FeaturedRoomCard,
 │   │                         QuickActions, WeeklyProgressCard, StreakCard, FriendsSummaryCard
 │   └── pages/
@@ -114,4 +121,10 @@ Her geliştirmenin sonunda `npm run lint` ve `npm run build` çalıştırılmal�
 - Kullanıcı izni olmadan **git commit veya push yapma**.
 - Supabase, Vercel veya başka bir servisi kullanıcı istemeden kurma.
 - İstenmeyen özellik geliştirme; görev kapsamında kal.
-- `.env` dosyaları git'e eklenmez (`.gitignore` ile korunuyor); gizli anahtarlar koda yazılmaz.
+- `.env` dosyaları git'e eklenmez (`.gitignore` ile korunuyor; yalnızca `.env.example` hariç); gizli anahtarlar koda yazılmaz.
+- Frontend'de yalnızca Supabase publishable anahtarı kullanılır; secret / service_role anahtarı asla kullanılmaz.
+- Kullanıcı onayı olmadan Supabase'de tablo, RLS politikası veya Auth ayarı oluşturulmaz; Supabase panelinde değişiklik gerekiyorsa kullanıcıya adım adım bildirilir.
+- Şifre, erişim token'ı, e-posta veya diğer kişisel bilgiler konsola yazdırılmaz.
+- `user_metadata` kullanıcı tarafından değiştirilebilir; yalnızca görüntüleme için kullanılır, yetkilendirme kararlarında kullanılmaz.
+- Sahte giriş veya localStorage tabanlı sahte hesap sistemi kurulmaz; demo veriler gerçek kullanıcı verisiymiş gibi gösterilmez.
+- Kullanıcı onayı olmadan gerçek Supabase hesabı oluşturan test yapılmaz; bu testler kullanıcıya manuel kontrol listesi olarak verilir.

@@ -1,0 +1,29 @@
+.auth-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100svh;
+  color: var(--color-text);
+  animation: auth-loading-appear 0.2s ease-out 0.4s both;
+}
+
+.auth-loading-logo {
+  width: 72px;
+  height: 54px;
+}
+
+.auth-loading-text {
+  font-weight: 600;
+}
+
+@keyframes auth-loading-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

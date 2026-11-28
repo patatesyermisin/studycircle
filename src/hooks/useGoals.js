@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { getInitialGoals } from '../lib/demoData'
 
-// Hedefler yalnızca tarayıcı belleğinde tutulur; sayfa yenilenince demo verisine döner.
+// Hedefler yalnızca tarayıcı belleğinde tutulur; sayfa yenilenince veya kullanıcı değişince silinir.
+// Gerçek kullanıcıya demo hedef gösterilmemesi için boş listeyle başlar.
 export default function useGoals() {
-  const [goals, setGoals] = useState(getInitialGoals)
+  const [goals, setGoals] = useState([])
 
   function addGoal(title) {
     const trimmed = title.trim()

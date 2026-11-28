@@ -1,0 +1,109 @@
+.profile-menu {
+  position: relative;
+}
+
+.profile-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 260px;
+  padding: 4px 10px 4px 4px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.profile-menu-trigger:hover,
+.profile-menu-trigger[aria-expanded='true'] {
+  background: rgba(229, 220, 203, 0.6);
+}
+
+.profile-menu-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-menu-chevron {
+  flex-shrink: 0;
+}
+
+.profile-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: min(280px, calc(100vw - 32px));
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  box-shadow: var(--shadow-card);
+}
+
+.profile-menu-user {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.profile-menu-user-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.profile-menu-email {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.profile-menu-error {
+  margin: 8px 4px 0;
+  padding: 8px 10px;
+  border-left: 4px solid var(--color-wood-dark);
+  border-radius: var(--radius-sm);
+  background: rgba(160, 128, 96, 0.18);
+  font-size: 0.875rem;
+}
+
+.profile-menu-signout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-menu-signout:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.profile-menu-signout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .profile-menu-name {
+    display: none;
+  }
+
+  .profile-menu-trigger {
+    padding-right: 6px;
+  }
+}
