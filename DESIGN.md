@@ -114,6 +114,21 @@ Ana sayfa bu aşamanın birincil ve en net tanımlanmış ekranıdır. Masaüst�
 - Kişisel oturum hedefi yazılabilir, değiştirilebilir ve tamamlanabilir; odak süresi demo veya gerçek yerel süre olarak açıkça ayrılır. Bir oturumdan çıkarken sayacın davranışı belirlenmedi; ilk demoda durdurma/temizleme önerilir, bu seçimi kaydet.
 - Ortam sesi, müzik, ses düzeyi ve tam ekran fikirleri tartışıldı; varlıklar, lisans ve nihai davranış onaylı değil. Bu aşamada zorunlu değil; çalışmayan ses kontrolü veya otomatik ses başlatma yok.
 
+### 7.1 Kesinleşmiş lobi kararları (kullanıcı kararı, 2026-11-28)
+
+Aşağıdakiler **ONAYLANDI** ve yukarıdaki ilgili öneri/açık maddelerin yerine geçer:
+
+- Herkese açık ve davetli (özel) lobiler oluşturulabilir.
+- Lobi kapasitesini kurucu belirler: en az 2, en fazla 20 kişi.
+- Her kullanıcının kendi çalışma sayacı vardır (ortak sayaç yok).
+- Kullanıcı istediği zaman çalışmaya başlayabilir ve molaya geçebilir (zorunlu Pomodoro yok).
+- Aynı anda yalnızca bir aktif lobide bulunulabilir.
+- Kullanıcıların çalışma durumları gerçek zamanlı gösterilir.
+- Çalışma ve mola geçmişi kalıcı olarak saklanır.
+- Kullanıcı durumları: **Hazırlanıyor**, **Çalışıyor**, **Molada**. Mola süresi çalışma süresine eklenmez.
+
+Hâlâ **AÇIK**: nihai 2D oda tasarımı, avatar animasyonları, dekoratif görseller, ses/müzik, oda temaları.
+
 Oda ekranında tekil bir arka plan + veri odaklı katılımcı bileşenleri teknik olarak düşük maliyetli yaklaşımdır. Masalara fiziksel oturma, harita üzerinde dolaşma, perspektif/animasyon, gerçek zamanlı oyun motoru, dinamik sahne kompozisyonu bu aşamada yapılmaz. Nihai oda tasarımı kullanıcının görsel onayına sunulacak; frontend uygulaması geçici tasarım olarak işaretlenir.
 
 ## 8. Diğer ekranlar ve kullanıcı akışları
@@ -215,3 +230,23 @@ Bunlar hakkında yeni gereksinim uydurma. İlk frontend için geri alınabilir p
 - Her hedefte silme butonu (çöp kutusu ikonu, erişilebilir ad: "… hedefini sil").
 - Tamamlanan hedefin metni soluk ve üstü çizili gösterilir; durum yalnızca renkle değil, onay kutusu ve çizgiyle de belirtilir.
 - Yükleme, boş liste ve bağlantı hatası durumları aynı sabit liste alanında gösterilir; hata durumunda "Tekrar dene" butonu bulunur.
+
+### 15.2 Çalışma lobileri — işlevsel arayüz prototipi (2026-11-28)
+
+**Durum: ÖNERİ / PROTOTİP.** Nihai 2D oda tasarımı onaylanmadı; bu ekran işlevsel ve geçicidir. Sage & Wood paleti ve mevcut kart dili kullanıldı; illüstrasyon, animasyon ve oyun öğesi eklenmedi.
+
+**Çalışma Odaları sayfası (lobide değilken):**
+
+- Sol: "Açık lobiler" listesi; ad/konu araması, kişi sayısı/kapasite, kurucu adı, "Katıl" butonu. Dolu lobide buton "Dolu" ve devre dışı.
+- Sağ: "Lobi oluştur" formu (ad, konu, isteğe bağlı açıklama, kapasite 2–20, Herkese açık / Davetli) ve "Davet koduyla katıl" kartı.
+- 1000px altında tek sütun.
+
+**Lobi ekranı (lobideyken):**
+
+- Üstte başlık kartı: lobi türü ve konu, lobi adı, açıklama, kişi/kapasite, kurucu (ad ve @kullanıcıadı), canlı bağlantı durumu, "Lobiden ayrıl".
+- Solda "Senin oturumun": durum etiketi, büyük sayaç (mevcut çalışma veya mola süresi), tek ana eylem butonu (Çalışmaya başla / Molaya geç / Çalışmaya dön) ve "Oturumu bitir", bugünkü toplam çalışma. Davetli lobide altında davet kodu ve "Kopyala".
+- Sağda katılımcı kartları (CSS Grid): baş harfli avatar, görünen ad, @kullanıcıadı, "Sen" ve "Kurucu" etiketleri, durum etiketi ve süre, bugünkü toplam. Kendi kartın koyu yeşil çerçeveli.
+- Durum etiketleri renk + metin birlikte: Hazırlanıyor (krem), Çalışıyor (koyu yeşil), Molada (koyu ahşap), Bağlantı yok (kesikli çerçeve).
+- 900px altında tek sütun; 480px altında katılımcı kartları tek sütun.
+
+**Ana sayfa lobi kartı:** Demo "Orman Kütüphanesi" verisi kaldırıldı. Kart artık gerçek veri gösteriyor: kullanıcının lobisi ("Lobiye dön"), yoksa en kalabalık açık lobi ("Katıl"), hiç lobi yoksa "Lobi oluştur". Kütüphane illüstrasyonu dekor olarak korundu.

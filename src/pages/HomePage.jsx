@@ -6,13 +6,20 @@ import QuickActions from '../features/home/QuickActions'
 import StreakCard from '../features/home/StreakCard'
 import TodayFocusCard from '../features/home/TodayFocusCard'
 import WeeklyProgressCard from '../features/home/WeeklyProgressCard'
-import { getFeaturedRoom, getFriends, getStreak, getWeeklyStudy } from '../lib/demoData'
+import usePublicRooms from '../hooks/usePublicRooms'
+import { getFriends, getStreak, getWeeklyStudy } from '../lib/demoData'
 import { getGreeting } from '../lib/format'
 import './HomePage.css'
 
-function HomePage({ displayName, goalsState, onNavigate }) {
+function HomePage({ displayName, goalsState, studyRoom, onNavigate }) {
   const goalInputRef = useRef(null)
-  const featuredRoom = getFeaturedRoom()
+  const publicRooms = usePublicRooms('')
+
+  async function handleJoinFeatured(roomId) {
+    await studyRoom.joinPublicRoom(roomId)
+    // Başarılıysa lobi ekranı, değilse lobi listesi ve hata mesajı açılır.
+    onNavigate('rooms')
+  }
 
   return (
     <div className="home">
@@ -41,8 +48,13 @@ function HomePage({ displayName, goalsState, onNavigate }) {
 
       <FeaturedRoomCard
         className="home-room"
-        room={featuredRoom}
-        onJoin={() => onNavigate('rooms')}
+        activeRoom={studyRoom.room}
+        activeMemberCount={studyRoom.members.length}
+        featuredRoom={publicRooms.rooms[0] ?? null}
+        listStatus={publicRooms.status}
+        busy={studyRoom.busy}
+        onOpenRooms={() => onNavigate('rooms')}
+        onJoin={handleJoinFeatured}
       />
 
       <QuickActions
@@ -63,7 +75,8 @@ function HomePage({ displayName, goalsState, onNavigate }) {
       />
 
       <p className="home-demo-note">
-        Arkadaşlar, oda bilgileri ve istatistikler örnek verilerdir. Hedeflerin hesabına kaydedilir.
+        Arkadaşlar kartı ile haftalık gelişim ve seri istatistikleri örnek verilerdir. Hedeflerin ve
+        lobilerin gerçektir.
       </p>
     </div>
   )

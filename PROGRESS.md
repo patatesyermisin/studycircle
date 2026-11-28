@@ -12,9 +12,13 @@ Supabase Auth ile gerçek hesap sistemi kodlandı: kayıt, giriş, çıkış, ot
 
 Kullanıcı profilleri (`profiles`) ve kalıcı hedefler (`goals`) tamamlandı. SQL migration'lar kullanıcı tarafından Supabase SQL Editor'da başarıyla uygulandı. Bugünkü Odak kartı Supabase'e bağlı; kullanıcı kalıcı hedef sisteminin manuel testlerinin tamamının başarılı olduğunu bildirdi.
 
-Sıradaki ana geliştirme: çalışma lobileri (oluşturma, katılma/ayrılma, katılımcıları anlık görme, canlı çalışma süreleri, çalışma/mola durumları) ve arkadaş ekleme. Günlük seri, ustalık sistemi ve Türkiye Çalışma Ormanı haritası sonraki aşamalara bırakıldı.
+**Gerçek zamanlı çalışma lobileri tamamlandı** (lobi oluşturma/listeleme, katılma/ayrılma, davet kodu, canlı katılımcılar, kişisel çalışma/mola sayacı, kalıcı çalışma geçmişi). Üç SQL migration kullanıcı tarafından Supabase'de uygulandı (`pg_cron` etkin, Realtime "Allow public access" kapalı). İki hesaplı manuel testler başarılı. Doğrudan API güvenlik testleri ve eşzamanlı kapasite testleri **henüz yapılmadı**.
 
-Son başarılı commit: `ce75b8b` (Integrate Supabase and implement authentication). Bu çalışma "Implement persistent user profiles and daily goals" mesajıyla commit ediliyor.
+**Sıradaki görev (kullanıcı kararı, 2026-11-28):** canlı lobi sohbeti (grup sohbeti). Sohbet artık temel özelliklerden biri; henüz geliştirilmeye başlanmadı. Arkadaşlık sistemi sohbetten sonra gelecek.
+
+Kapsam dışı (sonraki aşamalar): arkadaşlık (sohbetten sonra), ustalık, rozet, Türkiye Çalışma Ormanı haritası, Vercel.
+
+Son başarılı commit: `b8da48f` (Implement persistent user profiles and daily goals).
 
 ## Tamamlanan İşler
 
@@ -32,9 +36,93 @@ Son başarılı commit: `ce75b8b` (Integrate Supabase and implement authenticati
 | 2026-11-28 | `CLAUDE.md` klasör şeması ve kodlama kuralları, `PROJECT_CONTEXT.md` özellik durumları (demo / çalışan ayrımı) güncellendi | `9006d51` |
 | 2026-11-28 | Supabase bağlantı altyapısı (ayrıntılar aşağıda) | `ce75b8b` |
 | 2026-11-28 | Supabase Auth hesap sistemi: kayıt, giriş, çıkış, oturum koruma (ayrıntılar aşağıda) | `ce75b8b` |
-| 2026-11-28 | Profiller ve kalıcı hedefler: SQL migration'lar + Bugünkü Odak'ın Supabase'e bağlanması (ayrıntılar aşağıda) | "Implement persistent user profiles and daily goals" |
-| 2026-11-28 | Bugünkü Odak kartı tasarım düzeltmesi: sabit yükseklik, kaydırılabilir liste (DESIGN.md §15.1) | "Implement persistent user profiles and daily goals" |
-| 2026-11-28 | SQL migration'lar kullanıcı tarafından Supabase'de uygulandı | — |
+| 2026-11-28 | Profiller ve kalıcı hedefler: SQL migration'lar + Bugünkü Odak'ın Supabase'e bağlanması (ayrıntılar aşağıda) | `b8da48f` |
+| 2026-11-28 | Bugünkü Odak kartı tasarım düzeltmesi: sabit yükseklik, kaydırılabilir liste (DESIGN.md §15.1) | `b8da48f` |
+| 2026-11-28 | profiles/goals SQL migration'ları kullanıcı tarafından Supabase'de uygulandı | — |
+| 2026-11-28 | Gerçek zamanlı çalışma lobileri: SQL migration'lar + lobi arayüzü + kişisel sayaç (ayrıntılar aşağıda) | (bu commit) |
+| 2026-11-28 | Lobi SQL'i inceleme düzeltmeleri (eşzamanlılık, temizlik, RLS, Realtime, çıkış; ayrıntılar aşağıda) | (bu commit) |
+| 2026-11-28 | Lobi migration'ları kullanıcı tarafından Supabase'de uygulandı; iki hesaplı manuel testler başarılı | — |
+| 2026-11-28 | Kopuk katılımcıda "Bağlantı yok" durumunun "Hazırlanıyor" yerine öncelikli gösterilmesi | (bu commit) |
+
+### Gerçek zamanlı çalışma lobileri
+
+**SQL migration dosyaları** (`supabase/migrations/`, kullanıcı tarafından bu sırayla uygulandı):
+
+| Sıra | Dosya | İçerik |
+| --- | --- | --- |
+| 1 | `20261128130000_create_study_rooms.sql` | `private` şeması; `rooms`, `room_members`, `study_sessions`, `study_intervals`; `private.room_invites`, `private.heartbeats`; kilit ve temizlik fonksiyonları; RPC'ler; RLS; GRANT'ler |
+| 2 | `20261128130100_study_rooms_realtime.sql` | `room_members` / `study_sessions` değişince `room:<id>` kanalına "room_changed" broadcast'i gönderen trigger (`realtime.send`); `realtime.messages` okuma politikası (yalnızca aktif üyeler, yalnızca broadcast) |
+| 3 | `20261128130200_schedule_stale_cleanup.sql` | `pg_cron` ile dakikada bir `private.cleanup_stale_all()`. **Önce** Database → Extensions → pg_cron etkinleştirilmeli; etkin değilse dosya açıklayıcı bir hata verir |
+
+### İnceleme düzeltmeleri (kullanıcının SQL incelemesi sonrası, 2026-11-28)
+
+| # | Sorun | Düzeltme |
+| --- | --- | --- |
+| 1 | Eşzamanlı RPC'ler, sekmeler arası yarış, deadlock ve çift süre riski | Kullanıcı başına transaction advisory lock (`private.lock_user`). Kilit sırası: kullanıcı → lobi satırı → oturum satırı. Üyelik, kilit alındıktan sonra kontrol edilir; lobiden ayrıldıktan sonra başka sekmeden oturum açılamaz. Önceki `unique_violation` yakalayıcıları kaldırıldı (artık gerekmiyor) |
+| 2 | Temizliğin eski heartbeat bilgisiyle yeni güncellenmiş oturumu kapatması | Temizlik başka kullanıcılar için `pg_try_advisory_xact_lock` ve `FOR UPDATE SKIP LOCKED` kullanır (hiç beklemez); kilit alındıktan sonra `private.expire_user_if_stale` heartbeat'i ve oturumu yeniden okuyarak karar verir. Heartbeat yalnızca kullanıcı kilidi altında güncellendiği için okunan değer kesindir |
+| 3 | Kopmuş kullanıcı `leave_room` çağırınca bağlantısız sürenin çalışmaya eklenmesi | `leave_room` (ve tüm kullanıcı RPC'leri) önce `expire_user_if_stale` çalıştırır: 150 sn'yi aşan kopukluk varsa oturum son sinyal anında kapanır, ayrılma ondan sonra yapılır |
+| 4 | Temizliğin yalnızca RPC'lerde tetiklenmesi | `pg_cron` görevi (dosya 3), dakikada bir. Kimse işlem yapmasa da oturumlar en geç ~150 sn + 1 dk içinde kapanır |
+| 5 | RLS fazla geniş | `room_members`: kendi tüm satırları + aynı lobinin yalnızca aktif üyelikleri. `study_sessions`: kendi tüm oturumları + aynı lobinin yalnızca aktif oturumları. `rooms`: açık lobiler + kullanıcının bulunduğu/bulunmuş olduğu lobiler |
+| 6 | Realtime yetki önbelleği; presence'a güven | Presence ve `postgres_changes` kaldırıldı. Kanala yalnızca veritabanı trigger'ı, içinde yalnızca lobi kimliği olan "room_changed" sinyali yazar; istemciler yazamaz. Veri her zaman `get_room_state` ile okunur (her çağrıda aktif üyelik kontrolü). Çevrim içi bilgisi sunucudaki son bağlantı sinyalinden (100 sn) hesaplanır |
+| 7 | Bilinçli çıkışta oturumun açık kalması | Çıkışta önce `leave_room` (en fazla 4 sn), sonra hesaptan çıkış; ayrılma başarısız olsa da çıkış denenir |
+| 8 | `private` şemasındaki tüm fonksiyonlardan toplu `revoke` | Yalnızca bu migration'larda oluşturulan fonksiyonlar imzalarıyla tek tek `revoke` edildi; RLS/Realtime için gereken üçü (`is_active_member`, `has_room_membership`, `can_access_room_topic`) `authenticated`'a açıldı |
+| 9 | İki dosyanın birlikte tutarlılığı | Realtime dosyası artık yayın (publication) değiştirmiyor; trigger fonksiyonu `private` şemasında ve izinleri kapalı; bildirim hatası asıl işlemi geri almıyor; istemci INSERT politikası kaldırıldı; `finalize_session` oturum satırını kilitleyip zaten kapalıysa hiçbir şey yapmıyor |
+
+Kalan teorik risk: iki kullanıcının 10 dk'dan uzun süre kopuk kalıp aynı anda birbirlerinin eski lobisine katılmaya çalışması deadlock'a yol açabilir; PostgreSQL bunu algılayıp isteklerden birini hata ile sonlandırır, veri tutarlılığı bozulmaz.
+
+Veri modeli:
+
+| Tablo | Önemli alanlar | İstemci erişimi |
+| --- | --- | --- |
+| `rooms` | `name` (3–60), `topic` (2–60), `description` (≤300), `capacity` (2–20), `visibility` (`public`/`private`), `created_by`, `closed_at` | SELECT: açık lobiler + bulunulan/bulunulmuş lobiler |
+| `room_members` | `room_id`, `user_id`, `role` (`owner`/`member`), `joined_at`, `left_at` | SELECT: kendi tüm satırları + aynı lobinin yalnızca aktif üyelikleri |
+| `study_sessions` | `status` (`active`/`completed`/`interrupted`), `current_kind` (`focus`/`break`), `current_started_at`, `started_at`, `ended_at`, `focus_seconds`, `break_seconds` | SELECT: kendi tüm oturumları + aynı lobinin yalnızca aktif oturumları |
+| `study_intervals` | `session_id`, `user_id`, `room_id`, `kind`, `started_at`, `ended_at` (UTC) | SELECT: yalnızca kendi |
+| `private.room_invites` | `room_id`, `code` | Erişim yok (yalnızca RPC) |
+| `private.heartbeats` | `user_id`, `last_seen_at` | Erişim yok (yalnızca RPC) |
+
+RPC fonksiyonları (yalnızca `authenticated`; `anon` ve `public` için `revoke`):
+
+| Fonksiyon | Görev |
+| --- | --- |
+| `create_room` | Lobi oluşturur, çağıranı kurucu üye yapar, davetli lobide kod üretir |
+| `list_public_rooms` | Açık lobileri arama ile listeler (üye sayısıyla) |
+| `join_public_room` / `join_room_with_code` | Kapasite ve tek aktif lobi kontrolüyle katılım (lobi satırı kilitlenir) |
+| `leave_room` | Aktif oturumu bitirir, üyeliği kapatır, boş kalan lobiyi kapatır |
+| `get_room_invite_code` | Davet kodunu yalnızca aktif üyelere verir |
+| `get_my_room` / `get_room_state` | Kullanıcının lobisi; lobideki üyeler, durumları, bugünkü çalışma toplamları |
+| `start_focus` / `start_break` / `end_session` | Durum geçişleri; aralıklar sunucu zamanıyla açılıp kapanır, süreler sunucuda hesaplanır |
+| `heartbeat` | Bağlantı sinyali; önce kendi kopmuş oturum/üyeliğini kapatır |
+
+Tüm kullanıcı RPC'leri aynı kalıbı izler: `private.lock_user` → `private.expire_user_if_stale` → işlem.
+
+**Frontend:**
+
+| Dosya | Amaç |
+| --- | --- |
+| `src/lib/roomsApi.js` | RPC çağrıları ve veri dönüştürme |
+| `src/lib/roomErrors.js` | Lobi hata kodlarının Türkçe mesajları |
+| `src/lib/studyTime.js` | Sayaç hesapları (sunucu zaman damgasından), saat biçimi, durum etiketleri |
+| `src/hooks/useStudyRoom.js` | Aktif lobi, katılımcılar, Realtime kanalı ("room_changed" broadcast'i), 30 sn bağlantı sinyali, durum işlemleri, çıkış öncesi ayrılma (`leaveBeforeSignOut`). Uygulama kabuğunda bir kez çalışır |
+| `src/hooks/usePublicRooms.js` | Açık lobi listesi ve arama |
+| `src/hooks/useNow.js` | Ekrandaki sayaçlar için saniyelik zaman |
+| `src/pages/RoomsPage.jsx` + `.css` | Lobi listesi / oluşturma / kodla katılma veya lobi ekranı |
+| `src/features/rooms/` | `RoomList`, `CreateRoomForm`, `JoinByCodeForm`, `RoomView`, `StudyControls`, `ParticipantCard`, `InviteCodePanel`, `rooms.css`, `RoomView.css` |
+| `src/features/home/FeaturedRoomCard.jsx` | Ana sayfa lobi kartı artık gerçek veri |
+| `src/components/Header.jsx` | Üst bar araması lobi aramasını Çalışma Odaları sayfasına aktarır |
+| `src/App.jsx` | `useStudyRoom`, Çalışma Odaları sayfası, arama parametresiyle gezinme |
+| `src/lib/demoData.js` | Demo "Orman Kütüphanesi" lobisi ve demo katılımcıları kaldırıldı |
+
+Sayaç ve bağlantı davranışı:
+
+- Ekrandaki sayaç = sunucu zamanı (istemci saati + sunucudan ölçülen fark) − durumun başladığı sunucu zaman damgası. Her saniye yalnızca ekran güncellenir; veritabanına yazılmaz.
+- Sayfa yenilenince veya sekme arka plandan dönünce durum sunucudan tekrar okunur; sayaç sıfırlanmaz.
+- Aynı hesap iki sekmede: oturum veritabanında tektir (benzersiz indeks); iki sekme aynı oturumu gösterir, süre iki kez sayılmaz.
+- Bağlantı sinyali 30 sn'de bir (sekme görünür olunca ve internet geri gelince hemen). 150 sn sinyal yoksa oturum son sinyal anında kesilir; 10 dk yoksa üyelik sonlanır.
+- Kesilen oturumdan sonra kullanıcıya "Bağlantın bir süre kesildiği için…" bilgisi gösterilir.
+- Lobiden ayrılırken aktif oturum varsa onay istenir.
+- Diğer katılımcının son bağlantı sinyali 100 sn'den eskiyse "Bağlantı yok" gösterilir ve sayacı son sinyal anında durur (yalnızca görüntü; oturumu sunucu 150 sn'de kapatır).
+- Hesaptan çıkışta önce lobiden ayrılınır (en fazla 4 sn beklenir), sonra çıkış yapılır.
 
 ### Profiller ve kalıcı hedefler
 
@@ -283,6 +371,91 @@ Claude tarafından yapılmayanlar:
 - Kontrol sorgusu: kullanıcı sayısı 2, profil sayısı 2, `profiles_rls` = true, `goals_rls` = true.
 - Kalıcı hedef sisteminin bütün manuel testleri başarılı: hedef ekleme, tamamlama, silme, F5 sonrası kalıcılık, farklı hesapların hedeflerinin ayrılması, kaydırılabilir hedef listesi.
 
+### Testler — Çalışma lobileri (2026-11-28)
+
+Yapılanlar:
+
+- `npm run lint`: hatasız (iki lint hatası bulundu ve düzeltildi, bkz. Hatalar).
+- `npm run build`: başarılı. CSS 29,8 kB; JS 501 kB / gzip 143 kB. **Vite uyarısı:** paket 500 kB eşiğini aştı (hata değil).
+- Supabase istemcisinin Realtime token'ını oturumdan aldığı paket kaynağından doğrulandı (`accessToken: this._getAccessToken`).
+- İnceleme düzeltmelerinden sonra: `npm run lint` hatasız (bir kullanılmayan parametre hatası düzeltildi), `npm run build` başarılı (JS 501 kB, aynı Vite uyarısı).
+
+**Kullanıcının Supabase'de yaptıkları (kullanıcı bildirimi, 2026-11-28):**
+
+- `pg_cron` eklentisi etkinleştirildi.
+- Üç migration SQL Editor'da sırayla ve hatasız uygulandı.
+- Realtime → "Allow public access" kapatıldı.
+- Kontrol sorgusu beklenen değerleri verdi: `4`, `true`, `2`, `1`, `1` (4 tablo, RLS açık, 2 trigger, 1 kanal politikası, 1 cron görevi).
+- İki hesapla yapılan manuel testler başarılı (işaretli maddeler aşağıdaki listede).
+
+**Manuel testte bulunan arayüz sorunu ve düzeltmesi:** Bağlantısı kopan katılımcının oturumu zaman aşımıyla kapanınca kartında yalnızca "Hazırlanıyor" yazıyordu. Artık bağlantısı olmayan katılımcıda durum ne olursa olsun "Bağlantı yok" gösteriliyor (`RoomView.jsx`). Bu düzeltme kodlandı; kullanıcı tarafından henüz yeniden test edilmedi.
+
+**Yapılmadı (başarılı olarak işaretlenmemeli):**
+
+- Doğrudan API güvenlik testleri (tablolara doğrudan yazma denemesi, üye olmadan `get_room_state` / `get_room_invite_code` çağrısı, RLS ile başka kullanıcının geçmişini okuma denemesi).
+- Eşzamanlı kapasite testleri (son boş yere aynı anda katılma) ve diğer eşzamanlılık/kilit/deadlock senaryoları.
+- Aynı hesapla iki sekme testleri; internet kesip geri gelme senaryoları; `cron.job_run_details` kontrolü.
+- Otomatik ekran görüntüsü testi (kullanıcı kararı); görsel kontrol kullanıcıda.
+
+### Manuel kontrol listesi — Çalışma lobileri (iki hesapla, SQL uygulandıktan sonra)
+
+İşaretli maddeler kullanıcının bildirdiği sonuçlardır; bildirilmeyenler işaretsiz bırakıldı.
+
+Hazırlık: Hesap A ve Hesap B. Farklı tarayıcılar, biri gizli pencere veya iki cihaz kullanın.
+
+Lobi oluşturma ve katılma:
+
+- [x] A: Çalışma Odaları → herkese açık lobi oluştur (kapasite 2) → lobi ekranı açılıyor, A "Kurucu" ve "Sen" etiketli
+- [x] B: lobiyi listede görüyor (1/2 kişi), aramada adıyla ve konusuyla bulunuyor
+- [x] B: "Katıl" → lobi ekranı açılıyor; A'nın ekranında B sayfa yenilemeden beliriyor
+- [ ] Kapasite: üçüncü bir hesap (C) aynı lobiye katılamıyor ("Bu lobi dolu"); listede "Dolu" görünüyor
+- [ ] B lobideyken başka bir lobiye katılmaya çalışınca reddediliyor ("Zaten bir lobidesin…")
+
+Canlı durum ve sayaç:
+
+- [x] A: "Çalışmaya başla" → A'nın sayacı artıyor; B'nin ekranında A "Çalışıyor" ve süresi artıyor
+- [x] A: "Molaya geç" → B'de A "Molada"; A'nın çalışma süresi duruyor, mola süresi sayıyor
+- [x] Mola sırasında A'nın "Bugünkü toplam çalışman" artmıyor
+- [x] A: "Çalışmaya dön" → çalışma süresi kaldığı yerden toplamaya devam ediyor (bugünkü toplam)
+- [x] A: "Oturumu bitir" → "Hazırlanıyor"; bugünkü toplam korunuyor
+- [x] B: "Lobiden ayrıl" → A'nın ekranında B kayboluyor
+- [x] Lobiden ayrılıp başka bir lobi oluşturunca bugünkü çalışma süresi korunuyor
+
+Davetli lobi:
+
+- [x] A: davetli lobi oluştur → davet kodu görünüyor
+- [ ] "Kopyala" butonu çalışıyor (ayrıca bildirilmedi)
+- [ ] Davetli lobi açık lobi listesinde görünmüyor (ayrıca bildirilmedi)
+- [x] B: yanlış kod → "Davet kodu geçersiz"
+- [x] B: doğru kod → lobiye katılıyor
+
+Yenileme, bağlantı ve sekmeler:
+
+- [x] Çalışırken F5 → sayaç sıfırlanmadan devam ediyor
+- [ ] Aynı hesap iki sekmede: birinde mola → diğerinde de mola görünüyor; bugünkü toplam iki kat artmıyor
+- [ ] Sekmeyi birkaç dakika arka planda bırak → döndüğünde sayaç doğru
+- [ ] Çalışırken interneti 3 dk kes → bağlanınca oturumun sonlandırıldığı bilgisi çıkıyor; süre kesinti anına kadar sayılmış
+- [ ] Çalışırken interneti 3 dk kes → internet gelince hemen "Lobiden ayrıl" → bağlantısız 3 dk çalışma süresine eklenmemiş (SQL Editor'da `study_sessions.focus_seconds` kontrolü)
+- [x] Çalışırken tarayıcıyı kapat → diğer hesapta bağlantı kopması algılanıyor
+- [x] Bağlantı kopunca çalışma oturumu sonlandırılıyor (kullanıcı bildirimi; pg_cron mu RPC mi tetikledi ayrıca ölçülmedi)
+- [x] Tarayıcı kapalı kalınca ~10 dk sonra lobiden otomatik çıkarılıyor
+- [ ] Oturumu zaman aşımıyla kapanan kopuk katılımcıda "Bağlantı yok" görünüyor (düzeltme sonrası tekrar test edilmeli)
+- [ ] Bir sekmede "Lobiden ayrıl", hemen ardından diğer sekmede "Çalışmaya başla" → ikinci işlem reddediliyor ("Bu lobinin üyesi değilsin")
+- [x] Çalışırken profil menüsünden "Çıkış yap" → lobiden ayrılıyor
+- [ ] Canlı bağlantı göstergesi "Canlı bağlantı açık" diyor
+
+pg_cron kontrolü (SQL Editor):
+
+- [x] `cron.job` içinde `studycircle-cleanup-stale` görevi var (kontrol sorgusunda `cron_gorevi = 1`)
+- [ ] `select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;` → `succeeded`
+
+Kalıcılık ve güvenlik (Supabase SQL Editor):
+
+- [ ] `select * from public.study_intervals order by started_at desc limit 20;` → çalışma ve mola aralıkları UTC zamanlarla kayıtlı
+- [ ] `select status, focus_seconds, break_seconds from public.study_sessions order by started_at desc limit 5;` → biten oturumlarda süreler dolu, mola çalışmaya eklenmemiş
+- [ ] Tarayıcı konsolunda (giriş yapmış B ile) `supabase.from('study_sessions').update({ focus_seconds: 99999 })` benzeri doğrudan yazma denemesi reddediliyor (tabloda UPDATE izni yok). Not: uygulama `supabase` nesnesini global yapmıyor; bu test geliştirici araçlarıyla ayrıca hazırlanmalı.
+- [ ] B, üyesi olmadığı davetli lobinin `get_room_state` / `get_room_invite_code` çağrılarında `not_member` hatası alıyor
+
 ### Manuel kontrol listesi — Profiller ve hedefler
 
 İşaretli maddeler kullanıcının bildirdiği sonuçlardır. Kullanıcı kalıcı hedef sisteminin bütün manuel testlerinin başarılı olduğunu bildirdi; profil trigger'ına özgü maddeler için ayrı sonuç bildirilmedi, bu yüzden işaretsiz bırakıldı.
@@ -328,6 +501,15 @@ Bugünkü Odak tasarımı:
 - Eksik görsel varlıklar: onaylı logo, favicon, orman manzarası, kütüphane odası ve filiz illüstrasyonları. Şu an özgün basit SVG yer tutucular var (`src/components/illustrations/`); onaylı görseller gelince değiştirilmeli.
 - Mobilde menü yatay kaydırmalı; tüm öğeler ilk bakışta görünmüyor. Nihai mobil navigasyon kararı bekliyor.
 - `src/assets/` boş; git tarafından takip edilmiyor.
+- Lobi sisteminde doğrudan API güvenlik testleri ve eşzamanlı kapasite testleri yapılmadı.
+- Lobi kurucusunun ek yetkisi yok (lobi düzenleme, üye çıkarma); kurucu ayrılınca lobi diğer üyelerle devam eder, kuruculuk devredilmez.
+- Davet kodu yenilenemiyor/iptal edilemiyor.
+- Zamanlanmış temizlik `pg_cron` eklentisine bağlı; 3. migration uygulanmazsa temizlik yalnızca RPC çağrılarında yapılır ve kimse işlem yapmazsa kopmuş oturum veritabanında "active" kalır (süre hesabı yine son sinyal anına göre yapılır).
+- 150 sn altındaki bağlantı kesintileri bağlı sayılır ve o süre çalışmaya eklenir (kabul edilen tolerans).
+- Mobil tarayıcılar arka plandaki sekmeyi durdurursa oturum 150 sn sonra kesilir.
+- Tarayıcı kapatılınca üyelik hemen değil, 10 dk sonra sonlanır; bu süre içinde kapasitede yer tutar.
+- JS paketi 501 kB (Vite 500 kB uyarısı); kod bölme yapılmadı.
+- Header'daki arkadaş arama sonuçları hâlâ demo.
 - Bugünkü Odak yalnızca bugünün hedeflerini gösteriyor; tamamlanmamış dünkü hedeflerin ne olacağı kararlaştırılmadı.
 - Profil düzenleme (görünen ad / kullanıcı adı değiştirme) arayüzü yok; veritabanı izni hazır.
 - Kayıt sırasında görünen ad hem `user_metadata` hem `profiles` içinde tutuluyor; ileride profil düzenlenirse ikisi ayrışabilir (arayüz `profiles` değerini öncelikli kullanıyor).
@@ -349,14 +531,17 @@ Supabase için:
 - [x] Kullanıcı migration'ları SQL Editor'da uyguladı; kalıcı hedef testleri başarılı
 - [ ] Profil düzenleme ekranı (öncelik verilmedi)
 
-**Sıradaki ana geliştirme önceliği (kullanıcı kararı, 2026-11-28):**
+**Ana geliştirme önceliği (kullanıcı kararı, 2026-11-28):**
 
-- [ ] Çalışma lobisi oluşturma
-- [ ] Lobilere katılma ve ayrılma
-- [ ] Katılımcıları anlık görme
-- [ ] Canlı çalışma süreleri
-- [ ] Çalışma ve mola durumları
-- [ ] Arkadaş ekleme
+- [x] Çalışma lobisi oluşturma (kullanıcı tarafından test edildi)
+- [x] Lobilere katılma ve ayrılma (kullanıcı tarafından test edildi)
+- [x] Katılımcıları anlık görme (kullanıcı tarafından test edildi)
+- [x] Canlı çalışma süreleri (kullanıcı tarafından test edildi)
+- [x] Çalışma ve mola durumları (kullanıcı tarafından test edildi)
+- [x] Kullanıcı lobi migration'larını uyguladı ve iki hesaplı kontrol listesini yaptı
+- [ ] Lobi doğrudan API güvenlik testleri ve eşzamanlı kapasite testleri
+- [ ] **Sıradaki görev:** canlı lobi sohbeti (grup sohbeti) — temel özellik; henüz başlanmadı
+- [ ] Arkadaş ekleme (sohbetten sonra)
 
 **Sonraki aşamalara bırakılanlar:** günlük seri, ustalık sistemi, Türkiye Çalışma Ormanı haritası.
 
@@ -387,6 +572,8 @@ Açık tasarım kararları için `DESIGN.md` §13 ve `PROJECT_CONTEXT.md` → "H
 | --- | --- | --- | --- |
 | 2026-11-28 | Headless Chrome'da 390px ekran görüntüsünde sayfa sağa taşmış görünüyordu | Chrome penceresi 390px'e kadar küçülmüyor; görüntü kırpılıyordu (uygulama hatası değil) | Sayfa 390px/360px genişliğinde iframe içinde açılarak doğrulandı; taşma yok |
 | 2026-11-28 | Supabase testinin ilk çalıştırmasında `/auth/v1/health` isteği bağlantı zaman aşımına uğradı (`UND_ERR_CONNECT_TIMEOUT`) | Kesin sebep doğrulanmadı; aynı çalıştırmadaki sonraki istekler başarılı olduğu için ilk bağlantıya özgü geçici bir ağ gecikmesi olduğu düşünülüyor | Test tekrarlandı; tüm istekler HTTP 200. Kod değişikliği gerekmedi |
+| 2026-11-28 | Lint: `react-hooks/set-state-in-effect` (useStudyRoom) | Lobi değişince katılımcıları yükleyen effect, state güncelleyen fonksiyonu doğrudan çağırıyordu | Ayrı effect kaldırıldı; ilk yükleme canlı kanal bağlantısı içinde, `await` sonrasında yapılıyor |
+| 2026-11-28 | Lint: `no-useless-assignment` (FeaturedRoomCard) | Değişkene verilen ilk değer hiç kullanılmıyordu | İlk değer kaldırıldı |
 | 2026-11-28 | Bugünkü Odak kartı çok hedef eklenince uzuyor, yanındaki kartların boyutunu bozuyordu (kullanıcının manuel testi) | Liste yüksekliği içerik kadar büyüyor ve grid satırını uzatıyordu | Liste alanına sabit yükseklik ve `overflow-y: auto`; başlık, ilerleme çubuğu ve form sabit (DESIGN.md §15.1). Görsel doğrulama kullanıcıda |
 | 2026-11-28 | Headless Chrome ekran görüntüsü komutu takıldı (60 sn zaman aşımı) | `--virtual-time-budget` seçeneği, Vite geliştirme sunucusunun açık tuttuğu HMR bağlantısı nedeniyle bitmiyor olabilir (doğrulanmadı) | Komut durduruldu; kullanıcının isteğiyle otomatik görsel test atlandı |
 | 2026-11-28 | `vite preview` başlatılamadı: "Found another Vite preview process" | Önceki oturumda başlatılan önizleme sunucusu kapanmamıştı (arka plan görevi durdurulsa da alt süreç çalışmaya devam etmişti) | Var olan sunucu ekran görüntüleri için kullanıldı, ardından süreç kapatıldı |

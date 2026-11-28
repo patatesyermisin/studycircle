@@ -1,0 +1,269 @@
+/* Lobi ekranı: sade, dikkat dağıtmayan işlevsel düzen. Nihai 2D oda tasarımı değildir. */
+
+.room-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.room-view-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--color-surface);
+}
+
+.room-view-heading {
+  min-width: 0;
+}
+
+.room-view-kicker {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.room-view-title {
+  margin: 4px 0 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.room-view-description {
+  max-width: 65ch;
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.room-view-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.room-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.room-live-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+
+.room-live--live .room-live-dot {
+  background: var(--color-primary-strong);
+}
+
+.room-live--offline .room-live-dot {
+  background: var(--color-wood-dark);
+}
+
+.room-view-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.room-view-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Kişisel sayaç */
+.study-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.study-controls--focus {
+  background: var(--color-surface);
+}
+
+.study-controls-title {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.study-controls-status {
+  margin: 12px 0 0;
+}
+
+.study-controls-timer {
+  margin: 8px 0 0;
+  font-size: clamp(2.75rem, 7vw, 3.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.study-controls-timer-label {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.study-controls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.study-controls-today {
+  margin: 18px 0 0;
+}
+
+.study-controls-note {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* Davet kodu */
+.invite-panel {
+  padding: 16px 20px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-cream);
+}
+
+.invite-panel-title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.invite-panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.invite-panel-code {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.invite-panel-hint {
+  margin: 10px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* Katılımcılar */
+.participant-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.participant-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.participant-card--me {
+  border: 2px solid var(--color-primary-strong);
+}
+
+.participant-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.participant-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.participant-tag {
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-cream);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.participant-tag--owner {
+  background: var(--color-wood-dark);
+  color: var(--color-cream);
+}
+
+.participant-username {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.participant-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+}
+
+.participant-timer {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.participant-today {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 900px) {
+  .room-view-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .participant-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

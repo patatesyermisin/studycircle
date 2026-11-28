@@ -41,7 +41,11 @@ Geliştirme ortamında Node.js v24.20.0 kullanılıyor.
   - `profiles`: `id` (auth.users), benzersiz `username`, `display_name`, `created_at`, `updated_at`. Yeni hesapta trigger ile otomatik oluşur; mevcut hesaplar için de oluşturulur. E-posta içermez. Giriş yapmış kullanıcılar tüm profilleri okuyabilir (ileride arama/arkadaşlık için); yalnızca sahibi ad alanlarını güncelleyebilir.
   - `goals`: `id`, `user_id`, `title`, `is_completed`, `goal_date`, `created_at`. Kullanıcı yalnızca kendi hedeflerini okur/ekler/günceller/siler.
   - Tüm tablolarda RLS açık; otomatik API izinleri kapalı olduğu için GRANT'ler açıkça tanımlı; `anon` rolüne erişim yok.
-- **Henüz yok:** Çalışma lobileri, arkadaşlık, mesajlaşma tabloları; gerçek zamanlı özellikler; şifre sıfırlama.
+- **Çalışma lobileri (kullanıcı tarafından uygulandı, 2026-11-28; `pg_cron` etkin, Realtime "Allow public access" kapalı):**
+  - `20261128130000_create_study_rooms.sql`: `rooms`, `room_members`, `study_sessions`, `study_intervals`; `private` şemasında `room_invites` (davet kodları) ve `heartbeats` (bağlantı sinyalleri); yazma işlemleri için RPC fonksiyonları.
+  - `20261128130100_study_rooms_realtime.sql`: `room_members` / `study_sessions` değişince `room:<id>` özel kanalına "room_changed" broadcast'i gönderen trigger; kanal için `realtime.messages` okuma politikası.
+  - `20261128130200_schedule_stale_cleanup.sql`: `pg_cron` ile dakikada bir kopmuş oturum/üyelik temizliği (önce pg_cron eklentisi etkinleştirilmeli).
+- **Henüz yok:** Arkadaşlık ve mesajlaşma tabloları; şifre sıfırlama.
 
 ### Planlanan (henüz kurulmadı)
 
@@ -59,11 +63,14 @@ Durum etiketleri:
 | Özellik | Durum | Açıklama |
 | --- | --- | --- |
 | Hesap oluşturma ve giriş yapma | Çalışıyor (backend) | Supabase Auth ile e-posta + şifre kayıt, giriş, çıkış, oturum koruma. Kullanıcı farklı hesaplarla kayıt, giriş ve çıkışı test etti (2026-11-28). Şifre sıfırlama ve profil düzenleme yok |
-| Çalışma lobisi oluşturma | Başlanmadı | — |
-| Lobilere katılma | Demo | Ana sayfada Orman Kütüphanesi kartı ve "Katıl" butonu var; buton oda ekranı yerine önizleme ekranı açıyor |
-| Arkadaş ekleme | Demo | Ana sayfada 3 demo arkadaş ve durumları gösteriliyor; ekleme işlevi yok |
-| Grup içi mesajlaşma | Başlanmadı | — |
-| Çalışma sayacı | Başlanmadı | — |
+| Çalışma lobisi oluşturma | Çalışıyor (backend) | Herkese açık veya davetli; kapasite 2–20; kurucu otomatik üye. İki hesapla manuel test edildi (2026-11-28) |
+| Lobilere katılma ve ayrılma | Çalışıyor (backend) | Açık lobi listesi ve arama, davet koduyla katılma, kapasite ve tek aktif lobi sunucuda kontrol edilir. Manuel test edildi; eşzamanlı kapasite testi yapılmadı |
+| Katılımcıları anlık görme | Çalışıyor (backend) | Supabase Realtime: veritabanından gönderilen "yenile" sinyali (özel kanal) + RPC ile güncel durum. Bağlantısı kopan katılımcıda "Bağlantı yok" öncelikli gösterilir |
+| Arkadaş ekleme | Demo | Ana sayfada 3 demo arkadaş ve durumları gösteriliyor; ekleme işlevi yok. Sohbetten sonra geliştirilecek |
+| Grup içi mesajlaşma (canlı lobi sohbeti) | Başlanmadı | Temel özellik; sıradaki geliştirme görevi (kullanıcı kararı, 2026-11-28) |
+| Çalışma sayacı | Çalışıyor (backend) | Kişisel sayaç: Hazırlanıyor / Çalışıyor / Molada; süreler sunucu zaman damgalarından; geçmiş kalıcı. Manuel test edildi |
+
+Lobi sisteminde doğrudan API güvenlik testleri (RLS/RPC yetki denemeleri) ve eşzamanlı kapasite testleri henüz yapılmadı.
 | Günlük seri ve kişisel ilerleme | Demo | Haftalık grafik ve 5 günlük seri örnek veridir; gerçek hesaplama yok |
 
 ### Backend ile Çalışan İşlevler (Supabase Auth)
@@ -80,15 +87,14 @@ Durum etiketleri:
 
 | İşlev | Not |
 | --- | --- |
-| Menüyle bölümler arası geçiş | Ana Sayfa dışındaki bölümler önizleme ekranı açar |
-| Arama | Yalnızca demo oda ve arkadaş adlarında arar, sonuca tıklayınca ilgili bölüme geçer |
-| Hızlı işlemler | "Hedef Belirle" hedef alanına odaklanır; diğerleri önizleme ekranlarına gider |
+| Menüyle bölümler arası geçiş | Ana Sayfa ve Çalışma Odaları dışındaki bölümler önizleme ekranı açar |
+| Üst bar araması | Lobi araması Çalışma Odaları sayfasına aktarılır (gerçek veri); arkadaş sonuçları demo |
+| Hızlı işlemler | "Hedef Belirle" hedef alanına odaklanır; "Çalışma Odasına Katıl" lobi sayfasını açar; "Planını Gör" önizleme |
 | Saate göre selamlama | Günaydın / İyi günler / İyi akşamlar |
 | Responsive düzen | Masaüstü, tablet ve mobil; mobilde menü üstte ve yatay kaydırmalı |
 
 ### Yalnızca Demo Olarak Gösterilenler
 
-- Orman Kütüphanesi katılımcı sayısı (8, demo katılımcı listesinden sayılıyor)
 - Arkadaşların çalışma durumları ve süreleri
 - Bu Haftaki Gelişim grafiği ve toplam süre
 - Çalışma serisi
@@ -107,7 +113,23 @@ Durum etiketleri:
 
 **Sonraki aşamalara bırakıldı:** Günlük seri, ustalık sistemi, Türkiye Çalışma Ormanı haritası.
 
-Bu özelliklerin veri modeli, gerçek zamanlı yöntemi (ör. Supabase Realtime) ve oda kuralları (kapasite, erişim, ortak/kişisel sayaç) henüz kararlaştırılmadı; DESIGN.md §7 ve §13 açık konuları geçerli.
+İlk beş madde tamamlandı: SQL kullanıcı tarafından uygulandı, iki hesaplı manuel testler başarılı. Doğrudan API güvenlik testleri ve eşzamanlı kapasite testleri henüz yapılmadı.
+
+**Öncelik değişikliği (kullanıcı kararı, 2026-11-28):** Canlı lobi sohbeti (grup sohbeti) artık StudyCircle'ın temel özelliklerinden biridir ve **sıradaki geliştirme görevidir** (henüz başlanmadı; ayrıntılar o görevde kararlaştırılacak). Arkadaşlık sistemi sohbetten sonra gelecek.
+
+**Kapsam dışı (sonraki aşamalar):** Ustalık seviyeleri, rozet ve ödüller, Türkiye Çalışma Ormanı haritası, Vercel deployment.
+
+### Kesinleşmiş Lobi Kararları (kullanıcı kararı, 2026-11-28)
+
+- Herkese açık ve davetli özel lobiler oluşturulabilir.
+- Lobi kapasitesini kurucu belirler: en az 2, en fazla 20 kişi.
+- Her kullanıcının kendi çalışma sayacı vardır.
+- Kullanıcı istediği zaman çalışmaya başlayabilir ve molaya geçebilir.
+- Aynı anda yalnızca bir aktif lobide bulunulabilir.
+- Kullanıcıların çalışma durumları gerçek zamanlı gösterilir.
+- Çalışma ve mola geçmişi kalıcı olarak saklanır.
+
+Ayrıntılar: DESIGN.md §7.1.
 
 ### İleride Değerlendirilebilecek Fikirler (karar verilmedi)
 
@@ -123,8 +145,8 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | Sayfa | Durum |
 | --- | --- |
 | Giriş / Kayıt | Uygulandı (`src/features/auth/AuthPage.jsx`). Oturum yoksa açılan tek ekran |
-| Ana Sayfa | Uygulandı (`src/pages/HomePage.jsx`). Selamlama, mesaj kartı, Bugünkü Odak, Orman Kütüphanesi, hızlı işlemler, haftalık gelişim, çalışma serisi, arkadaş özeti. |
-| Çalışma Odaları | Önizleme ekranı ("Bu bölüm henüz geliştirilmedi") |
+| Ana Sayfa | Uygulandı (`src/pages/HomePage.jsx`). Selamlama, mesaj kartı, Bugünkü Odak, gerçek lobi kartı, hızlı işlemler, haftalık gelişim (demo), çalışma serisi (demo), arkadaş özeti (demo). |
+| Çalışma Odaları | Uygulandı (`src/pages/RoomsPage.jsx`): lobide değilken lobi listesi, lobi oluşturma ve davet koduyla katılma; lobideyken canlı lobi ekranı (`src/features/rooms/RoomView.jsx`). Geçici işlevsel tasarım (DESIGN.md §15.2) |
 | Hedefler | Önizleme ekranı |
 | Gelişim | Önizleme ekranı |
 | Takvim | Önizleme ekranı |
@@ -157,6 +179,22 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | 2026-11-28 | Hedef işlemleri iyimser güncelleme olmadan yapılır: arayüz yalnızca sunucu onayından sonra değişir. |
 | 2026-11-28 | Bugünkü Odak yalnızca kullanıcının yerel tarihine ait (`goal_date`) hedefleri gösterir; tarih istemcide hesaplanıp gönderilir. Geçici karar. |
 | 2026-11-28 | Bugünkü Odak kartı masaüstünde sabit yükseklikte; hedef listesi kendi içinde kayar (DESIGN.md §15.1). |
+| 2026-11-28 | Lobi kararları kesinleşti (DESIGN.md §7.1): açık/davetli lobiler, kapasite 2–20, kişisel sayaç, serbest mola, tek aktif lobi, gerçek zamanlı durum, kalıcı geçmiş. |
+| 2026-11-28 | Lobi ve oturum tablolarına istemci yalnızca okuma yapabilir. Tüm yazma işlemleri `security definer` RPC fonksiyonlarıyla yapılır: kurucu ataması, kapasite, davet kodu ve tek aktif lobi kuralı sunucuda uygulanır. |
+| 2026-11-28 | Tek aktif lobi ve tek aktif oturum kuralları veritabanında benzersiz kısmi indekslerle güvenceye alınır. Eşzamanlı katılımlarda kapasite, lobi satırı kilitlenerek (`FOR UPDATE`) korunur. |
+| 2026-11-28 | Çalışma süreleri yalnızca sunucu zaman damgalarından (`now()`) hesaplanır. İstemci süre göndermez; ekrandaki sayaç sunucu zamanı ve saat farkı düzeltmesiyle hesaplanır. Veritabanına her saniye yazılmaz; yalnızca durum değişikliklerinde ve 30 sn'lik bağlantı sinyalinde yazılır. |
+| 2026-11-28 | Bağlantı kopması: 150 sn sinyal gelmezse çalışma oturumu son sinyal anında "interrupted" olarak kapatılır (süre sonsuza kadar artmaz). 10 dk sinyal gelmezse lobi üyeliği sonlandırılır (kapasite boşalır). Bu süreler, 30 sn heartbeat ve son üye ayrılınca lobinin kapanması kullanıcı tarafından prototip için kabul edildi. |
+| 2026-11-28 | Temizlik iki yoldan yapılır: (1) ilgili RPC çağrıları sırasında, (2) `pg_cron` ile dakikada bir (`private.cleanup_stale_all`). Böylece lobide kimse işlem yapmasa da kopmuş oturumlar en geç ~150 sn + 1 dk içinde kapanır. |
+| 2026-11-28 | Eşzamanlılık: kullanıcının durumunu değiştiren her RPC önce o kullanıcının advisory lock'unu alır (aynı kullanıcının sekmeleri sırayla işlenir). Kilit sırası: kullanıcı → lobi satırı → oturum satırı. Başkası adına temizlik hiçbir kilidi beklemez (try-lock, `SKIP LOCKED`) ve kilit alındıktan sonra durumu güncel verilerle yeniden kontrol eder. |
+| 2026-11-28 | Kopmuş kullanıcı lobiden ayrılırken veya bir durum değişikliği yaparken önce kopmuş oturumu son sinyal anında kapatılır; bağlantısız geçen süre (150 sn'yi aşan) çalışmaya eklenmez. 150 sn altındaki kısa kesintiler bağlı sayılır. |
+| 2026-11-28 | RLS: kullanıcı kendi lobi/oturum geçmişinin tamamını görür; başkalarının yalnızca aynı lobideki aktif üyeliklerini ve aktif oturumlarını görür. Günlük toplamlar yalnızca `get_room_state` ile gelir. |
+| 2026-11-28 | Lobi, son üye ayrılınca kapanır (`closed_at`); silinmez. Kapanmış lobiye katılınamaz. |
+| 2026-11-28 | Davet kodları Data API'ye açık olmayan `private` şemada tutulur; yalnızca lobinin aktif üyeleri RPC ile görebilir. Kod 12 onaltılık karakterdir (48 bit rastgelelik). |
+| 2026-11-28 | Gerçek zamanlı güncellemeler: her lobi için `room:<id>` özel Realtime kanalı. Veritabanı trigger'ı (`realtime.send`) üyelik/oturum değişince yalnızca lobi kimliği içeren "room_changed" sinyali gönderir; istemci güncel durumu `get_room_state` ile okur. Presence ve `postgres_changes` kullanılmaz; çevrim içi bilgisi sunucudaki son bağlantı sinyalinden hesaplanır (100 sn). Realtime ve presence hiçbir zaman süre kaynağı değildir. Canlı bağlantı kurulamazsa veriler 30 sn'de bir yenilenir. |
+| 2026-11-28 | Katılımcı kartında bağlantı durumu önceliklidir: son sinyali 100 sn'den eski olan katılımcı, oturumu zaman aşımıyla kapanmış ("Hazırlanıyor") olsa bile "Bağlantı yok" gösterilir (kullanıcının manuel testinde bulunan sorun). |
+| 2026-11-28 | Realtime yetki önbelleği: kanal yetkisi bağlantı süresince önbellekte kalabilir; lobiden ayrılan ve kanalı kapatmayan bir istemci bir süre daha "room_changed" sinyali alabilir. Sinyal yalnızca lobi kimliği taşıdığı ve lobi verileri aktif üyelik gerektiren RPC'lerle okunduğu için kabul edildi. Uygulama ayrılınca kanalı hemen kapatır. İstemciler kanala mesaj gönderemez. |
+| 2026-11-28 | Çalışma geçmişi `study_intervals` tablosunda UTC başlangıç/bitiş olarak saklanır; günlük toplam, istemcinin gönderdiği yerel gün başlangıcına göre sunucuda hesaplanır. İleride seri, haftalık grafik ve ustalık hesapları bu tablodan yapılacak. |
+| 2026-11-28 | Hesaptan bilinçli çıkış: önce `leave_room` çağrılır (çalışma oturumu bitirilir, lobiden ayrılınır; en fazla 4 sn beklenir), ardından hesaptan çıkılır. Ayrılma isteği başarısız olursa çıkış yine denenir; oturum sunucuda 150 sn / 10 dk kuralıyla kapanır. (Önceki "çıkış lobiden ayrılmaz" kararının yerine geçer.) |
 
 ### Görsel Tasarım
 
@@ -186,7 +224,10 @@ Yazı tipi sistem sans-serif (`system-ui`). Nihai font, logo ve favicon seçilme
 Ayrıntılı liste için `DESIGN.md` §13'e bakın.
 
 - Yazı tipi, logo, favicon, özgün illüstrasyonlar ve mobil navigasyon davranışı
-- Çalışma odası ekranının nihai görsel düzeni
+- Çalışma odası ekranının nihai görsel düzeni (2D oda, avatar animasyonları, dekoratif görseller)
+- Lobi kurucusunun yetkileri (lobi düzenleme, üye çıkarma, kurucu ayrılınca devir) ve lobilerin kapanma kuralları
+- Davet kodunun yenilenmesi/iptali
+- Mobil tarayıcılar arka plana alındığında oturumun 150 sn sonra kesilmesinin kullanıcı deneyimi (zaman sınırları prototip için kabul edildi)
 - Ana sayfa dışındaki ekranların görsel düzeni
 - Kalıcı yönlendirme çözümü (URL tabanlı router kullanılıp kullanılmayacağı)
 - Rank, rozet ve karakter sistemi olup olmayacağı

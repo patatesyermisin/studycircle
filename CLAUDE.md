@@ -21,7 +21,10 @@ Bu dosya, StudyCircle üzerinde çalışan Claude Code (ve diğer geliştiricile
 - **Tür:** Tek sayfalık uygulama (SPA), React + Vite.
 - **Dil:** JavaScript (TypeScript kullanılmıyor).
 - **Stil:** Düz CSS (CSS framework'ü yok).
-- **Backend:** Supabase (`src/lib/supabaseClient.js`). Auth (e-posta + şifre) ve PostgreSQL tabloları `profiles`, `goals`. Şema `supabase/migrations/` içindeki SQL dosyalarıyla yönetilir; kullanıcı bunları SQL Editor'da uygular. Vercel planlanıyor, kurulmadı.
+- **Backend:** Supabase (`src/lib/supabaseClient.js`). Auth (e-posta + şifre), PostgreSQL tabloları `profiles`, `goals` ve çalışma lobileri (`rooms`, `room_members`, `study_sessions`, `study_intervals`; `private` şemasında `room_invites`, `heartbeats`). Realtime: lobi başına `room:<id>` özel kanalı; veritabanı trigger'ı yalnızca "room_changed" sinyali gönderir, veri her zaman RPC ile okunur. Presence ve `postgres_changes` kullanılmaz.
+- **Lobi kuralları sunucudadır:** Lobi/oturum tablolarına istemci yalnızca SELECT yapar; tüm yazma işlemleri `security definer` RPC'lerle (`create_room`, `join_*`, `leave_room`, `start_focus`, `start_break`, `end_session`, `heartbeat`). Süreler yalnızca sunucu zaman damgalarından hesaplanır; istemciden süre gönderilmez.
+- **Lobi SQL'inde kilit kuralı:** Kullanıcı durumunu değiştiren her RPC önce `private.lock_user` alır ve `private.expire_user_if_stale` çalıştırır. Kilit sırası: kullanıcı → lobi satırı → oturum satırı. Başkası adına temizlik kilit beklemez (try-lock / `SKIP LOCKED`). Yeni lobi RPC'leri bu kalıba uymalı.
+- **Lobi durumu uygulama genelindedir:** `useStudyRoom` uygulama kabuğunda bir kez çalışır (Realtime kanalı + 30 sn bağlantı sinyali). Yeni bir yerde tekrar çağrılmamalı; `studyRoom` nesnesi prop olarak iletilir. Şema `supabase/migrations/` içindeki SQL dosyalarıyla yönetilir; kullanıcı bunları SQL Editor'da uygular. Vercel planlanıyor, kurulmadı.
 - **Veri erişimi:** Bileşenler Supabase'i doğrudan çağırmaz; `src/lib/*Api.js` fonksiyonları ve `src/hooks/` içindeki hook'lar üzerinden erişir.
 - **Oturum:** `src/features/auth/AuthProvider.jsx` (`main.jsx` içinde uygulamayı sarar). Bileşenler oturuma `useAuth()` ile erişir. `App.jsx` oturum durumuna göre yükleme ekranı, giriş/kayıt ekranı veya uygulama kabuğunu gösterir. Kabuk `key={user.id}` ile render edilir; kullanıcı değişince geçici state sıfırlanır.
 - **Yönlendirme (routing):** Router kütüphanesi yok. Görünüm geçişi `App.jsx` içinde React state (`activeView`) ile yapılır; URL değişmez. Bu geçici bir prototip kararıdır.
@@ -37,7 +40,7 @@ studycircle/
 ├── .env.local              → Gerçek Supabase bilgileri (git'e YÜKLENMEZ)
 ├── public/                 → Statik dosyalar (boş)
 ├── docs/design/            → Tasarım referans görseli (dashboard-reference.png)
-├── supabase/migrations/    → SQL migration dosyaları (profiles, goals; RLS ve GRANT'ler)
+├── supabase/migrations/    → SQL migration dosyaları (profiles, goals, çalışma lobileri, Realtime; RLS ve GRANT'ler)
 ├── DESIGN.md               → Tasarım ve kullanıcı deneyimi rehberi
 ├── CLAUDE_TASK.md          → Frontend görev metni
 ├── src/
@@ -54,11 +57,17 @@ studycircle/
 │   │   ├── goalsApi.js     → goals tablosu işlemleri
 │   │   ├── profilesApi.js  → profiles tablosu işlemleri
 │   │   ├── dbErrors.js     → Veritabanı hatalarının Türkçe mesajları
+│   │   ├── roomsApi.js     → Lobi ve çalışma oturumu RPC çağrıları
+│   │   ├── roomErrors.js   → Lobi hata kodlarının Türkçe mesajları
+│   │   ├── studyTime.js    → Sayaç hesapları ve durum etiketleri
 │   │   ├── navigation.js   → Menü öğeleri
 │   │   └── format.js       → Süre biçimlendirme, saate göre selamlama
 │   ├── hooks/
 │   │   ├── useGoals.js     → Bugünün hedefleri (Supabase; yükleme/hata durumu)
-│   │   └── useProfile.js   → Oturum açan kullanıcının profili
+│   │   ├── useProfile.js   → Oturum açan kullanıcının profili
+│   │   ├── useStudyRoom.js → Aktif lobi, canlı kanal, bağlantı sinyali, sayaç işlemleri, çıkışta ayrılma
+│   │   ├── usePublicRooms.js → Açık lobi listesi ve arama
+│   │   └── useNow.js       → Ekran sayaçları için saniyelik zaman
 │   ├── components/         → Ortak bileşenler
 │   │   ├── Sidebar, Header, ProfileMenu, Card, Avatar, DemoBadge (.jsx + .css)
 │   │   ├── Icon.jsx        → Özgün çizgisel SVG ikon seti
@@ -67,10 +76,13 @@ studycircle/
 │   │   ├── auth/           → Hesap sistemi: AuthProvider, AuthContext, useAuth, authUser,
 │   │   │                     validation, authErrors, AuthPage, LoginForm, SignUpForm,
 │   │   │                     FormField, PasswordField, AuthLoading
-│   │   └── home/           → Ana sayfa kartları: HeroCard, TodayFocusCard, FeaturedRoomCard,
-│   │                         QuickActions, WeeklyProgressCard, StreakCard, FriendsSummaryCard
+│   │   ├── home/           → Ana sayfa kartları: HeroCard, TodayFocusCard, FeaturedRoomCard,
+│   │   │                     QuickActions, WeeklyProgressCard, StreakCard, FriendsSummaryCard
+│   │   └── rooms/          → Lobi arayüzü: RoomList, CreateRoomForm, JoinByCodeForm, RoomView,
+│   │                         StudyControls, ParticipantCard, InviteCodePanel, rooms.css
 │   └── pages/
 │       ├── HomePage        → Ana sayfa (CSS Grid bento düzeni)
+│       ├── RoomsPage       → Çalışma Odaları: lobi listesi/oluşturma veya canlı lobi ekranı
 │       └── PlaceholderPage → Henüz geliştirilmemiş menü bölümleri için önizleme ekranı
 ├── eslint.config.js
 ├── vite.config.js

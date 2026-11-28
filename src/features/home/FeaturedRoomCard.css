@@ -25,6 +25,12 @@
   position: absolute;
   top: 14px;
   left: 14px;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-cream);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 
 .room-card-body {
@@ -69,8 +75,13 @@
   transition: background-color 0.15s;
 }
 
-.room-card-join:hover {
+.room-card-join:hover:not(:disabled) {
   background: var(--color-surface);
+}
+
+.room-card-join:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .room-card-join:focus-visible {

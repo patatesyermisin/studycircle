@@ -7,24 +7,35 @@ function matches(text, query) {
   return text.toLocaleLowerCase('tr').includes(query)
 }
 
-function Header({ profile, rooms, friends, onNavigate, onSignOut }) {
+function Header({ profile, friends, onNavigate, onSignOut }) {
   const [query, setQuery] = useState('')
-  const normalizedQuery = query.trim().toLocaleLowerCase('tr')
+  const trimmedQuery = query.trim()
+  const normalizedQuery = trimmedQuery.toLocaleLowerCase('tr')
 
+  // Lobiler gerçek veritabanında aranır (Çalışma Odaları sayfasında); arkadaşlar henüz demo.
   const results = normalizedQuery
     ? [
-        ...rooms
-          .filter((room) => matches(room.name, normalizedQuery))
-          .map((room) => ({ id: room.id, label: room.name, type: 'Çalışma odası', view: 'rooms' })),
+        {
+          id: 'search-rooms',
+          label: `“${trimmedQuery}” için lobi ara`,
+          type: 'Çalışma odaları',
+          view: 'rooms',
+          options: { roomSearch: trimmedQuery },
+        },
         ...friends
           .filter((friend) => matches(friend.user.displayName, normalizedQuery))
-          .map((friend) => ({ id: friend.userId, label: friend.user.displayName, type: 'Arkadaş', view: 'friends' })),
+          .map((friend) => ({
+            id: friend.userId,
+            label: friend.user.displayName,
+            type: 'Arkadaş (demo)',
+            view: 'friends',
+          })),
       ]
     : []
 
-  function handleSelect(view) {
+  function handleSelect(result) {
     setQuery('')
-    onNavigate(view)
+    onNavigate(result.view, result.options)
   }
 
   return (
@@ -46,21 +57,16 @@ function Header({ profile, rooms, friends, onNavigate, onSignOut }) {
 
         {normalizedQuery && (
           <div className="header-search-results" aria-live="polite">
-            {results.length > 0 ? (
-              <ul>
-                {results.map((result) => (
-                  <li key={result.id}>
-                    <button type="button" onClick={() => handleSelect(result.view)}>
-                      <span className="header-search-label">{result.label}</span>
-                      <span className="header-search-type">{result.type}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="header-search-empty">Sonuç bulunamadı.</p>
-            )}
-            <p className="header-search-note">Yalnızca demo verilerde arar.</p>
+            <ul>
+              {results.map((result) => (
+                <li key={result.id}>
+                  <button type="button" onClick={() => handleSelect(result)}>
+                    <span className="header-search-label">{result.label}</span>
+                    <span className="header-search-type">{result.type}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>
