@@ -1,16 +1,40 @@
-# React + Vite
+# StudyCircle
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Birlikte çalış, birlikte geliş.**
 
-Currently, two official plugins are available:
+StudyCircle, öğrencilerin birlikte ders çalışabileceği sosyal bir online kütüphane platformudur. Amacı, akran desteğiyle öğrencilerin öz motivasyon, öz düzenleme, özgüven ve düzenli çalışma alışkanlığı geliştirmelerini sağlamaktır.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Temel prensibimiz: önemli bir sorunu basit şekilde çözmek.
 
-## React Compiler
+> Proje bir Eğitim Teknolojileri Hackathonu için geliştirilmektedir ve erken aşamadadır.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Kullanılan Teknolojiler
 
-## Expanding the ESLint configuration
+- [React](https://react.dev/)
+- [Vite](https://vite.dev/)
+- JavaScript
+- CSS
+- [ESLint](https://eslint.org/)
+- Git ve GitHub
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Yerelde Çalıştırma
+
+Gereksinim: [Node.js](https://nodejs.org/) (npm ile birlikte gelir).
+
+```bash
+git clone https://github.com/patatesyermisin/studycircle.git
+cd studycircle
+npm install
+npm run dev
+```
+
+Ardından terminalde gösterilen adresi (genellikle `http://localhost:5173`) tarayıcıda açın.
+
+## Komutlar
+
+| Komut             | Açıklama                                     |
+| ----------------- | -------------------------------------------- |
+| `npm run dev`     | Geliştirme sunucusunu başlatır               |
+| `npm run build`   | Yayına hazır sürümü `dist/` klasörüne derler |
+| `npm run preview` | Derlenen sürümü yerelde önizler              |
+| `npm run lint`    | ESLint ile kod kontrolü yapar                |
