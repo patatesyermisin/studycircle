@@ -7,7 +7,7 @@ import StreakCard from '../features/home/StreakCard'
 import TodayFocusCard from '../features/home/TodayFocusCard'
 import WeeklyProgressCard from '../features/home/WeeklyProgressCard'
 import usePublicRooms from '../hooks/usePublicRooms'
-import { getFriends, getStreak, getWeeklyStudy } from '../lib/demoData'
+import { getStreak, getWeeklyStudy } from '../lib/demoData'
 import { getGreeting } from '../lib/format'
 import './HomePage.css'
 
@@ -68,15 +68,11 @@ function HomePage({ displayName, goalsState, studyRoom, onNavigate }) {
 
       <StreakCard className="home-streak" days={getStreak().days} />
 
-      <FriendsSummaryCard
-        className="home-friends"
-        friends={getFriends()}
-        onShowAll={() => onNavigate('friends')}
-      />
+      <FriendsSummaryCard className="home-friends" onShowAll={() => onNavigate('friends')} />
 
       <p className="home-demo-note">
-        Arkadaşlar kartı ile haftalık gelişim ve seri istatistikleri örnek verilerdir. Hedeflerin ve
-        lobilerin gerçektir.
+        Haftalık gelişim ve seri istatistikleri örnek verilerdir. Hedeflerin, lobilerin ve arkadaşların
+        gerçektir.
       </p>
     </div>
   )

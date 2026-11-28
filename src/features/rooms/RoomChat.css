@@ -76,7 +76,9 @@
   flex-direction: row-reverse;
 }
 
-.chat-message .avatar {
+.chat-message .avatar,
+.chat-message .user-avatar-photo,
+.chat-message .preset-avatar {
   flex-shrink: 0;
 }
 
@@ -105,6 +107,23 @@
 .chat-message-author {
   font-weight: 650;
   overflow-wrap: anywhere;
+}
+
+.chat-message-author-button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.chat-message-author-button:hover {
+  text-decoration-color: currentColor;
 }
 
 .chat-message-time {

@@ -1,19 +1,27 @@
-import { useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import AuthLoading from './features/auth/AuthLoading'
 import AuthPage from './features/auth/AuthPage'
 import { getDisplayName } from './features/auth/authUser'
 import useAuth from './features/auth/useAuth'
+import ProfileDialog from './features/profile/ProfileDialog'
+import { ProfileViewerContext } from './features/profile/profileViewer'
 import useGoals from './hooks/useGoals'
+import usePresencePing from './hooks/usePresencePing'
 import useProfile from './hooks/useProfile'
 import useStudyRoom from './hooks/useStudyRoom'
-import { getFriends } from './lib/demoData'
+import { clearPresence } from './lib/friendsApi'
 import { NAV_ITEMS } from './lib/navigation'
+import FriendsPage from './pages/FriendsPage'
 import HomePage from './pages/HomePage'
 import PlaceholderPage from './pages/PlaceholderPage'
+import ProfilePage from './pages/ProfilePage'
 import RoomsPage from './pages/RoomsPage'
 import './App.css'
+
+// Hesaptan çıkarken çevrim içi bilgisini temizleme isteği en fazla bu kadar beklenir.
+const SIGN_OUT_PRESENCE_TIMEOUT_MS = 2000
 
 function App() {
   const { status, user, signOut } = useAuth()
@@ -29,59 +37,107 @@ function App() {
 function AppShell({ user, onSignOut }) {
   const [activeView, setActiveView] = useState('home')
   const [roomSearch, setRoomSearch] = useState('')
+  const [friendSearch, setFriendSearch] = useState('')
+  const [viewedUserId, setViewedUserId] = useState(null)
   const goalsState = useGoals(user.id)
-  const storedProfile = useProfile(user.id)
+  const profileState = useProfile(user.id)
+  const storedProfile = profileState.profile
   // Lobi durumu, canlı bağlantı ve bağlantı sinyali uygulama genelinde tutulur;
   // kullanıcı ana sayfaya geçse de lobideki varlığı devam eder.
   const studyRoom = useStudyRoom()
+  // Lobi dışındayken yaklaşık "Çevrim içi" bilgisi için hafif sinyal (lobideyken lobi heartbeat'i yeterli).
+  usePresencePing({ enabled: studyRoom.loadStatus === 'ready' && !studyRoom.room })
   const mainRef = useRef(null)
   // Profil tablosu henüz yüklenmediyse veya erişilemiyorsa Auth bilgileri kullanılır.
   const profile = {
+    id: user.id,
     displayName: storedProfile?.displayName ?? getDisplayName(user),
     username: storedProfile?.username ?? null,
+    avatarKey: storedProfile?.avatarKey ?? null,
+    avatarPath: storedProfile?.avatarPath ?? null,
     email: user.email,
   }
   const activeItem = NAV_ITEMS.find((item) => item.id === activeView)
 
-  // Bilinçli çıkışta önce çalışma oturumu bitirilir ve lobiden ayrılınır (zaman sınırlı);
-  // ayrılma başarısız olsa bile hesaptan çıkış denenir.
+  const openProfile = useCallback((userId) => setViewedUserId(userId), [])
+  const profileViewer = useMemo(() => ({ openProfile }), [openProfile])
+
+  // Bilinçli çıkışta önce çalışma oturumu bitirilir ve lobiden ayrılınır, çevrim içi bilgisi
+  // temizlenir (her ikisi zaman sınırlı); bunlar başarısız olsa bile hesaptan çıkış denenir.
   async function handleSignOut() {
     await studyRoom.leaveBeforeSignOut()
+    try {
+      await Promise.race([
+        clearPresence(),
+        new Promise((resolve) => setTimeout(resolve, SIGN_OUT_PRESENCE_TIMEOUT_MS)),
+      ])
+    } catch {
+      // Ağ hatası çıkışı engellemez; durum en geç 5 dk içinde "Çevrim dışı" olur.
+    }
     return onSignOut()
   }
 
   function navigate(view, options = {}) {
     setActiveView(view)
     setRoomSearch(options.roomSearch ?? '')
+    setFriendSearch(options.friendSearch ?? '')
     window.scrollTo(0, 0)
     mainRef.current?.focus({ preventScroll: true })
   }
 
+  const handledViews = ['home', 'rooms', 'friends', 'profile']
+
   return (
-    <div className="app-shell">
-      <Sidebar items={NAV_ITEMS} activeView={activeView} onNavigate={navigate} />
+    <ProfileViewerContext.Provider value={profileViewer}>
+      <div className="app-shell">
+        <Sidebar items={NAV_ITEMS} activeView={activeView} onNavigate={navigate} />
 
-      <div className="app-main">
-        <Header profile={profile} friends={getFriends()} onNavigate={navigate} onSignOut={handleSignOut} />
+        <div className="app-main">
+          <Header
+            profile={profile}
+            onNavigate={navigate}
+            onSignOut={handleSignOut}
+            onEditProfile={() => navigate('profile')}
+          />
 
-        <main className="app-content" ref={mainRef} tabIndex={-1}>
-          {activeView === 'home' && (
-            <HomePage
-              displayName={profile.displayName}
-              goalsState={goalsState}
-              studyRoom={studyRoom}
-              onNavigate={navigate}
-            />
-          )}
-          {activeView === 'rooms' && (
-            <RoomsPage key={roomSearch} userId={user.id} studyRoom={studyRoom} initialSearch={roomSearch} />
-          )}
-          {activeView !== 'home' && activeView !== 'rooms' && (
-            <PlaceholderPage item={activeItem} onNavigate={navigate} />
-          )}
-        </main>
+          <main className="app-content" ref={mainRef} tabIndex={-1}>
+            {activeView === 'home' && (
+              <HomePage
+                displayName={profile.displayName}
+                goalsState={goalsState}
+                studyRoom={studyRoom}
+                onNavigate={navigate}
+              />
+            )}
+            {activeView === 'rooms' && (
+              <RoomsPage key={roomSearch} userId={user.id} studyRoom={studyRoom} initialSearch={roomSearch} />
+            )}
+            {activeView === 'friends' && (
+              <FriendsPage
+                key={friendSearch}
+                studyRoom={studyRoom}
+                onNavigate={navigate}
+                initialSearch={friendSearch}
+              />
+            )}
+            {activeView === 'profile' && <ProfilePage userId={user.id} profileState={profileState} />}
+            {!handledViews.includes(activeView) && <PlaceholderPage item={activeItem} onNavigate={navigate} />}
+          </main>
+        </div>
       </div>
-    </div>
+
+      {viewedUserId && (
+        <ProfileDialog
+          key={viewedUserId}
+          userId={viewedUserId}
+          currentUserId={user.id}
+          studyRoom={studyRoom}
+          onClose={() => setViewedUserId(null)}
+          onEditProfile={() => navigate('profile')}
+          onNavigate={navigate}
+        />
+      )}
+    </ProfileViewerContext.Provider>
   )
 }
 

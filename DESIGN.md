@@ -141,8 +141,8 @@ Aşağıdaki sayfaların menüdeki adları ve ürün fikirleri konuşmada yer al
 | Hedefler | Kişisel hedef ekle, işaretle, düzenle veya sil (basit form) | Hedef çeşitleri, hedef geçmişi, günlük reset, doğrulama |
 | Gelişim | Haftalık süre/seri ve kişisel gelişim grafikleri; demo değerleri | Gerçek hesaplama, dönemler, gün sınırı, rank, başarı ölçütleri |
 | Takvim / Plan | Referanstaki navigasyon ve Planını Gör; basit yerel plan/önizleme | Takvim veri modeli, etkinlik düzenleme, plan tekrarları |
-| Arkadaşlar | Demo profiller ve durumlar, odasına git eğer erişilebilir demo oda varsa | Arkadaş isteği, kabul, arama, gizlilik, engelleme, mesajlaşma |
-| Profil | Daire profil görseli veya yer tutucu, örnek isim, kişisel seri | Hesap ayarları, yaş bilgisi, profil resmi yükleme, rank görünürlüğü |
+| Arkadaşlar | **ONAYLANDI (2026-11-28):** kullanıcı adıyla arama, istek gönderme/kabul, arkadaşların çevrim içi durumu, arkadaşın herkese açık lobisine katılma (§9.1, §15.4) | Engelleme, şikâyet, moderasyon (gerçek kullanıcılardan önce); özel mesajlaşma kapsam dışı |
+| Profil | **ONAYLANDI (2026-11-28):** görünen ad ve kullanıcı adı düzenleme, hazır avatarlar, profil fotoğrafı, isteğe bağlı ülke ve bayrak, kısa biyografi (§9.1, §15.4) | Yaş bilgisi, rank görünürlüğü, profil istatistikleri |
 | Karşılama / giriş | Mevcut geçici karşılama ekranı ana uygulamayla değiştirilebilir | Kayıt/giriş ekranı, onboarding, Supabase Auth, doğrulamalar |
 | Sohbet / soru sorma | Ana fikirde akran ve öğretmen desteği | UI tasarımı, gerçek sohbet, moderasyon, öğretmen rolü ve güvenlik; bu aşamada entegrasyon yok |
 | Küresel orman | **İPTAL EDİLDİ (kullanıcı kararı, 2026-11-28):** Türkiye Çalışma Ormanı haritası geliştirilmeyecek. | — |
@@ -159,6 +159,22 @@ Aşağıdaki sayfaların menüdeki adları ve ürün fikirleri konuşmada yer al
 - Başarı rozetleri, büyüyen bitki, profil çerçeveleri, hedef ödülleri tartışıldı; ilk sürüm için işlevsel zorunluluk değildir. Referanstaki filiz statik illüstrasyon olabilir.
 - Streak için hangi günün sayılacağı, minimum süre, kaçırılan gün, tatil, yerel saat, geriye dönük hesaplama belirlenmedi. Örnek seri gerçekmiş gibi hesaplanmamalı; gerçek metrik ileride tasarlanmalı.
 - Rekabetçi liderlik tablosu, rank düşürme, oyun içi para, alışveriş ve cezalandırıcı motivasyon önerilmiyor; bu fazda yok. Öğrencileri çalışma süresine veya başarıya göre birbirine üstün gösterme. Öz motivasyonu doğrudan ölçtüğümüzü iddia etme.
+
+### 9.1 Kesinleşmiş arkadaşlık ve profil kararları (kullanıcı kararı, 2026-11-28)
+
+Aşağıdakiler **ONAYLANDI** ve §8, §9 ve §10'daki ilgili açık maddelerin yerine geçer:
+
+- Kullanıcı adı ve görünen adı düzenleme.
+- Hazır avatarlar (doğa temalı, Sage & Wood) ve kendi profil fotoğrafını yükleme.
+- İsteğe bağlı ülke seçimi ve bayrak; ülke gizlenebilir, konum tespiti yapılmaz.
+- Kısa biyografi (en fazla 150 karakter).
+- Kullanıcı adıyla arkadaş arama; arkadaşlık isteği gönderme ve kabul etme.
+- Lobiden ve sohbetten kullanıcı profiline erişme.
+- Arkadaşların çevrim içi durumunu görme (yaklaşık; Çalışıyor / Molada / Çevrim içi / Çevrim dışı).
+- Arkadaşın bulunduğu herkese açık lobiye katılma.
+- **İptal:** Türkiye Çalışma Ormanı haritası.
+
+Hâlâ **AÇIK**: profil istatistikleri (toplam süre, seri, ustalık), engelleme/şikâyet/moderasyon, yaş bilgisi.
 
 ## 10. Erişilebilirlik, responsive ve güvenlik
 
@@ -265,3 +281,16 @@ Bunlar hakkında yeni gereksinim uydurma. İlk frontend için geri alınabilir p
 - Erişilebilirlik: liste `role="log"` ve `aria-live="polite"`; görünmez etiketli metin kutusu; durumlar yalnızca renkle verilmez.
 - Yok (kullanıcı kararı): okunmamış sayacı, yazıyor göstergesi, okundu bilgisi, düzenleme, özel mesaj, ses, dosya.
 
+
+### 15.4 Arkadaşlık ve profil — işlevsel arayüz prototipi (2026-11-28)
+
+**Durum: ÖNERİ / PROTOTİP.** Mevcut kart dili ve Sage & Wood paleti kullanıldı; çalışan ekranlar yeniden tasarlanmadı.
+
+- **Hazır avatarlar (10):** Tilki, Baykuş, Ayı, Geyik, Tavşan, Sincap, Panda, Kedi, Kirpi, Kurbağa. Daire içinde, düz geometrik şekillerle çizilmiş özgün SVG'ler; renkler yalnızca palet token'larından. Avatar seçilmezse mevcut baş harfli daire.
+- **Profilim sayfası** (profil menüsü → "Profilimi düzenle"): solda "Profil bilgileri" formu (görünen ad, `@` önekli kullanıcı adı, biyografi + kalan karakter, ülke açılır listesi; ilk seçenek "Gösterme"), sağda "Profil fotoğrafı ve avatar" (96px önizleme, "Fotoğraf yükle/değiştir", "Fotoğrafı kaldır", "Baş harfler" + 10 hazır avatar ızgarası; seçili olan koyu yeşil çerçeveli). "Profilimi önizle" butonu kendi profil pencereni açar. 1000px altında tek sütun.
+- **Profil penceresi** (modal, en fazla 480px): 96px avatar, görünen ad, @kullanıcıadı, ülke adı ve bayrağı, arkadaşsa durum etiketi, biyografi kutusu (yoksa "Henüz biyografi eklenmemiş."), arkadaş herkese açık bir lobideyse lobi kutusu ve "Katıl", "İstatistikler" bölümünde yalnızca "ileride burada gösterilecek" açıklaması (sahte sayı yok), duruma uygun arkadaşlık butonu. E-posta gösterilmez.
+- **Arkadaşlar sayfası:** solda "Arkadaşların (n)" listesi (çalışanlar → moladakiler → çevrim içi → çevrim dışı; her satırda avatar, ad, @kullanıcıadı, bayrak, durum etiketi, varsa açık lobi kutusu); sağda "Kullanıcı ara" ve "Arkadaşlık istekleri" (gelen: Kabul et / Reddet, giden: İsteği iptal et). "Arkadaşlıktan çıkar" yalnızca profil penceresinde (onaylı).
+- **Durum etiketleri:** Çalışıyor (koyu yeşil), Molada (koyu ahşap), Çevrim içi (yeşil çerçeveli açık zemin), Çevrim dışı (kesikli çerçeve). Renk + metin birlikte.
+- **Ana sayfa arkadaş kartı:** demo verisi ve "Demo" etiketi kaldırıldı; en fazla 4 arkadaş, durum etiketi ve varsa lobi adı; gelen istek varsa "n yeni arkadaşlık isteğin var" bağlantısı.
+- **Lobi ve sohbet:** katılımcı kartlarında ve sohbet mesajlarında gerçek avatar/fotoğraf; ada tıklayınca profil penceresi açılır.
+- **Bayrak:** bayrak emojisi desteklenmeyen sistemlerde (Windows) iki harfli ülke kodu rozeti.

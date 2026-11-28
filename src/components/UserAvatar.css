@@ -1,0 +1,13 @@
+.user-avatar-photo {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-surface);
+  object-fit: cover;
+}
+
+.preset-avatar {
+  display: block;
+  flex-shrink: 0;
+  clip-path: circle(50%);
+}

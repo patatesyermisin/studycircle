@@ -38,7 +38,7 @@ Geliştirme ortamında Node.js v24.20.0 kullanılıyor.
 - **Frontend:** İstemci `src/lib/supabaseClient.js` içinde. `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` değişkenlerini `.env.local` dosyasından okur (şablon: `.env.example`). Bilgiler eksikse `supabase` = `null` olur; giriş ekranı uyarı gösterir ve formlar devre dışı kalır.
 - **Auth:** E-posta + şifre ile kayıt, giriş, çıkış ve oturum koruma (`src/features/auth/`). Görünen ad `user_metadata.display_name` içinde.
 - **Veritabanı (migration dosyaları `supabase/migrations/`, kullanıcı tarafından SQL Editor'da uygulandı, 2026-11-28):**
-  - `profiles`: `id` (auth.users), benzersiz `username`, `display_name`, `created_at`, `updated_at`. Yeni hesapta trigger ile otomatik oluşur; mevcut hesaplar için de oluşturulur. E-posta içermez. Giriş yapmış kullanıcılar tüm profilleri okuyabilir (ileride arama/arkadaşlık için); yalnızca sahibi ad alanlarını güncelleyebilir.
+  - `profiles`: `id` (auth.users), benzersiz `username`, `display_name`, `created_at`, `updated_at`. Yeni hesapta trigger ile otomatik oluşur; mevcut hesaplar için de oluşturulur. E-posta içermez. Giriş yapmış kullanıcılar tüm profilleri okuyabilir (arama/arkadaşlık için). Profil özelleştirme migration'ı uygulanınca güncelleme yalnızca RPC'lerle yapılır (aşağıda).
   - `goals`: `id`, `user_id`, `title`, `is_completed`, `goal_date`, `created_at`. Kullanıcı yalnızca kendi hedeflerini okur/ekler/günceller/siler.
   - Tüm tablolarda RLS açık; otomatik API izinleri kapalı olduğu için GRANT'ler açıkça tanımlı; `anon` rolüne erişim yok.
 - **Çalışma lobileri (kullanıcı tarafından uygulandı, 2026-11-28; `pg_cron` etkin, Realtime "Allow public access" kapalı):**
@@ -47,7 +47,10 @@ Geliştirme ortamında Node.js v24.20.0 kullanılıyor.
   - `20261128130200_schedule_stale_cleanup.sql`: `pg_cron` ile dakikada bir kopmuş oturum/üyelik temizliği (önce pg_cron eklentisi etkinleştirilmeli).
 - **Lobi sohbeti (kullanıcı tarafından uygulandı, 2026-11-28):**
   - `20261128140000_create_room_chat.sql`: `room_messages` tablosu (düz metin, en fazla 500 karakter), `send_room_message` / `get_room_messages` RPC'leri, mevcut `room:<id>` kanalına "chat_message" sinyali gönderen trigger, günde bir çalışan mesaj temizliği (`pg_cron`, `studycircle-cleanup-chat`).
-- **Henüz yok:** Arkadaşlık tabloları; özel mesajlaşma; şifre sıfırlama.
+- **Profil özelleştirme ve arkadaşlık (kullanıcı tarafından uygulandı, 2026-11-29; kontrol sorgusu başarılı):**
+  - `20261128150000_extend_profiles.sql`: `profiles` tablosuna `avatar_key`, `avatar_path`, `country_code`, `bio` (hepsi isteğe bağlı). Profil yalnızca RPC'lerle güncellenir (`update_my_profile`, `set_my_avatar`, `set_my_avatar_photo`); doğrudan UPDATE izni kaldırıldı. Storage: özel `avatars` bucket'ı (1 MB, JPEG/PNG/WebP) ve `storage.objects` politikaları.
+  - `20261128150100_create_friendships.sql`: `friendships` (çift başına tek satır; `pending` / `accepted`), `private.friend_request_limits` (hız sınırı), `private.presence` (lobi dışı yaklaşık çevrim içi). RPC'ler: `search_users`, `get_user_profile`, `send_friend_request`, `respond_friend_request`, `cancel_friend_request`, `remove_friend`, `get_friends_overview`, `ping_presence`, `clear_presence`.
+- **Henüz yok:** Özel mesajlaşma; kullanıcı engelleme/şikâyet/moderasyon; şifre sıfırlama.
 
 ### Planlanan (henüz kurulmadı)
 
@@ -64,11 +67,12 @@ Durum etiketleri:
 
 | Özellik | Durum | Açıklama |
 | --- | --- | --- |
-| Hesap oluşturma ve giriş yapma | Çalışıyor (backend) | Supabase Auth ile e-posta + şifre kayıt, giriş, çıkış, oturum koruma. Kullanıcı farklı hesaplarla kayıt, giriş ve çıkışı test etti (2026-11-28). Şifre sıfırlama ve profil düzenleme yok |
+| Hesap oluşturma ve giriş yapma | Çalışıyor (backend) | Supabase Auth ile e-posta + şifre kayıt, giriş, çıkış, oturum koruma. Kullanıcı farklı hesaplarla kayıt, giriş ve çıkışı test etti (2026-11-28). Şifre sıfırlama yok |
 | Çalışma lobisi oluşturma | Çalışıyor (backend) | Herkese açık veya davetli; kapasite 2–20; kurucu otomatik üye. İki hesapla manuel test edildi (2026-11-28) |
 | Lobilere katılma ve ayrılma | Çalışıyor (backend) | Açık lobi listesi ve arama, davet koduyla katılma, kapasite ve tek aktif lobi sunucuda kontrol edilir. Manuel test edildi; eşzamanlı kapasite testi yapılmadı |
 | Katılımcıları anlık görme | Çalışıyor (backend) | Supabase Realtime: veritabanından gönderilen "yenile" sinyali (özel kanal) + RPC ile güncel durum. Bağlantısı kopan katılımcıda "Bağlantı yok" öncelikli gösterilir |
-| Arkadaş ekleme | Demo | Ana sayfada 3 demo arkadaş ve durumları gösteriliyor; ekleme işlevi yok. Sohbetten sonra geliştirilecek (kapsam aşağıda) |
+| Arkadaş ekleme | Çalışıyor (backend) | Kullanıcı adıyla arama; istek gönderme/iptal/kabul/ret; arkadaş silme; arkadaşların yaklaşık durumu (Çalışıyor / Molada / Çevrim içi / Çevrim dışı); arkadaşın herkese açık lobisine katılma. Kullanıcı testi (2026-11-29): arkadaşlık 13/13, otomatik güncelleme 5/5 başarılı; eşzamanlılık ve doğrudan API testleri yapılmadı |
+| Profil özelleştirme ve görüntüleme | Çalışıyor (backend) | Görünen ad, kullanıcı adı, 150 karakter biyografi, isteğe bağlı ülke ve bayrak, 10 hazır avatar, profil fotoğrafı (Supabase Storage). Profil penceresi lobi, sohbet, arkadaş listesi ve aramadan açılır. Kullanıcı testi (2026-11-29): profil ve fotoğraf 10/10 başarılı; Storage temizliği ve yetki denemeleri yapılmadı |
 | Grup içi mesajlaşma (canlı lobi sohbeti) | Çalışıyor (backend) | Temel özellik. Lobi üyeleri arasında gerçek zamanlı, kalıcı, düz metin sohbet; açılıp kapanan panel; spam engeli. İki hesapla 10 manuel test başarılı (2026-11-28). Otomatik temizlik, doğrudan API güvenliği, eşzamanlı gönderim ve bağlantı kesintisi testleri yapılmadı |
 | Çalışma sayacı | Çalışıyor (backend) | Kişisel sayaç: Hazırlanıyor / Çalışıyor / Molada; süreler sunucu zaman damgalarından; geçmiş kalıcı. Manuel test edildi |
 | Günlük seri ve kişisel ilerleme | Demo | Haftalık grafik ve 5 günlük seri örnek veridir; gerçek hesaplama yok |
@@ -82,22 +86,21 @@ Lobi sisteminde doğrudan API güvenlik testleri (RLS/RPC yetki denemeleri) ve e
 | Kayıt | Görünen ad, e-posta, şifre, şifre tekrar; Türkçe doğrulama. Kayıttan sonra doğrudan ana sayfa açılır |
 | Giriş / çıkış | E-posta + şifre; çıkış yalnızca bu cihazdaki oturumu kapatır |
 | Oturum koruma | Sayfa yenilenince oturum devam eder; oturum yoksa ana sayfa açılmaz |
-| Kullanıcı adı ve avatar | Selamlamada ve profil menüsünde gerçek görünen ad; avatarda baş harfler. Migration sonrası ad `profiles` tablosundan gelir ve menüde `@kullanıcıadı` görünür |
+| Kullanıcı adı ve avatar | Selamlamada ve profil menüsünde gerçek görünen ad ve `@kullanıcıadı`. Avatar: profil fotoğrafı → hazır avatar → baş harfler (profil migration'ı uygulandıktan sonra) |
 | Bugünkü Odak hedefleri | Supabase `goals` tablosu: ekle, tamamla/geri al, sil. Sayfa yenilenince ve tekrar girişte korunur; hesaplar birbirinin hedeflerini görmez. Kullanıcı tarafından test edildi (2026-11-28) |
 
 ### Frontend'de Gerçekten Çalışan İşlevler (yerel, backend yok)
 
 | İşlev | Not |
 | --- | --- |
-| Menüyle bölümler arası geçiş | Ana Sayfa ve Çalışma Odaları dışındaki bölümler önizleme ekranı açar |
-| Üst bar araması | Lobi araması Çalışma Odaları sayfasına aktarılır (gerçek veri); arkadaş sonuçları demo |
+| Menüyle bölümler arası geçiş | Ana Sayfa, Çalışma Odaları ve Arkadaşlar dışındaki bölümler önizleme ekranı açar. Profil düzenleme profil menüsünden açılır |
+| Üst bar araması | Lobi araması Çalışma Odaları sayfasına, kullanıcı adı araması Arkadaşlar sayfasına aktarılır (gerçek veri) |
 | Hızlı işlemler | "Hedef Belirle" hedef alanına odaklanır; "Çalışma Odasına Katıl" lobi sayfasını açar; "Planını Gör" önizleme |
 | Saate göre selamlama | Günaydın / İyi günler / İyi akşamlar |
 | Responsive düzen | Masaüstü, tablet ve mobil; mobilde menü üstte ve yatay kaydırmalı |
 
 ### Yalnızca Demo Olarak Gösterilenler
 
-- Arkadaşların çalışma durumları ve süreleri
 - Bu Haftaki Gelişim grafiği ve toplam süre
 - Çalışma serisi
 - Bildirim butonu (devre dışı, "henüz kullanılamıyor" etiketli)
@@ -119,12 +122,36 @@ Lobi sisteminde doğrudan API güvenlik testleri (RLS/RPC yetki denemeleri) ve e
 
 **Öncelik değişikliği (kullanıcı kararı, 2026-11-28):** Canlı lobi sohbeti (grup sohbeti) artık StudyCircle'ın temel özelliklerinden biridir. Tamamlandı: SQL uygulandı, iki hesaplı manuel testler başarılı.
 
-**Sıradaki geliştirme (kullanıcı kararı, 2026-11-28):** arkadaşlık ve profil özelleştirme sistemi (kapsam aşağıda). Henüz başlanmadı.
+**Arkadaşlık ve profil özelleştirme sistemi:** tamamlandı (2026-11-29): SQL uygulandı; profil 10/10, arkadaşlık 13/13, otomatik güncelleme 5/5 test başarılı. Değişiklikler F5 gerekmeden yansıyor.
 
-**Ürün kararı değişikliği (kullanıcı kararı, 2026-11-28; henüz kodlanmadı):**
+**Sıradaki geliştirme (kullanıcı kararı, 2026-11-29):** sade özel mesajlaşma (DM), engelleme ve şikâyet.
+
+**Ürün kararı değişikliği (kullanıcı kararı, 2026-11-28):**
 
 - **Türkiye Çalışma Ormanı haritası iptal edildi.** Geliştirilmeyecek.
-- **Arkadaşlık aşamasında** şunlar geliştirilecek: profil görüntüleme, profil özelleştirme, avatar, biyografi ve isteğe bağlı ülke seçimi. Ayrıntılar (avatar yükleme mi seçim mi, biyografi uzunluğu, ülke listesinin görünürlüğü vb.) o aşamada kararlaştırılacak. Küçük yaştaki kullanıcılar için gizlilik ilkesi (DESIGN.md §10) geçerlidir: ülke isteğe bağlıdır, kesin konum istenmez.
+
+### Kesinleşmiş Arkadaşlık ve Profil Kararları (kullanıcı kararı, 2026-11-28)
+
+- Kullanıcı adı ve görünen adı düzenleme (kullanıcı adı benzersiz, küçük harf, a-z / 0-9 / _, 3–30 karakter).
+- Hazır avatarlar (doğa temalı, yerel SVG) ve kendi profil fotoğrafını yükleme (Supabase Storage).
+- İsteğe bağlı ülke seçimi ve bayrak; ülke gizlenebilir. GPS, IP veya konum izni kullanılmaz.
+- En fazla 150 karakterlik kısa biyografi.
+- Kullanıcı adıyla arkadaş arama.
+- Arkadaşlık isteği gönderme ve kabul etme (ayrıca iptal, ret ve arkadaş silme).
+- Lobiden ve sohbetten kullanıcı profiline erişme.
+- Arkadaşların çevrim içi durumunu görme (yaklaşık bilgi).
+- Arkadaşın bulunduğu herkese açık lobiye katılma. Arkadaşlık davetli lobilere katılım hakkı vermez.
+
+Küçük yaştaki kullanıcılar için gizlilik ilkesi (DESIGN.md §10) geçerlidir: ülke isteğe bağlıdır, kesin konum istenmez, e-posta başka kullanıcılara gösterilmez.
+
+**Gerçek kullanıcılara açılmadan önce yapılmalı (yapılacaklar):** kullanıcı engelleme, şikâyet (profil, mesaj, fotoğraf) ve moderasyon araçları; uygunsuz profil fotoğrafı ve kullanıcı adı denetimi; profiller tablosunun doğrudan okunabilirliğinin yeniden değerlendirilmesi.
+
+**Bakım görevi:** hesap silindiğinde `avatars/<id>/` klasöründeki fotoğrafların Storage API ile temizlenmesi (SQL ile `storage.objects` silinmez). Hesap silme akışı henüz yok.
+
+### Gelecekte Değerlendirilecek Ürün Kararları (kullanıcı kararı, 2026-11-28; henüz kodlanmayacak)
+
+- **Global lobi keşfi:** lobi oluştururken dil ve isteğe bağlı ülke seçimi; lobi ararken dil, ülke ve konu filtreleri.
+- **Sade DM sistemi (arkadaşlıktan sonra):** yalnızca karşılıklı arkadaşlar arasında mesajlaşma; kullanıcı engelleme ve şikâyet özellikleriyle birlikte değerlendirilecek.
 
 **Lobi sohbetinde bu aşamada yapılmayanlar (kullanıcı kararı):** okunmamış mesaj sayacı, yazıyor göstergesi, okundu bilgisi, mesaj düzenleme/silme, özel mesajlaşma, sesli sohbet, dosya gönderme.
 
@@ -162,7 +189,8 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | Hedefler | Önizleme ekranı |
 | Gelişim | Önizleme ekranı |
 | Takvim | Önizleme ekranı |
-| Arkadaşlar | Önizleme ekranı |
+| Arkadaşlar | Uygulandı (`src/pages/FriendsPage.jsx`): arkadaş listesi ve durumları, kullanıcı araması, gelen/giden istekler, arkadaşın açık lobisine katılma |
+| Profilim | Uygulandı (`src/pages/ProfilePage.jsx`, profil menüsünden): profil bilgileri, avatar ve fotoğraf. Başka kullanıcıların profili: `src/features/profile/ProfileDialog.jsx` |
 
 Önceki geçici karşılama ekranı ("Çalışmaya Başla") kaldırıldı; yerini ana sayfa aldı.
 
@@ -213,6 +241,18 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | 2026-11-28 | Basit spam engeli (sunucuda): kullanıcı başına 10 sn'de en fazla 5 mesaj; aynı metin 60 sn içinde art arda gönderilemez. Kontroller kullanıcı kilidi (7301) altında yapılır. Metin sunucuda temizlenir (kontrol karakterleri, fazla boş satırlar, baş/son boşluk). |
 | 2026-11-28 | Sohbet saklama süresi: 30 günden eski mesajlar ve 24 saatten uzun süredir kapalı lobilerin mesajları günde bir (`pg_cron`, 03:17 UTC) silinir. Temizlik yalnızca `room_messages` tablosunu siler. |
 | 2026-11-28 | Mesajlar düz metin olarak gösterilir (React metin düğümü, `white-space: pre-wrap`); HTML/Markdown yorumlanmaz. Gönderilen mesaj sunucu onayından sonra listeye eklenir (iyimser güncelleme yok). |
+| 2026-11-28 | Profil özelleştirme mevcut `profiles` tablosunu genişletir (yeni tablo yok). Yeni alanlar isteğe bağlıdır; migration uygulanmadan önce de uygulama temel alanlarla çalışır. Profil yalnızca RPC'lerle güncellenir; doğrudan UPDATE izni kaldırıldı (önceki "ad alanları güncellenebilir" izninin yerine geçer). Kullanıcı adı çakışması `username_taken` ile anlaşılır mesaja çevrilir. |
+| 2026-11-28 | Avatar önceliği: profil fotoğrafı → hazır avatar → baş harfler. Fotoğraf ve hazır avatar aynı anda seçili olamaz (veritabanı kısıtı). 10 hazır avatar yerel SVG'dir (`PresetAvatar.jsx`), yalnızca anahtarı saklanır; Storage kullanılmaz. |
+| 2026-11-28 | Profil fotoğrafı: özel `avatars` bucket'ı; dosya yolu `<kullanıcı-id>/<rastgele-uuid>.webp|jpg`, veritabanında yalnızca yol. İstemci fotoğrafı kare kırpar, en fazla 512x512'ye küçültür, WebP (yoksa JPEG) olarak ~200 KB altına sıkıştırır; orijinal 5 MB sınırı istemcide, 1 MB sınırı ve MIME türü Storage'da. Yükleme sırası: kullanılmayan eski dosyaları temizle → yükle → `set_my_avatar_photo` (dosyanın gerçekten var olduğunu ve kendi klasöründe olduğunu kontrol eder) → eski dosyayı sil. Bağlama hatası alınırsa profil yeniden okunur; yeni yol bağlıysa başarılı sayılır, değilse yeni dosya silinir. Profilde kullanılan dosya Storage politikasıyla silinemez. Klasör başına en fazla 3 dosya; sayım kullanıcı başına kilit (7305) altında yapılır ama Storage iç işleyişi doğrulanmadığı için kota "en iyi çaba"dır. Storage nesneleri SQL ile silinmez. Fotoğrafı yalnızca bir profilde kullanılıyorsa giriş yapmış kullanıcılar görebilir. |
+| 2026-11-28 | Profil doğrulaması: ülke kodu resmî ISO 3166-1 alpha-2 listesiyle (249 kod; `private.iso_country_codes()`, istemcide `src/lib/countries.js`, iki liste aynı). Görünen ad profil düzenlemede kayıt formuyla aynı 2–40 karakter; kullanıcı adı kuralı önceki kısıtla aynı. `authenticated` rolünün `profiles` üzerinde UPDATE/INSERT/DELETE izni yok. |
+| 2026-11-28 | Profil okuma: mevcut SELECT politikası giriş yapmış herkesin `profiles` tablosunu (yeni kolonlar dahil) Data API ile doğrudan okumasına izin verir; `search_users`'daki 20 sonuç sınırı yalnızca o RPC içindir. E-posta tabloda yok. Prototip için kabul edildi. |
+| 2026-11-28 | İmzalı URL'ler istemcide önbelleğe alınır (1 saat, toplu `createSignedUrls`; süre isteğin gönderildiği andan sayılır, süresi dolan URL kullanılmaz, son 5 dk'da arka planda yenilenir); her render'da yeni URL üretilmez. Dosya adı her yüklemede değiştiği için içerik değişmez ve uzun süre önbelleğe alınabilir. Lobi ve sohbetteki avatarlar ve sohbet gönderen adları mevcut RPC'ler değiştirilmeden, profil önbelleğinden alınır: toplu `profiles` sorgusu, 2 dk TTL; ekranda gösterilen kimlikler tek global zamanlayıcıyla (yalnızca sekme görünürken, 60 sn'de bir kontrol) otomatik yenilenir, sekmeye dönünce hemen kontrol edilir. Değişiklikler F5 gerekmeden en geç ~3 dk içinde görünür (2026-11-29). |
+| 2026-11-28 | Arkadaşlık veri modeli: tek `friendships` tablosu, çift başına tek satır (`user_low`/`user_high` benzersiz indeksi). Ret, iptal ve silme satırı siler. Tüm işlemler security definer RPC'lerle; tablo istemciye kapalı. Çift başına advisory lock (7304): karşılıklı ve eşzamanlı isteklerde ikinci istek karşı tarafınkini kabul eder, mükerrer kayıt oluşmaz. İstek gönderme önce gönderen kilidini (7306) alır; sayım ve hız sınırı bu kilit altında (10 dk'da 10 istek, en fazla 50 bekleyen giden istek). Kilit sırası: gönderen → çift; diğer işlemler yalnızca çift kilidini alır. |
+| 2026-11-28 | Yaklaşık çevrim içi durumu: lobideyken mevcut 30 sn heartbeat; lobi dışındayken sekme görünürken 2 dk'da bir `ping_presence` (sunucu en fazla dakikada bir yazar). Durum: aktif oturum ve taze heartbeat (150 sn) → Çalışıyor/Molada; son 5 dk'da sinyal → Çevrim içi; aksi hâlde Çevrim dışı. Arkadaşlara yalnızca etiket gösterilir; son görülme zamanı ve çalışma geçmişi açılmaz. Durum ve lobi bilgisi yalnızca arkadaşlara. Bilinçli çıkışta `clear_presence`. |
+| 2026-11-28 | Arkadaş durumları tek toplu sorguyla (`get_friends_overview`) alınır: Arkadaşlar sayfası veya ana sayfa açıkken ve sekme görünürken 60 sn'de bir (2026-11-29'dan itibaren ana sayfa kartı da); sekmeye dönünce son yüklemeden ≥30 sn geçtiyse hemen. Arkadaş başına kanal veya sorgu yoktur. Kullanıcı araması: en az 2 karakter, 350 ms bekleme, en fazla 20 sonuç, kullanıcı adı önek araması (`text_pattern_ops` indeksi). |
+| 2026-11-28 | Arkadaşın lobisi yalnızca herkese açık ve açık lobiyse ve lobi heartbeat'i 150 sn içindeyse gösterilir (ad, konu, doluluk; bağlantısı kopmuş arkadaş için "Katıl" yok); katılma mevcut `join_public_room` ile yapılır (tek aktif lobi ve kapasite kuralları korunur). Davetli lobilerin varlığı, adı ve davet kodu arkadaşlara gösterilmez. |
+| 2026-11-28 | Profil penceresi tek yerde (uygulama kabuğu) çizilir; herhangi bir ekrandan `useProfileViewer().openProfile(userId)` ile açılır. Native `<dialog>` kullanılır (odak yönetimi ve Escape tarayıcıdan). |
+| 2026-11-28 | Ülke adları tarayıcının `Intl.DisplayNames` özelliğiyle Türkçe üretilir; bayrak emojisi desteklenmiyorsa (Windows'ta yaygın) ülke kodu rozeti gösterilir. |
 | 2026-11-28 | Hesaptan bilinçli çıkış: önce `leave_room` çağrılır (çalışma oturumu bitirilir, lobiden ayrılınır; en fazla 4 sn beklenir), ardından hesaptan çıkılır. Ayrılma isteği başarısız olursa çıkış yine denenir; oturum sunucuda 150 sn / 10 dk kuralıyla kapanır. (Önceki "çıkış lobiden ayrılmaz" kararının yerine geçer.) |
 
 ### Görsel Tasarım
@@ -254,7 +294,9 @@ Ayrıntılı liste için `DESIGN.md` §13'e bakın.
 - E-posta doğrulamasının ne zaman zorunlu yapılacağı; şifre sıfırlama, profil düzenleme ve hesap silme akışları
 - Yaşa uygunluk ve küçük yaştaki kullanıcılar için gizlilik kuralları (DESIGN.md §10)
 - Sohbet moderasyonu (mesaj bildirme, kurucunun mesaj silmesi, engelleme) — bu aşamada yok
-- Arkadaşlık aşamasının ayrıntıları: avatar biçimi, biyografi uzunluğu, ülke seçiminin görünürlüğü
+- Kullanıcı engelleme, şikâyet ve moderasyon kuralları (gerçek kullanıcılara açılmadan önce gerekli)
+- Kullanıcı adı değiştirme sıklığı ve ayrılmış adlar (şu an sınırsız değiştirilebilir)
+- Profil istatistikleri (toplam süre, seri, ustalık) nasıl hesaplanacak ve kimlere gösterilecek
 - Çalışma sayacının işleyişi (ör. Pomodoro olup olmayacağı)
 - Günlük seri ve ilerlemenin nasıl hesaplanacağı
 - Durum yönetimi yaklaşımı (şu an yalnızca React state ve bir özel hook)

@@ -1,0 +1,171 @@
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profile-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.profile-page-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  letter-spacing: -0.01em;
+}
+
+.profile-page-subtitle {
+  margin: 6px 0 0;
+  font-size: 1.0625rem;
+}
+
+.profile-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.profile-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.profile-status {
+  margin: 10px 0 0;
+  color: var(--color-primary-strong);
+  font-weight: 650;
+}
+
+.profile-save {
+  align-self: flex-start;
+}
+
+.profile-username-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.profile-username-input > span {
+  padding-left: 14px;
+  color: var(--color-text-muted);
+  font-weight: 650;
+}
+
+.room-field .profile-username-input input {
+  border: none;
+  background: transparent;
+  padding-left: 4px;
+}
+
+.profile-username-input:has(input[aria-invalid='true']) {
+  border: 2px solid var(--color-text);
+}
+
+.profile-username-input:focus-within {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.profile-username-input input:focus-visible {
+  outline: none;
+}
+
+/* Avatar seçimi */
+.avatar-picker-current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.avatar-picker-upload {
+  display: flex;
+  flex: 1 1 200px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.avatar-picker-upload .profile-hint {
+  flex-basis: 100%;
+}
+
+.avatar-picker-presets {
+  margin: 18px 0 0;
+  padding: 0;
+  border: none;
+}
+
+.avatar-picker-presets legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 650;
+}
+
+.avatar-picker-presets:disabled {
+  opacity: 0.7;
+}
+
+.avatar-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+}
+
+.avatar-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.avatar-option:hover {
+  border-color: var(--color-border-strong);
+}
+
+.avatar-option--selected {
+  border-color: var(--color-primary-strong);
+  background: var(--color-cream);
+}
+
+.avatar-option:has(input:focus-visible) {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.avatar-option-initials {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  font-weight: 700;
+}
+
+.avatar-option-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 1000px) {
+  .profile-page-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -3,17 +3,13 @@ import Icon from './Icon'
 import ProfileMenu from './ProfileMenu'
 import './Header.css'
 
-function matches(text, query) {
-  return text.toLocaleLowerCase('tr').includes(query)
-}
-
-function Header({ profile, friends, onNavigate, onSignOut }) {
+function Header({ profile, onNavigate, onSignOut, onEditProfile }) {
   const [query, setQuery] = useState('')
   const trimmedQuery = query.trim()
-  const normalizedQuery = trimmedQuery.toLocaleLowerCase('tr')
 
-  // Lobiler gerçek veritabanında aranır (Çalışma Odaları sayfasında); arkadaşlar henüz demo.
-  const results = normalizedQuery
+  // Arama, ilgili sayfada gerçek veritabanında yapılır: lobiler Çalışma Odaları'nda,
+  // kullanıcılar (kullanıcı adıyla) Arkadaşlar sayfasında.
+  const results = trimmedQuery
     ? [
         {
           id: 'search-rooms',
@@ -22,14 +18,13 @@ function Header({ profile, friends, onNavigate, onSignOut }) {
           view: 'rooms',
           options: { roomSearch: trimmedQuery },
         },
-        ...friends
-          .filter((friend) => matches(friend.user.displayName, normalizedQuery))
-          .map((friend) => ({
-            id: friend.userId,
-            label: friend.user.displayName,
-            type: 'Arkadaş (demo)',
-            view: 'friends',
-          })),
+        {
+          id: 'search-users',
+          label: `“${trimmedQuery}” kullanıcı adıyla ara`,
+          type: 'Arkadaşlar',
+          view: 'friends',
+          options: { friendSearch: trimmedQuery },
+        },
       ]
     : []
 
@@ -55,7 +50,7 @@ function Header({ profile, friends, onNavigate, onSignOut }) {
           onKeyDown={(event) => event.key === 'Escape' && setQuery('')}
         />
 
-        {normalizedQuery && (
+        {trimmedQuery && (
           <div className="header-search-results" aria-live="polite">
             <ul>
               {results.map((result) => (
@@ -81,12 +76,7 @@ function Header({ profile, friends, onNavigate, onSignOut }) {
         >
           <Icon name="bell" size={22} />
         </button>
-        <ProfileMenu
-          displayName={profile.displayName}
-          username={profile.username}
-          email={profile.email}
-          onSignOut={onSignOut}
-        />
+        <ProfileMenu profile={profile} onSignOut={onSignOut} onEditProfile={onEditProfile} />
       </div>
     </header>
   )

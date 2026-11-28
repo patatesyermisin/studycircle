@@ -16,7 +16,7 @@ Kullanıcı profilleri (`profiles`) ve kalıcı hedefler (`goals`) tamamlandı. 
 
 **Canlı lobi sohbeti tamamlandı** (gerçek zamanlı, kalıcı, düz metin; açılıp kapanan panel; son 50 mesaj + yalnızca yeni mesajları çekme; spam engeli; günlük temizlik). SQL migration kullanıcı tarafından Supabase'de uygulandı; iki hesaplı 10 manuel test başarılı. Otomatik temizliğin gerçekten çalışması, doğrudan API güvenliği, eşzamanlı gönderim ve bağlantı kesintisinde eksik mesaj alma **henüz test edilmedi**.
 
-**Sıradaki geliştirme (kullanıcı kararı, 2026-11-28):** arkadaşlık ve profil özelleştirme sistemi. Henüz başlanmadı.
+**Arkadaşlık ve profil özelleştirme sistemi kodlandı** (profil düzenleme, 10 hazır avatar, profil fotoğrafı, ülke ve bayrak, biyografi, kullanıcı araması, arkadaşlık istekleri, arkadaşların yaklaşık durumu, arkadaşın açık lobisine katılma, lobi/sohbetten profil açma). **Arkadaşlık ve profil sistemi tamamlandı** (kullanıcı bildirimi, 2026-11-29): iki SQL migration Supabase'de uygulandı, kontrol sorgusu beklenen değerleri verdi (`4`, `1`, `3`, `true`, `12`, `false`, `false`, `249`). Profil ve fotoğraf testleri 10/10, arkadaşlık testleri 13/13, otomatik güncelleme testleri 5/5 başarılı; canlı durum ve lobi entegrasyonu genel olarak başarılı. Profil fotoğrafları, görünen adlar, arkadaş durumları, lobi ve sohbet verileri sayfa yenilemeden güncelleniyor. Eşzamanlılık, doğrudan API güvenliği ve Storage temizliği testleri ayrıca bildirilmedi (yapılmamış sayılır).
 
 **İleride değerlendirilecek (karar verilmedi):** sohbette resim ve PDF paylaşımı.
 
@@ -24,7 +24,7 @@ Kullanıcı profilleri (`profiles`) ve kalıcı hedefler (`goals`) tamamlandı. 
 
 Kapsam dışı (sonraki aşamalar): arkadaşlık ve profil özelleştirme (sohbetten sonra), ustalık, rozet, Vercel.
 
-Son başarılı commit: `f5b7627` (Implement realtime study rooms and persistent study sessions).
+Son başarılı commit: `bbab7f9` (Implement realtime room chat with persistent messages).
 
 ## Tamamlanan İşler
 
@@ -49,9 +49,66 @@ Son başarılı commit: `f5b7627` (Implement realtime study rooms and persistent
 | 2026-11-28 | Lobi SQL'i inceleme düzeltmeleri (eşzamanlılık, temizlik, RLS, Realtime, çıkış; ayrıntılar aşağıda) | `f5b7627` |
 | 2026-11-28 | Lobi migration'ları kullanıcı tarafından Supabase'de uygulandı; iki hesaplı manuel testler başarılı | — |
 | 2026-11-28 | Kopuk katılımcıda "Bağlantı yok" durumunun "Hazırlanıyor" yerine öncelikli gösterilmesi | `f5b7627` |
-| 2026-11-28 | Canlı lobi sohbeti: SQL migration + sohbet paneli + inceleme düzeltmeleri (ayrıntılar aşağıda) | (bu commit) |
-| 2026-11-28 | Ürün kararları kaydedildi: Türkiye Çalışma Ormanı haritası iptal; arkadaşlık aşamasının kapsamı (profil, avatar, biyografi, isteğe bağlı ülke) | (bu commit) |
+| 2026-11-28 | Canlı lobi sohbeti: SQL migration + sohbet paneli + inceleme düzeltmeleri (ayrıntılar aşağıda) | `bbab7f9` |
+| 2026-11-28 | Ürün kararları kaydedildi: Türkiye Çalışma Ormanı haritası iptal; arkadaşlık aşamasının kapsamı (profil, avatar, biyografi, isteğe bağlı ülke) | `bbab7f9` |
 | 2026-11-28 | Sohbet migration'ı kullanıcı tarafından Supabase'de uygulandı; iki hesaplı 10 manuel test başarılı | — |
+| 2026-11-28 | Arkadaşlık ve profil özelleştirme: 2 SQL migration + Storage + Profilim, profil penceresi, Arkadaşlar sayfası, entegrasyonlar (ayrıntılar aşağıda) | (commit edilmedi) |
+| 2026-11-29 | Arkadaşlık/profil migration'ları kullanıcı tarafından uygulandı; kontrol sorgusu başarılı. Manuel testler: profil/fotoğraf 10/10, arkadaşlık 13/13, otomatik güncelleme 5/5 başarılı | — |
+| 2026-11-29 | Otomatik yenileme: ana sayfa arkadaş kartı, profil önbelleği, sohbet gönderen adı (F5 gerektirmeden; SQL değişmedi) | (commit edilmedi) |
+
+### Arkadaşlık ve profil özelleştirme
+
+**SQL migration dosyaları** (`supabase/migrations/`, **henüz uygulanmadı**; sırayla):
+
+| Sıra | Dosya | İçerik |
+| --- | --- | --- |
+| 1 | `20261128150000_extend_profiles.sql` | `profiles` + `avatar_key`, `avatar_path`, `country_code`, `bio` (isteğe bağlı, kısıtlı). `update_my_profile`, `set_my_avatar`, `set_my_avatar_photo` RPC'leri; doğrudan UPDATE izni kaldırıldı. Kullanıcı adı önek araması ve fotoğraf yolu indeksleri. Storage: özel `avatars` bucket'ı (1 MB, JPEG/PNG/WebP) ve 3 `storage.objects` politikası (görme / yükleme / silme) |
+| 2 | `20261128150100_create_friendships.sql` | `friendships` (çift başına tek satır), `private.friend_request_limits`, `private.presence`; arama, profil, istek, kabul/ret, iptal, silme, toplu özet ve çevrim içi RPC'leri |
+
+**Güvenlik ve eşzamanlılık:**
+
+- Profil yalnızca kendi `auth.uid()` satırında, RPC ile güncellenir. Kullanıcı adı biçimi ve benzersizliği korunur; çakışma `username_taken`.
+- Fotoğraf yolu veritabanı kısıtıyla kullanıcının kendi klasörüne bağlıdır; `set_my_avatar_photo` dosyanın Storage'da gerçekten var olduğunu kontrol eder.
+- Storage: yükleme ve silme yalnızca kendi klasörüne; profilde kullanılan fotoğraf silinemez; klasörde en fazla 3 dosya (kilitli sayım, en iyi çaba); UPDATE (üzerine yazma) yok. Başkasının fotoğrafı yalnızca bir profilde kullanılıyorsa görülebilir. Storage nesneleri SQL ile silinmez.
+- Ülke kodu resmî ISO 3166-1 alpha-2 listesiyle (249 kod) doğrulanır.
+- `friendships` istemciye kapalı (RLS açık, politika/izin yok). İstek alıcısı dışında kimse kabul/ret yapamaz. Kendine istek, mükerrer bekleyen istek ve mükerrer arkadaşlık sunucuda engellenir. Çift kilidi (7304) eşzamanlı karşılıklı istekleri sıraya koyar; ikinci istek karşı tarafınkini kabul eder.
+- Hız sınırı: 10 dk'da 10 istek; en fazla 50 bekleyen giden istek.
+- Arkadaşlara yalnızca durum etiketi ve herkese açık lobi özeti gösterilir; davetli lobi bilgisi, son görülme zamanı, çalışma geçmişi ve e-posta hiçbir RPC'de dönmez.
+
+**Arayüz** (DESIGN.md §15.4):
+
+- `src/pages/ProfilePage.jsx` (ProfileForm, AvatarPicker), `src/features/profile/ProfileDialog.jsx`, `src/pages/FriendsPage.jsx`, `src/features/friends/*`.
+- `UserAvatar`, `PresetAvatar` (10 SVG), `CountryFlag`.
+- Lobi katılımcı kartı ve sohbet mesajında gerçek avatar ve profil açma. Ana sayfa arkadaş kartı gerçek veri. Üst bar araması kullanıcı adı aramasını Arkadaşlar sayfasına aktarıyor. Profil menüsünde "Profilimi düzenle".
+- Demo arkadaş verileri (`demoData.js`) ve ilgili "Demo" etiketi kaldırıldı.
+
+**Verimlilik:**
+
+- İmzalı URL önbelleği: 1 saat, toplu `createSignedUrls`, render başına istek yok. Dosya adları benzersiz olduğu için `cacheControl` 1 yıl.
+- Profil önbelleği: lobi/sohbet avatarları için gereken kimlikler tek `profiles` sorgusunda (5 dk); lobi ve sohbet RPC'leri değişmedi.
+- Fotoğraf istemcide 512x512'ye küçültülüp WebP (yoksa JPEG) olarak ~200 KB altına sıkıştırılır.
+- Arkadaş durumları tek toplu sorgu: Arkadaşlar sayfasında sekme görünürken 60 sn'de bir; ana sayfa kartında yalnızca açılışta. Sayfa kapalıyken sorgu yok.
+- Lobi dışı çevrim içi sinyali: sekme görünürken 2 dk'da bir; lobideyken gönderilmez (lobi heartbeat'i yeterli); sunucu en fazla dakikada bir yazar.
+- Arama: en az 2 karakter, 350 ms bekleme, en fazla 20 sonuç, indeksli önek araması.
+
+**İnceleme düzeltmeleri (kullanıcının SQL incelemesi sonrası, 2026-11-28; migration'lar henüz uygulanmamıştı, yalnızca bu iki dosya ve frontend değişti):**
+
+| # | Sorun | Düzeltme |
+| --- | --- | --- |
+| 1a | Klasör başına 3 dosya sınırı eşzamanlı yüklemelerde aşılabilir | Kota kontrolü `private.avatar_upload_allowed`: kullanıcı başına transaction kilidi (7305) + kilitten sonra yeni anlık görüntüyle sayım (VOLATILE). Storage API'nin nesne satırını tek transaction'da eklediği varsayımına dayanır (doğrulanmadı); kota bu yüzden "en iyi çaba" olarak belgelendi |
+| 1b | Profilde kullanılan fotoğraf Storage'dan doğrudan silinip bozuk avatar oluşabilir | Silme politikası: yalnızca kendi klasörü VE hiçbir profilde kullanılmayan dosya |
+| 1c | Fotoğraf değiştirme/silme yarışları | `set_my_avatar` ve `set_my_avatar_photo` profil satırını kilitler (`FOR UPDATE`): iki sekme sırayla işlenir, her biri gerçek önceki yolu alır. `update_my_profile` avatar kolonlarına dokunmaz. Kalan dar risk aşağıda |
+| 1d | Profil güncellemesi sunucuda başarılı olup yanıt kaybolursa yeni fotoğraf silinebilir | İstemci hata alınca profili yeniden okur; yeni yol bağlıysa başarılı sayar. Ayrıca silme politikası bağlı dosyanın silinmesine izin vermez |
+| 1e | İmzalı URL süresi | Süre isteğin gönderildiği andan hesaplanır; süresi dolmuş URL silinir ve kullanılmaz; 5 dk kala yeniden istenince arka planda yenilenir; yenileme başarısızsa geçerli eski URL korunur |
+| 1f | Storage nesneleri SQL ile silinmemeli | SQL yalnızca okur; silme yalnızca Storage API ile istemciden |
+| 1g | Hesap silinince kalan fotoğraflar | Gelecekteki bakım görevine eklendi (aşağıda) |
+| 2a | Ülke kodu yalnızca biçim kontrolü (ZZ kabul ediliyordu) | `private.iso_country_codes()` (resmî 249 kod) hem tablo kısıtında hem RPC'de. İstemci listesinden kullanıcı atamalı `XK` çıkarıldı; iki liste aynı |
+| 2b | Ad kurallarının uyumu | Kullanıcı adı kuralı önceki kısıtla aynı. Görünen ad RPC ve formda kayıt formuyla aynı 2–40 (önceki kısıt 1–40; daha sıkı, çakışmaz). Trigger'ın ürettiği kullanıcı adları (en fazla 29 karakter) kurala uyar |
+| 2c | Doğrudan profil UPDATE izni | Tablo ve kolon düzeyinde açıkça geri alındı; INSERT/DELETE/TRUNCATE da geri alındı. Kontrol sorgusunda `has_table_privilege` / `has_column_privilege` = false |
+| 2d | 20 sonuç sınırı | Yalnızca `search_users` RPC'si için geçerli; mevcut SELECT politikası tüm giriş yapmış kullanıcıların profilleri doğrudan okumasına izin veriyor (SQL ve dokümanlarda belgelendi) |
+| 3 | 50 bekleyen istek sınırı farklı kişilere eşzamanlı isteklerle aşılabilir | `send_friend_request` önce gönderen kilidini (7306), sonra çift kilidini (7304) alır. Sayım ve hız sınırı gönderen kilidi altında. Diğer işlemler yalnızca çift kilidini alır; döngü yok. Çift kilidi, benzersiz çift indeksi ve karşılıklı istek kabulü korundu |
+| 4a | Bağlantısı kopmuş arkadaşın eski üyeliği yüzünden "Katıl" | Lobi özeti yalnızca lobi heartbeat'i 150 sn içindeyse döner (ek sorgu yok) |
+| 4b | Çoklu sekme ve çıkış | İncelendi: çıkış aynı tarayıcıdaki tüm sekmeleri kapatır (oturum ortak), `clear_presence` çağrılır; başka cihazdaki oturum doğru olarak çevrim içi kalır. Her görünür sekme kendi sinyalini gönderir, sunucu en fazla dakikada bir yazar |
 
 ### Canlı lobi sohbeti
 
@@ -591,6 +648,155 @@ Temizlik (SQL Editor, isteğe bağlı):
 - [ ] `select private.cleanup_room_messages();` hata vermeden bir sayı döndürüyor; `study_sessions`, `study_intervals`, `goals`, `profiles` satır sayıları değişmiyor
 - [ ] Ertesi gün `select status, start_time from cron.job_run_details where command like '%cleanup_room_messages%' order by start_time desc limit 1;` → `succeeded`
 
+### Testler — Arkadaşlık ve profil (2026-11-28)
+
+**Kullanıcının manuel testleri (kullanıcı bildirimi, 2026-11-29):**
+
+- İki migration Supabase'de uygulandı; kontrol sorgusu: `4`, `1`, `3`, `true`, `12`, `false`, `false`, `249` (beklenen).
+- Profil ve fotoğraf testleri: 10/10 başarılı.
+- Arkadaşlık testleri: 13/13 başarılı.
+- Canlı durum ve lobi entegrasyonu genel olarak başarılı.
+- Bulunan eksiklikler: (1) ana sayfa arkadaş kartındaki durumlar F5 olmadan güncellenmiyordu; (2) başka kullanıcının fotoğraf/avatar/profil değişikliği diğer ekranlarda F5 gerektiriyordu; (3) lobi katılımcıları ve sohbet mesajlarındaki fotoğraflarda aynı sorun. Düzeltildi (aşağıdaki "Otomatik yenileme" bölümü); otomatik güncelleme testleri 5/5 başarılı.
+- Aşağıdaki listede hangi maddelerin denendiği tek tek bildirilmediği için yalnızca kesin olarak bildirilen gruplar (otomatik yenileme 5/5) işaretlendi. Eşzamanlılık, doğrudan API/Storage yetki denemeleri ve Storage temizliği maddeleri işaretsiz (yapılmadı sayılır).
+
+### Otomatik yenileme (F5 gerektirmeden güncelleme, 2026-11-29)
+
+**Sorunun kaynağı:** ana sayfa arkadaş kartı yalnızca açılışta yükleniyordu; profil önbelleği (5 dk) yalnızca bir bileşen ilk açıldığında sorgulanıyordu, ekranda açık duran avatarlar hiç yenilenmiyordu; sohbetteki gönderen adı mesaj alındığı andaki addı.
+
+**Değişiklikler (SQL, şema ve Realtime değişmedi):**
+
+| Alan | Önce | Şimdi |
+| --- | --- | --- |
+| Ana sayfa arkadaş kartı | Açılışta 1 sorgu | Ana sayfa açıkken ve sekme görünürken 60 sn'de bir tek `get_friends_overview` (Arkadaşlar sayfasıyla aynı mekanizma) |
+| Sekmeye dönüş | Arkadaşlar sayfası her dönüşte sorguluyordu | Son yüklemeden ≥30 sn geçtiyse hemen yenilenir; hızlı sekme geçişlerinde sorgu yok |
+| Profil önbelleği (lobi, sohbet avatarları ve adları) | 5 dk TTL, yalnızca ilk açılışta | 2 dk TTL. Ekranda gösterilen kimlikler sayılır (`retainProfile`); tek global zamanlayıcı yalnızca sekme görünürken ve en az bir avatar ekrandayken 60 sn'de bir bakar, süresi dolanları tek toplu `profiles` sorgusunda yeniler; sekmeye dönünce hemen bakar. Ekranda avatar kalmayınca zamanlayıcı ve dinleyici kaldırılır |
+| Değişmeyen profil | Her yanıtta yeni nesne | İçerik aynıysa eski nesne korunur; avatarlar gereksiz yeniden çizilmez |
+| Sohbet gönderen adı | Mesajla gelen ad | Profil önbelleğindeki güncel ad (yoksa mesajla gelen) |
+| İmzalı URL önbelleği | Eski URL kayıtları birikiyordu | Süresi dolmuş kayıtlar bir sonraki toplu istekte atılır. Fotoğraf değişince yeni dosya yolu için yeni URL (toplu) alınır |
+
+**Yansıma süreleri (yaklaşık):** başkasının fotoğraf/avatar/ad/kullanıcı adı değişikliği lobi ve sohbette en geç ~3 dk (2 dk TTL + 60 sn kontrol), arkadaş listesinde ve ana sayfa kartında en geç ~60 sn. Lobi katılımcı kartındaki ad zaten lobi durumuyla (≤30 sn) yenileniyordu. Kendi değişikliğin her yerde hemen görünür.
+
+**Sorgu yüküne etkisi (istemci başına, yalnızca sekme görünürken):**
+
+- Ana sayfa açıkken: +1 `get_friends_overview` / 60 sn (önceden yalnızca açılışta). Arkadaşlar sayfası açıkken değişiklik yok. İki sayfa aynı anda açık olamadığı için en fazla bir döngü.
+- Lobi ekranı açıkken: en fazla 1 `profiles` sorgusu / 2 dk (lobideki ve sohbetteki bütün kişiler tek sorguda, en fazla 100 kimlik). Kayıtlar arkadaş listesiyle tazelenmişse sorgu atlanır.
+- Sekme gizliyken: bu yenilemelerin hiçbiri çalışmaz. Kullanıcı başına ayrı sorgu, yeni Realtime kanalı veya yeni zamanlayıcı türü yok (profil önbelleği için tek global zamanlayıcı).
+- Lobi heartbeat'i, sohbet ve çalışma sayaçları değişmedi.
+
+Yapılanlar:
+
+- `npm run lint`: hatasız.
+- `npm run build`: başarılı. CSS 40,9 kB; JS 550 kB / gzip 155 kB. Vite 500 kB uyarısı sürüyor (hata değil).
+- İnceleme düzeltmelerinden sonra: `npm run lint` hatasız, `npm run build` başarılı (JS 551 kB, aynı uyarı).
+- Otomatik yenileme düzeltmesinden sonra (2026-11-29): `npm run lint` hatasız, `npm run build` başarılı (JS 551 kB, aynı uyarı).
+- İstemci ülke listesi Node ile sayıldı: 249 benzersiz kod, `XK` yok (veritabanı listesiyle aynı metin).
+
+**Yapılmadı (hiçbiri başarılı olarak işaretlenmemeli):**
+
+- İki migration Supabase'de çalıştırılmadı; SQL sözdizimi, Storage bucket'ı ve politikaları doğrulanmadı.
+- Profil, fotoğraf, arama, arkadaşlık, durum, lobiye katılma ve yetki testlerinin hiçbiri yapılmadı.
+- Fotoğraf küçültme/sıkıştırma gerçek tarayıcıda denenmedi (WebP desteği, dosya boyutu).
+- Otomatik ekran görüntüsü testi yapılmadı (kullanıcı kararı); görsel kontrol kullanıcıda.
+
+### Manuel kontrol listesi — Arkadaşlık ve profil (2–3 hesapla, SQL uygulandıktan sonra)
+
+Kurulum: SQL Editor'da önce `20261128150000_extend_profiles.sql`, sonra `20261128150100_create_friendships.sql`. Kontrol sorgusu (veri değiştirmez):
+
+```sql
+select
+  (select count(*) from information_schema.columns
+     where table_schema = 'public' and table_name = 'profiles'
+       and column_name in ('avatar_key', 'avatar_path', 'country_code', 'bio')) as profil_alanlari,
+  (select count(*) from storage.buckets where id = 'avatars' and public = false) as avatar_bucket,
+  (select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects'
+     and policyname ilike '%avatar%') as storage_politikalari,
+  (select relrowsecurity from pg_class where oid = 'public.friendships'::regclass) as arkadaslik_rls,
+  (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in (
+     'update_my_profile', 'set_my_avatar', 'set_my_avatar_photo', 'search_users', 'get_user_profile',
+     'send_friend_request', 'respond_friend_request', 'cancel_friend_request', 'remove_friend',
+     'get_friends_overview', 'ping_presence', 'clear_presence')) as rpc,
+  has_table_privilege('authenticated', 'public.profiles', 'UPDATE') as tablo_update_izni,
+  has_column_privilege('authenticated', 'public.profiles', 'username', 'UPDATE') as kolon_update_izni,
+  cardinality(private.iso_country_codes()) as ulke_kodu_sayisi;
+```
+
+Beklenen: `4`, `1`, `3`, `true`, `12`, `false`, `false`, `249`.
+
+Hazırlık: Hesap A, B ve (yetki testleri için) C; farklı tarayıcılar veya gizli pencere.
+
+Profil düzenleme:
+
+- [ ] A: profil menüsü → "Profilimi düzenle" → görünen adı, biyografiyi ve ülkeyi değiştir → "Profilin kaydedildi." → F5 sonrası korunuyor
+- [ ] A: kullanıcı adını değiştir → profil menüsünde yeni `@kullanıcıadı`
+- [ ] A: B'nin kullanıcı adını yazıp kaydet → kullanıcı adı alanının altında "Bu kullanıcı adı başka biri tarafından kullanılıyor."
+- [ ] Büyük harf yazınca küçük harfe dönüyor; `ş`, boşluk veya 2 karakterlik ad → biçim hatası
+- [ ] Biyografi 150 karakterden fazla yazılamıyor; sayaç doğru
+- [ ] Ülke "Gösterme" → profil penceresinde ülke görünmüyor; ülke seçince ad ve bayrak (Windows'ta kod rozeti) görünüyor
+- [ ] Konsoldan `update_my_profile` ile ülke `ZZ` veya `XK` → `country_invalid`; görünen ad 1 karakter → `display_name_invalid`
+- [ ] Değiştirilen ad ve avatar lobi katılımcı kartında ve sohbette görünüyor (başka hesapta en geç ~5 dk veya F5)
+
+Avatar ve fotoğraf:
+
+- [ ] Hazır avatar seç → profil menüsünde ve önizlemede hemen görünüyor; F5 sonrası korunuyor
+- [ ] "Baş harfler" seç → baş harfli daireye dönüyor
+- [ ] JPEG/PNG/WebP fotoğraf yükle → görünüyor; Storage → avatars → `<A'nın id'si>/` altında tek dosya, boyutu ~200 KB altı
+- [ ] Fotoğrafı değiştir → yeni fotoğraf görünüyor; klasörde yine tek dosya (eski silinmiş)
+- [ ] "Fotoğrafı kaldır" → klasör boş; avatar baş harflere/hazır avatara dönüyor
+- [ ] Fotoğraf varken hazır avatar seç → fotoğraf dosyası siliniyor
+- [ ] 5 MB'tan büyük dosya, SVG, PDF veya uzantısı `.jpg` yapılmış metin dosyası → Türkçe hata, yükleme yok
+- [ ] Yükleme sırasında interneti kes → hata + "Tekrar dene"; tekrar deneyince yükleniyor, klasörde birikme yok
+- [ ] B, A'nın fotoğrafını lobi/profil penceresinde görebiliyor
+- [ ] A, profilinde kullanılan fotoğrafı konsoldan Storage API ile silmeye çalışıyor (`storage.from('avatars').remove([yol])`) → dosya silinmiyor, avatar bozulmuyor
+- [ ] A aynı anda iki sekmeden fotoğraf yüklüyor → sonunda tek fotoğraf bağlı; klasörde en fazla 1–2 dosya, bir sonraki yüklemede yine 1
+- [ ] Sayfa 1 saatten uzun açık kaldıktan sonra profil penceresini aç → fotoğraflar yükleniyor (imzalı URL yenilendi)
+
+Arama ve arkadaşlık:
+
+- [ ] Arkadaşlar → "Kullanıcı ara": 1 karakterde "en az 2 karakter"; B'nin kullanıcı adının başı → B listeleniyor (kendin listelenmiyorsun)
+- [ ] A → B'ye "Arkadaş ekle" → A'da "İstek gönderildi"; B'de "Gelen istekler"de A
+- [ ] A isteği iptal ediyor → B'nin listesinden kalkıyor (B sayfayı yenileyince veya ≤60 sn)
+- [ ] A tekrar gönderiyor, B "Reddet" → iki tarafta da istek yok
+- [ ] A tekrar gönderiyor, B "Kabul et" → iki hesabın arkadaş listesinde de görünüyor
+- [ ] A ve B neredeyse aynı anda birbirine istek gönderiyor → tek arkadaşlık oluşuyor (mükerrer yok)
+- [ ] Aynı kişiye ikinci istek → "Bu kişiye zaten bir istek gönderdin."
+- [ ] Kısa sürede 11 farklı kişiye istek (veya gönder/iptal döngüsü) → hız sınırı mesajı
+- [ ] Konsoldan aynı anda (`Promise.all`) birçok farklı kişiye istek → hız sınırı ve 50 bekleyen istek sınırı aşılmıyor
+- [ ] Profil penceresinden "Arkadaşlıktan çıkar" (onaylı) → iki tarafın listesinden kalkıyor
+
+Durumlar ve lobi:
+
+- [ ] B lobide çalışıyor → A'nın listesinde "Çalışıyor"; molada → "Molada" (≤60 sn)
+- [ ] B lobide değil ama uygulama açık → "Çevrim içi"
+- [ ] B tarayıcıyı kapatıyor → ~5 dk içinde "Çevrim dışı"; B "Çıkış yap" → ≤60 sn içinde "Çevrim dışı"
+- [ ] B herkese açık bir lobide → A'nın listesinde lobi adı, doluluk ve "Katıl"; A katılınca lobi ekranı açılıyor
+- [ ] A başka bir lobideyken "Katıl" devre dışı ve açıklama görünüyor; lobi doluysa "Dolu"
+- [ ] B davetli bir lobide → A'nın listesinde ve profil penceresinde lobi bilgisi YOK (yalnızca durum)
+- [ ] B herkese açık lobideyken tarayıcıyı kapatıyor → ≤150 sn + 60 sn içinde A'nın listesinde "Katıl" kayboluyor (üyelik 10 dk dolmadan)
+- [ ] B iki sekmede açık, birinde "Çıkış yap" → diğer sekme de giriş ekranına dönüyor; A'da ≤60 sn içinde "Çevrim dışı"
+- [ ] Arkadaş olmayan C'nin profil penceresinde durum ve lobi bilgisi görünmüyor
+- [ ] Lobide katılımcı adına ve sohbette gönderen adına tıklayınca profil penceresi açılıyor; Escape ve × kapatıyor
+
+Yetki (geliştirici araçlarıyla ayrıca hazırlanmalı):
+
+- [ ] C, `profiles` tablosuna doğrudan `update` yapamıyor (izin hatası); `update_my_profile` yalnızca C'nin kendi profilini değiştiriyor
+- [ ] C, `set_my_avatar_photo` ile A'nın klasöründeki bir yolu ayarlayamıyor (`avatar_invalid`)
+- [ ] C, A'nın klasörüne dosya yükleyemiyor ve A'nın dosyasını silemiyor (Storage politikası)
+- [ ] C, `friendships` tablosunu doğrudan okuyamıyor/yazamıyor
+- [ ] C, A'ya B adına istek gönderemiyor veya A→B isteğini kabul edemiyor (`request_not_found`)
+
+Mevcut özellikler:
+
+- [ ] Hedef ekleme/tamamlama/silme, lobi oluşturma/katılma, çalışma/mola sayacı ve sohbet eskisi gibi çalışıyor
+
+Otomatik yenileme (F5 yapmadan; kullanıcı bildirimi: 5/5 başarılı, 2026-11-29):
+
+- [x] A ana sayfadayken B çalışmaya başlıyor / molaya geçiyor / çıkış yapıyor → A'nın arkadaş kartında ≤60 sn içinde değişiyor
+- [x] A sekmeyi arka plana alıp 1 dk sonra dönüyor → kart hemen yenileniyor; Network'te sekme gizliyken `get_friends_overview` yok
+- [x] A ve B aynı lobide; B fotoğrafını/avatarını değiştiriyor → A'nın katılımcı kartında ve sohbetteki mesajlarında ≤3 dk içinde görünüyor
+- [x] B görünen adını değiştiriyor → A'nın lobisinde ≤30 sn, sohbetteki eski mesajlarında ≤3 dk, arkadaş listesinde ≤60 sn içinde yeni ad
+- [x] Lobi ekranından ana sayfaya geçince Network'te periyodik `profiles` sorgusu durmuş (ana sayfada lobi/sohbet avatarı yok)
+- [ ] 1440px, 1024px ve 390px'te Profilim, Arkadaşlar ve profil penceresi taşmadan kullanılıyor
+
 ### Manuel kontrol listesi — Profiller ve hedefler
 
 İşaretli maddeler kullanıcının bildirdiği sonuçlardır. Kullanıcı kalıcı hedef sisteminin bütün manuel testlerinin başarılı olduğunu bildirdi; profil trigger'ına özgü maddeler için ayrı sonuç bildirilmedi, bu yüzden işaretsiz bırakıldı.
@@ -650,9 +856,20 @@ Bugünkü Odak tasarımı:
 - Mobil tarayıcılar arka plandaki sekmeyi durdurursa oturum 150 sn sonra kesilir.
 - Tarayıcı kapatılınca üyelik hemen değil, 10 dk sonra sonlanır; bu süre içinde kapasitede yer tutar.
 - JS paketi 501 kB (Vite 500 kB uyarısı); kod bölme yapılmadı.
-- Header'daki arkadaş arama sonuçları hâlâ demo.
+- Arkadaşlık ve profil sisteminde eşzamanlılık, doğrudan API/Storage yetki denemeleri ve Storage temizliği testleri yapılmadı.
+- **Gerçek kullanıcılara açılmadan önce gerekli:** kullanıcı engelleme, şikâyet (profil, fotoğraf, mesaj) ve moderasyon; uygunsuz fotoğraf/kullanıcı adı denetimi. Şu an hiçbiri yok.
+- Profil fotoğrafları içerik denetiminden geçmiyor.
+- Başkasının profil/avatar değişikliği lobi ve sohbette en geç ~3 dk, arkadaş listelerinde ~60 sn sonra görünür (anlık değil; hedef F5 gerektirmemek).
+- Yükleme sırasında sekme kapanırsa Storage'da kullanılmayan bir dosya kalabilir; bir sonraki yüklemede temizlenir.
+- Avatar kotası (klasörde 3 dosya) "en iyi çaba"dır: Storage API'nin nesne satırını tek transaction'da eklediği varsayımına dayanır, doğrulanmadı.
+- Kalan dar yarış: kullanıcının kendisi, bir dosyayı profile bağlarken aynı dosyayı eşzamanlı olarak Storage API'den silerse (silme bağlanma commit edilmeden başladıysa) kendi avatarı bozulabilir. Uygulama bunu yapmaz; arayüz baş harflere/hazır avatara düşer.
+- Profiller tablosu giriş yapmış herkese doğrudan okunabilir (arama RPC'sindeki 20 sınırı doğrudan SELECT'i kapsamaz). E-posta yok; prototip için kabul edildi.
+- Aynı tarayıcıda çıkış anında başka bir sekme çıkış olayını almadan sinyal gönderirse kullanıcı ≤5 dk "Çevrim içi" görünebilir.
+- Kullanıcı adı sınırsız değiştirilebilir; eski kullanıcı adı hemen başkası tarafından alınabilir.
+- Çevrim içi durumu yaklaşıktır: arka planda bırakılan sekme ~5 dk sonra "Çevrim dışı" görünür; ağ kesilince sinyal gecikir.
+- Arkadaşlık isteği bildirimi yok; gelen istekler Arkadaşlar sayfasında ve ana sayfa kartında görünür.
+- Windows'ta bayrak emojisi yerine ülke kodu rozeti görünür.
 - Bugünkü Odak yalnızca bugünün hedeflerini gösteriyor; tamamlanmamış dünkü hedeflerin ne olacağı kararlaştırılmadı.
-- Profil düzenleme (görünen ad / kullanıcı adı değiştirme) arayüzü yok; veritabanı izni hazır.
 - Kayıt sırasında görünen ad hem `user_metadata` hem `profiles` içinde tutuluyor; ileride profil düzenlenirse ikisi ayrışabilir (arayüz `profiles` değerini öncelikli kullanıyor).
 - Şifre sıfırlama ("Şifremi unuttum"), görünen ad değiştirme ve hesap silme yok.
 - `profiles` tablosu yok; görünen ad yalnızca `user_metadata` içinde.
@@ -684,7 +901,16 @@ Supabase için:
 - [x] Canlı lobi sohbeti (kullanıcı tarafından test edildi)
 - [x] Kullanıcı sohbet migration'ını uyguladı ve iki hesaplı testleri yaptı
 - [ ] Sohbet: otomatik temizlik, doğrudan API güvenliği, eşzamanlı gönderim ve bağlantı kesintisi testleri
-- [ ] **Sıradaki görev:** arkadaşlık ve profil özelleştirme sistemi: arkadaş ekleme, profil görüntüleme, profil özelleştirme, avatar, biyografi, isteğe bağlı ülke seçimi (henüz başlanmadı)
+- [x] Arkadaşlık ve profil özelleştirme sistemi (kullanıcı tarafından test edildi)
+- [x] Kullanıcı arkadaşlık/profil migration'larını uyguladı; profil 10/10, arkadaşlık 13/13, otomatik güncelleme 5/5
+- [ ] Arkadaşlık/profil: eşzamanlılık, doğrudan API/Storage yetki ve Storage temizliği testleri
+- [ ] Gerçek kullanıcılardan önce: kullanıcı engelleme, şikâyet ve moderasyon
+- [ ] **Bakım görevi:** hesap silindiğinde kullanıcının `avatars/<id>/` klasöründeki fotoğrafların Storage API ile temizlenmesi (ör. hesap silme akışında veya yetkili bir sunucu fonksiyonuyla; SQL ile `storage.objects` silinmez). Hesap silme akışı henüz yok
+
+**Gelecekte değerlendirilecek ürün kararları (kullanıcı kararı, 2026-11-28; henüz kodlanmayacak):**
+
+- [ ] Global lobi keşfi: lobi oluştururken dil ve isteğe bağlı ülke seçimi; lobi ararken dil, ülke ve konu filtreleri
+- [ ] Arkadaşlık sonrasında sade DM sistemi: yalnızca karşılıklı arkadaşlar arasında mesajlaşma, kullanıcı engelleme ve şikâyet
 - [ ] İleride değerlendirilecek: sohbette resim ve PDF paylaşımı (karar verilmedi)
 
 **Sonraki aşamalara bırakılanlar:** günlük seri, ustalık sistemi. (Türkiye Çalışma Ormanı haritası iptal edildi.)

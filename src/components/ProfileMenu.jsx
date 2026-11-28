@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import Avatar from './Avatar'
 import Icon from './Icon'
+import UserAvatar from './UserAvatar'
 import './ProfileMenu.css'
 
-function ProfileMenu({ displayName, username, email, onSignOut }) {
+// E-posta yalnızca kullanıcının kendisine, bu menüde gösterilir; başka hiçbir kullanıcıya açılmaz.
+function ProfileMenu({ profile, onSignOut, onEditProfile }) {
+  const { displayName, username, email } = profile
   const [open, setOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
@@ -47,7 +49,13 @@ function ProfileMenu({ displayName, username, email, onSignOut }) {
         aria-controls="profile-menu-panel"
         onClick={() => setOpen((current) => !current)}
       >
-        <Avatar name={displayName} tone="primary" size={42} />
+        <UserAvatar
+          userId={profile.id}
+          name={displayName}
+          avatarKey={profile.avatarKey}
+          avatarPath={profile.avatarPath}
+          size={42}
+        />
         <span className="profile-menu-name">{displayName}</span>
         <span className="visually-hidden">: profil menüsü</span>
         <Icon name="chevronDown" size={18} className="profile-menu-chevron" />
@@ -60,6 +68,17 @@ function ProfileMenu({ displayName, username, email, onSignOut }) {
             {username && <span className="profile-menu-username">@{username}</span>}
             <span className="profile-menu-email">{email}</span>
           </div>
+          <button
+            type="button"
+            className="profile-menu-signout"
+            onClick={() => {
+              setOpen(false)
+              onEditProfile()
+            }}
+          >
+            <Icon name="friends" size={20} />
+            Profilimi düzenle
+          </button>
           {error && (
             <p className="profile-menu-error" role="alert">
               {error}

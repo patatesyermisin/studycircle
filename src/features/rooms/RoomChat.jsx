@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import Avatar from '../../components/Avatar'
 import Card from '../../components/Card'
+import UserAvatar from '../../components/UserAvatar'
 import useRoomChat from '../../hooks/useRoomChat'
+import useUserProfile from '../../hooks/useUserProfile'
 import { MESSAGE_MAX_LENGTH } from '../../lib/chatApi'
-import { avatarToneFor } from '../../lib/avatarTone'
+import { useProfileViewer } from '../profile/profileViewer'
 import './RoomChat.css'
 
 // Kaydırma bu kadar piksel içinde alttaysa yeni mesajda otomatik olarak en alta inilir.
@@ -23,9 +24,21 @@ function formatMessageTime(iso) {
   return isToday ? timeFormatter.format(date) : dateTimeFormatter.format(date)
 }
 
+// Gönderen adı: profil önbelleğinden (güncel ad; ekrandayken otomatik yenilenir), yoksa mesajla gelen ad.
+function MessageAuthor({ userId, fallbackName, onOpen }) {
+  const profile = useUserProfile(userId)
+  return (
+    <button type="button" className="chat-message-author chat-message-author-button" onClick={onOpen}>
+      {profile?.displayName || fallbackName}
+      <span className="visually-hidden">: profili aç</span>
+    </button>
+  )
+}
+
 // Lobi sohbet paneli. Mesajlar düz metin olarak gösterilir (React metni HTML olarak yorumlamaz).
 function RoomChat({ roomId, userId, subscribeChat, isOpen, onClose }) {
   const chat = useRoomChat({ roomId, subscribeChat, isOpen })
+  const { openProfile } = useProfileViewer()
   const [draft, setDraft] = useState('')
   const listRef = useRef(null)
   const stickToBottomRef = useRef(true)
@@ -115,10 +128,18 @@ function RoomChat({ roomId, userId, subscribeChat, isOpen, onClose }) {
               const isMine = message.userId === userId
               return (
                 <li key={message.id} className={`chat-message${isMine ? ' chat-message--mine' : ''}`}>
-                  {!isMine && <Avatar name={message.displayName} tone={avatarToneFor(message.userId)} size={32} />}
+                  {!isMine && <UserAvatar userId={message.userId} name={message.displayName} size={32} lookup />}
                   <div className="chat-message-bubble">
                     <p className="chat-message-meta">
-                      <span className="chat-message-author">{isMine ? 'Sen' : message.displayName}</span>
+                      {isMine ? (
+                        <span className="chat-message-author">Sen</span>
+                      ) : (
+                        <MessageAuthor
+                          userId={message.userId}
+                          fallbackName={message.displayName}
+                          onOpen={() => openProfile(message.userId)}
+                        />
+                      )}
                       <time className="chat-message-time" dateTime={message.createdAt}>
                         {formatMessageTime(message.createdAt)}
                       </time>
