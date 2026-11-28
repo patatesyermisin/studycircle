@@ -1,53 +1,32 @@
-.welcome {
-  flex: 1;
+.app-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100svh;
+}
+
+.app-main {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
+  min-width: 0;
+}
+
+.app-content {
+  flex: 1;
   width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 48px 16px;
-  text-align: center;
+  max-width: 1440px;
+  padding: 8px 32px 40px;
 }
 
-.welcome-title {
-  margin: 0;
-  font-size: clamp(2.5rem, 8vw, 4rem);
-  line-height: 1.1;
-  color: var(--color-primary);
+.app-content:focus {
+  outline: none;
 }
 
-.welcome-slogan {
-  margin: 0;
-  font-size: clamp(1.25rem, 4vw, 1.5rem);
-  font-weight: 600;
-  color: var(--color-primary);
-}
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-.welcome-description {
-  margin: 0 0 8px;
-  font-size: 1.125rem;
-}
-
-.welcome-button {
-  padding: 14px 28px;
-  border: none;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 600;
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.welcome-button:hover {
-  background: var(--color-primary-hover);
-}
-
-.welcome-button:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 3px;
+  .app-content {
+    padding: 8px 16px 32px;
+  }
 }

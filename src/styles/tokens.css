@@ -1,0 +1,31 @@
+/*
+ * Tasarım token'ları — DESIGN.md "Sage & Wood" (A paleti).
+ * Türetilmiş tonlar (-strong, -dark, -muted) kontrast için paletten türetildi;
+ * gerekçeleri PROGRESS.md'de yazılı. Ölçüler kesin tasarım kararı değildir.
+ */
+:root {
+  /* Onaylı palet */
+  --color-bg: #a8bba0;
+  --color-surface: #d3dfc9;
+  --color-primary: #547451;
+  --color-wood: #a08060;
+  --color-cream: #e5dccb;
+  --color-text: #293b2d;
+
+  /* Türetilmiş tonlar */
+  --color-primary-strong: #3f5a3d;
+  --color-wood-dark: #7a5f45;
+  --color-text-muted: #46584a;
+  --color-border: rgba(41, 59, 45, 0.14);
+  --color-border-strong: rgba(41, 59, 45, 0.45);
+
+  --shadow-card: 0 1px 3px rgba(41, 59, 45, 0.08),
+    0 8px 24px rgba(41, 59, 45, 0.08);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+}

@@ -1,0 +1,141 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 32px 12px;
+}
+
+.header-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 520px;
+}
+
+.header-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.header-search input {
+  width: 100%;
+  padding: 12px 16px 12px 46px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-cream);
+  color: var(--color-text);
+}
+
+.header-search input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.header-search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  box-shadow: var(--shadow-card);
+}
+
+.header-search-results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header-search-results button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.header-search-results button:hover {
+  background: var(--color-surface);
+}
+
+.header-search-label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.header-search-type,
+.header-search-note,
+.header-search-empty {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.header-search-empty,
+.header-search-note {
+  margin: 0;
+  padding: 6px 12px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.header-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-cream);
+  color: var(--color-text);
+}
+
+.header-icon-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.header-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+}
+
+@media (max-width: 900px) {
+  .header {
+    padding: 16px 16px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    gap: 10px;
+  }
+
+  .header-actions {
+    gap: 10px;
+  }
+
+  .header-profile-name {
+    display: none;
+  }
+}

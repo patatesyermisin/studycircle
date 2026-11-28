@@ -1,0 +1,195 @@
+# StudyCircle — Tasarım ve kullanıcı deneyimi rehberi
+
+**Durum:** Onaylanan ana arayüz yönü + açık tasarım kararları + frontend uygulama önerileri  
+**Tarih:** 28 Kasım 2026  
+**Kapsam:** React + JavaScript + Vite web uygulaması; bu aşamada backend yok.
+
+> Bu dosya tasarım için başvuru kaynağıdır. Bir fikir ile onaylanmış kararı birbirine karıştırma. `CLAUDE.md` (proje çalışma kuralları), `PROJECT_CONTEXT.md` (ürün/teknik bağlam) ve `PROGRESS.md` (gerçek uygulama durumu) ile birlikte okunmalıdır. Mevcut dosyaların içeriği bu doküman hazırlanırken erişilebilir değildi; çelişki varsa kullanıcıya bildir, sessizce üzerine yazma.
+
+## 1. Ürün amacı ve tasarımın görevi
+
+StudyCircle, öğrencilerin çevrimiçi bir sosyal kütüphanede birlikte ders çalışmasına, akranlarından aldıkları motivasyonu zamanla kendi çalışma alışkanlıklarına ve iç motivasyonlarına dönüştürmesine yardımcı olmayı hedefler. Problem, ders çalışmaya başlama ve düzeni sürdürme konusundaki motivasyon eksikliğidir. Öz motivasyon, öz düzenleme, özgüven, öğrenme motivasyonu, süreklilik ve akran desteği ön plandadır.
+
+Hedef kitle yalnızca küçük çocuklar değildir: ilkokul ve ortaokuldan lise ve üniversiteye, hatta çalışma alışkanlığını ileriki yaşlarında sürdürmek isteyen kişilere uzanır. Üniversite öğrencisi uygulamayı açınca çocuk oyununa girmiş gibi hissetmemelidir. Küçük öğrenciler için de erişilebilir, sıcak ve anlaşılır olmalıdır. Gerçek hayatta kitapla veya başka bir cihazda çalışırken sanal kütüphaneye bağlı kalmak mümkün olmalıdır.
+
+Jüri notlarındaki «önemli bir sorunu basit çözmek», sadelik, öz ve esas, öz motivasyon ve öz düzenleme yaklaşımı önceliklidir. Görsel öğeler temel probleme hizmet etmeli; uygulamada kalma süresi veya bağımlılık başlı başına başarı ölçütü yapılmamalıdır. Önerilen motivasyon döngüsü: akranların çalıştığını görme → odaya katılma → küçük kişisel hedef belirleme → odaklanma → kendi ilerlemesini fark etme → giderek bağımsız çalışma alışkanlığı. Bu, bir tasarım hipotezidir; ölçülmüş psikolojik etki değildir.
+
+Ana fikirde sınıf/okul grupları, farklı yerlerden konu bazlı gruplar, arkadaşlıklar, soru sorma/sohbet, öğretmen ile öğrenci çalışma grupları ve profil serileri yer alır. Bunlar uzun vadeli ürün vizyonudur; bu ilk frontend görevinde hepsi gerçek çalışan servis olarak istenmez.
+
+## 2. Karar statüleri ve görsel referans
+
+- **ONAYLANDI:** Kullanıcı tarafından açıkça beğenilen veya seçilen tasarım yönü.
+- **ÖNERİ / PROTOTİP:** Konuşmada tartışılan veya bu dokümanda uygulanabilirlik için önerilen ayrıntı; ürün kararı değildir, değişebilir.
+- **AÇIK:** Kullanıcının henüz nihai karar vermediği konu. Varsayımı kesin gereksinim gibi uygulama.
+- **ERTELENDİ / DIŞARIDA:** Şimdiki aşamada geliştirilmemesi gereken konu.
+
+**ONAYLANDI — birincil ana sayfa referansı:** [`docs/design/dashboard-reference.png`](docs/design/dashboard-reference.png). Kullanıcı bu son görseli açıkça beğendi. Tasarımın hiyerarşisini, sıcaklığını, panel düzenini, doğa görsellerinin kontrollü kullanımını ve olgun görünümünü esas al. Görsel 1672 × 941 boyutlu bir konsepttir; ekran çözünürlüğü gereksinimi veya birebir piksel şartı değildir.
+
+![Onaylanan StudyCircle ana sayfa konsepti](docs/design/dashboard-reference.png)
+
+Referanstaki örnek isimler, süreler, seviye 14, 8 katılımcı, yüzde artışı, beş günlük seri, görevler ve canlı etiketi gerçek kullanıcı verisi veya kesinleşmiş özellikler değildir. Referansın içerdiği seviye yazısı rank sistemini onaylamaz. Referansın kendisini sayfanın arka planı olarak kullanma; bileşenleri HTML/CSS ile yeniden oluştur. Referans içindeki illüstrasyonları kesip üretim varlığı olarak kullanmak zorunlu değildir.
+
+### 2.1 Önceki iterasyonlardan çıkarılan sonuçlar
+
+| Tasarım yaklaşımı | Sonuç |
+|---|---|
+| Soft Growth (pastel/doğal yeşil, kişisel gelişim) | ONAYLANDI: ana estetik yön |
+| Cozy Library (sıcak ahşap, rahat çalışma ortamı) | ONAYLANDI: yardımcı estetik; özellikle çalışma odaları |
+| Social Focus (Discord benzeri, koyu mor/sosyal medya hissi) | Reddedildi |
+| İlk hibrit öneri | Kullanıcı beğenmedi; son referans onun yerine geçer |
+| Beyaz ağırlıklı paneller ve çok soluk yüzeyler | Kullanıcı rahatsız edici ve göz yorucu buldu; yeşil geniş yüzeylerde görünür olmalı |
+| Çok koyu, fotogerçekçi, yoğun yeşil/sarı efektli AI taslakları | Atmosfer kısmen beğenildi ama yapay görünüm ve dekorasyon azaltılmalı |
+| Aşırı minimalist / steril kurumsal panel | İstenmiyor |
+| Çocuksu karakterler, oyun arayüzü, karmaşık sanal dünya | İstenmiyor; yaş kapsayıcılığı ve geliştirme süresi öncelikli |
+| WhatsApp benzeri katılımcı listesi | Oda deneyiminin ana sunumu olarak beğenilmedi; küçük arkadaş listesi ile karıştırma |
+| Başka bir oyunun rank/çerçeve tasarımını taklit etmek | Vazgeçildi; bağımsız StudyCircle kimliği korunmalı |
+
+Önceden paylaşılan manzaralı bento dashboard örneği: görsel bir karşılama kartı, farklı boyutlarda dengeli paneller, doğal renkler ve modern yerleşim ilhamı. Lo-fi/anime çalışma masası ve pixel-art oda örnekleri: çalışma atmosferi açısından ilham; sanat tarzı veya karakter sistemi olarak nihai seçim yapılmadı. Üçüncü taraf görsellerini lisanssız kopyalama.
+
+## 3. Marka kimliği
+
+**ONAYLANDI — metafor:** Her öğrenci kendi gelişimini sürdüren bir ağaç; farklı sınıflardan, şehirlerden ve ülkelerden birlikte çalışan öğrenciler bir orman. Kökler çalışma alışkanlığı, dallar gelişim ve hedefler olarak anlatılabilir. Herkes kendi hızında büyür; ormana katılmak için başka öğrencilerden daha iyi olmak gerekmez. Orman, mutlaka gerçek zamanlı bir oyun dünyası veya her öğrenci için çizilmiş ağaç anlamına gelmez. Marka dili, odaların atmosferi ve topluluk hissi için kullanılabilir.
+
+**ONAYLANDI — görsel ton:** Profesyonel ama sıcak ana arayüz; çalışma odalarında ve isteğe bağlı kişiselleştirmede daha atmosferik bir deneyim. Oyun değil, oyunlaştırılmış çalışma platformu. Sade fakat karakterli, doğal, rahat, olgun, düzenli; ne kurumsal/steril ne çocuksu. Kütüphane/orman dekorasyonu ölçülü olmalı. Metinler kısa, samimi ve suçluluk üretmeyen bir tonda yazılmalı.
+
+**ÖNERİ / PROTOTİP:** «Herkes kendi yolunda, hepimiz aynı ormanda.»; «Birlikte çalış, kendi köklerini güçlendir.»; İngilizce alternatif «Grow individually. Thrive together.» Nihai slogan seçilmedi. Referanstaki kitap ve yaprak logo fikri beğenilen bütünün parçasıdır; bağımsız logo tasarımı kesinleşmedi. Basit bir yer tutucu kitap/yaprak simgesi kullanılabilir; son logo olarak ilan etme. Global topluluk kartı (öğrenci/şehir/ülke sayısı) önerildi; veri toplama şekli ve arayüzdeki konumu kesinleşmedi. Konum izni gerektirme; bu fazda gerçek ülke/şehir verisi yok.
+
+## 4. Renk sistemi — Sage & Wood
+
+**ONAYLANDI:** A paleti. Yeşil arka plan ve kartlarda bariz görünmeli; kahverengi ahşap ve sıcaklık veren ikincil vurgu; krem dengeleyici. Koyu yeşil metin ve navigasyona ağırlık kazandırır. Saf beyaz geniş yüzeylerden kaçın. Son beğenilen referans daha çok krem kullanır; korunacak olan görsel düzen ve sıcaklık, daha önce seçilmiş yeşil dengesiyle birlikte uygulanmalıdır. Renkler psikolojik etkilerin garanti edildiği anlamına gelmez.
+
+| Rol (önerilen CSS değişkeni) | HEX | Kullanım |
+|---|---|---|
+| `--color-bg` | `#A8BBA0` | Adaçayı; ana arka plan, yeşil yüzeyler |
+| `--color-surface` | `#D3DFC9` | Pastel yeşil; kartlar ve paneller |
+| `--color-primary` | `#547451` | Orman yeşili; birincil aksiyonlar, grafik |
+| `--color-wood` | `#A08060` | Ahşap kahverengisi; vurgu, illüstrasyon ve detay |
+| `--color-cream` | `#E5DCCB` | Sıcak krem; ikincil yüzeyler |
+| `--color-text` | `#293B2D` | Koyu yeşil; ana metin, koyu navigasyon için aday |
+
+Öneri: önceki kaba görsel dağılım %40 adaçayı, %25 pastel yeşil, %15 orman yeşili, %10 kahverengi, %7 krem, %3 koyu yeşil. Bunlar kesin oranlar veya bilimsel optimum değildir. Nihai yüzey dengesi referansa ve okunabilirliğe göre ayarlanabilir. Yeni renk tonu gerekiyorsa mevcut paletten türet, amacını belgele; yeni bir palet yaratma. Koyu navigasyon, aktif öğede daha açık yeşil; açık yüzeylerde koyu yeşil metin. Kahverengi küçük yazı için varsayılan renk değildir. Renk tek başına durum göstergesi olmasın; durum metni ve gerekirse ikon kullan. Kontrastı doğrula (normal metin en az 4,5:1, büyük metin en az 3:1 hedefi). Açık krem yazının orman yeşilinde küçük metin kontrastını ayrıca kontrol et; gerektiğinde daha koyu yeşil zemin seç. Ekran parlaklığına müdahale etme; göz konforu için kontrast, yazı boyutu ve boşlukları gözet.
+
+## 5. Bileşen dili ve görsel varlıklar
+
+**ONAYLANDI:** Modern okunaklı tipografi, yumuşak köşeli kartlar, tutarlı ikonlar, doğal illüstrasyonlar, dengeli bento yerleşimi, yoğun olmayan dekorasyon. Kesin font ailesi, ölçüler, ikon kütüphanesi ve kırılım değerleri seçilmedi.
+
+**Uygulama önerileri (değiştirilebilir):**
+- Mevcut projede font varsa koru; yoksa Türkçe karakterleri destekleyen sistem sans-serif kullan. Hiyerarşi: belirgin selamlama/başlık, orta ağırlık kart başlığı, okunaklı açıklama ve küçük yardımcı metin. Font indirmek zorunlu değil.
+- 4/8 px tabanlı boşluk ritmi; kart köşeleri yaklaşık 12–20 px; hafif sınır ve yumuşak gölge. Ana içerik nefes almalı ama gereksiz boşlukla seyrelmemeli. Bu ölçüler kesin tasarım kararı değildir.
+- Tek bir tutarlı çizgisel ikon seti; mevcut bağımlılığı kullan veya basit özgün SVG oluştur. İkon tek başına anlaşılmıyorsa etiket/erişilebilir ad ekle. Emojiye bağımlı bir arayüz oluşturma.
+- Görsel alanlar: geniş orman/manzara banner'ı; ahşap kitaplık ve pencereli çalışma odası illüstrasyonu; küçük bitki/kitap ayrıntıları. Sofistike 2D editoryal/lo-fi esintili stil; foto-gerçekçilik, büyük yapay ışık efektleri, yoğun bitki kolajları ve maskot bombardımanı yok. Anime/pixel art arasında nihai seçim yok.
+- Onaylı bağımsız çizim varlıkları mevcut değilse basit, özgün yerel SVG/placeholder kullan; yerini açıkça belgeleyip daha sonra WebP/PNG ile değiştirilebilir kıl. Kırık görsel, hotlink, uzak font veya zorunlu harici görsel API kullanma. Referans PNG yalnızca rehberdir.
+- Animasyon varsa hafif ve kısa; oda içinde dikkat dağıtmasın. `prefers-reduced-motion` desteği önerilir. Video, WebGL, Unity, 3D, canvas tabanlı oyun dünyası, karmaşık karakter animasyonu gerekmez.
+
+## 6. Ana sayfa (onaylı görselin bileşen çözümlemesi)
+
+Ana sayfa bu aşamanın birincil ve en net tanımlanmış ekranıdır. Masaüstünde sol navigasyon, üst araç çubuğu, orta çalışma alanı ve sağ yardımcı alan. CSS Grid/Flexbox ile gerçek, esnek bileşenler; mutlak konumlandırılmış sabit ekran kopyası değil. Sayfa açıldığında ilk mesaj: çalışma oturumuna başlamak ve arkadaşlarla çalışma olanağı.
+
+| Alan | Referanstaki içerik | Uygulama yaklaşımı |
+|---|---|---|
+| Sol navigasyon | StudyCircle kitap/yaprak simgesi; Ana Sayfa, Çalışma Odaları, Hedefler, Gelişim, Takvim, Arkadaşlar | Koyu orman yeşili, etiketli ikonlar, aktif sayfa belirgin. Tamamen işlevsiz linkler gösterme; mevcut ekran/section veya açıkça önizleme durumu kullan. Alt dekor isteğe bağlı. |
+| Üst bar | Oda/arkadaş/içerik arama, bildirim, daire profil | Arama bu fazda yerel oda/arkadaş verisiyle sınırlandırılabilir. Bildirim ve profil alanlarının gerçek servisleri yok; demo olduğunu belirt. Seviye yazısı zorunlu değil. |
+| Karşılama | Günaydın Defne; hedeflerine yaklaşma mesajı | Demo isim, saat temelli selamlama isteğe bağlı. Kısa, teşvik edici metin. |
+| Manzara kartı | Geniş orman/vadi illüstrasyonu; «Küçük, düzenli adımlar büyük gelişimler getirir.» | Ana görsel odak; metin kontrastı için gerektiğinde koyu degrade. Kütüphane fotoğrafı tüm ekranı kaplamasın. |
+| Bugünkü Odak | Matematik tekrarı, İngilizce, proje; işaretlenebilir görevler | Yerel hedef listesi. Tamamlama etkileşimi; gerçek veri yok. |
+| Öne çıkan oda | Orman Kütüphanesi, katılım bilgisi, Katıl | Ana CTA; doğrudan oda ekranına geçiş. Demo sayı ve durum açıkça işaretlenmeli. |
+| Hızlı aksiyonlar | Çalışma Odasına Katıl, Hedef Belirle, Planını Gör | İlk ikisi çalışma/yerel hedef akışına; üçüncüsü demo plan/sekmesine gider veya kapsam dışı olduğu dürüstçe belirtilir. |
+| Bu Haftaki Gelişim | Haftalık çalışma süresi, 7 günlük bar grafiği, değişim oranı | Temsili başlangıç verisi, Pzt–Paz. Yerel oturumlar ekleniyorsa kaynağı ayır; yüzdeleri gerçekmiş gibi gösterme. |
+| Çalışma Serin | 5 gün ve küçük filiz | Referansın örnek serisi; gerçek streak hesabı onaylanmadı. Basit kişisel ilerleme kartı; utandırıcı mesaj/seri kaybı baskısı yok. |
+| Arkadaşların | Daire profil görselleri, isim, Çalışıyor/Molada, süre, Tümünü Gör | Küçük sosyal özet; kişilerin varlığı ana sayfada görünür. Sahte mesaj gönderme veya gerçek çevrimiçi iddiası yok. |
+
+Önceki ince ikon menüsü beğenilmiş bir referanstı; son onaylı görsel etiketli menü kullanıyor. Bu nedenle ilk masaüstü uygulamasında etiketli menü önerilir; yalnız ikonlu dar menü kesin şart değildir. Sağ/orta kolon oranları, sticky davranış ve mobil düzen tasarım kararları değil, responsive uygulama ayrıntılarıdır. Öneri: geniş ekranda referans benzeri üç bölge, dar ekranda kartları iki/single kolon akışına al, menüyü erişilebilir açılır veya kompakt menüye dönüştür. Çalışma ve hedef aksiyonları ilk erişilen işlevler olmalı. Yatay taşma olmamalı.
+
+## 7. Çalışma odaları ve dinamik katılım
+
+**ONAYLANDI — yön:** Orman Kütüphanesi atmosferi beğenildi; çalışma kısmı fazla oyun gibi ve görsel olarak dinamik katılımı zorlaştıracak kadar karmaşık olmamalı. Ana sayfa ile aynı marka dilini taşımalı, birlikte çalışma hissini vermeli, yaş kapsayıcı olmalı. Kamera açma zorunluluğu olmayan bir sosyal çalışma deneyimi öngörüldü. Oda içi nihai görsel ve katılımcı yerleşimi onaylanmadı.
+
+**ÖNERİ — ilk frontend oda prototipi:**
+- Üst başlık: geri/odadan ayrıl, oda adı, demo katılımcı sayısı; varsa ses ayarı. Ana sayfaya geri dönme açık olmalı.
+- Sabit bir orman kütüphanesi/lo-fi illüstrasyonu veya sakin yerel arka plan; ayrı odak paneli. Görseldeki insan sayısı oda katılımını temsil etmek zorunda değil; her yeni kullanıcı için resim yeniden üretilmez.
+- Belirgin kişisel odak sayacı (25:00 konuşmadaki örnek süre), başlat/duraklat/sürdür/sıfırla; kişisel hedef alanı. Mola süreleri, Pomodoro zorunluluğu, ortak veya bağımsız zamanlayıcı nihai olarak seçilmedi. İlk demoda kişisel sayaç önerilir.
+- Katılımcılar: responsive grid veya sade bağımsız profil kartları; dairesel profil fotoğrafı/özgün yer tutucu, isim, Çalışıyor/Molada/uygun demo durumu. Gerekirse küçük kimlik/gelişim işareti sonradan eklenebilir. WhatsApp gibi salt uzun kişi listesi oda deneyiminin temeli olmasın. Kullanıcının kartı ayırt edilebilir; isim/durum okunur. Büyük karakter çizimleri veya rank zorunlu değil.
+- Katılımcı modeli bir veri dizisinden render edilir. Stable id ile React key, dizi uzunluğundan sayı, boş/dolu durumlar, farklı katılımcı sayısı, ekran boyutu ve uzun adlar desteklenir. Oda kapasitesi onaylanmadı; 12 gibi örnekleri ürün limiti yapma. Yerel demo katılım/ayrılma simülasyonu (isteğe bağlı, demo etiketiyle) gösterilebilir. Yeni katılımcı CSS Grid içinde yer alır, ayrılan kaldırılır; illüstrasyon değişmez.
+- Oda seçimi: ilk demoda bir Orman Kütüphanesi yeterli olabilir; Sessiz Kütüphane, Matematik Odası, sınıf grubu, sınav grubu, konu odası, farklı oda temaları önerildi fakat nihai liste değil. Oda oluşturma, davet, kapasite ve erişim kuralları belirlenmedi. Yerel oda listesi geliştirilebilir; gerçek lobi kuruldu izlenimi verme.
+- Kişisel oturum hedefi yazılabilir, değiştirilebilir ve tamamlanabilir; odak süresi demo veya gerçek yerel süre olarak açıkça ayrılır. Bir oturumdan çıkarken sayacın davranışı belirlenmedi; ilk demoda durdurma/temizleme önerilir, bu seçimi kaydet.
+- Ortam sesi, müzik, ses düzeyi ve tam ekran fikirleri tartışıldı; varlıklar, lisans ve nihai davranış onaylı değil. Bu aşamada zorunlu değil; çalışmayan ses kontrolü veya otomatik ses başlatma yok.
+
+Oda ekranında tekil bir arka plan + veri odaklı katılımcı bileşenleri teknik olarak düşük maliyetli yaklaşımdır. Masalara fiziksel oturma, harita üzerinde dolaşma, perspektif/animasyon, gerçek zamanlı oyun motoru, dinamik sahne kompozisyonu bu aşamada yapılmaz. Nihai oda tasarımı kullanıcının görsel onayına sunulacak; frontend uygulaması geçici tasarım olarak işaretlenir.
+
+## 8. Diğer ekranlar ve kullanıcı akışları
+
+Aşağıdaki sayfaların menüdeki adları ve ürün fikirleri konuşmada yer aldı. Ana sayfa dışındaki ekranların nihai görsel düzeni onaylanmadı. **İlk uygulama önerisi:** ana sayfa ve oda deneyimi esas; diğer ekranlar mevcut zaman ve mimariye göre küçük, tutarlı demo görünümleri/section'ları olabilir. Çok sayıda sahte tam özellik üretme.
+
+| Ekran/özellik | İçerik ve önerilen demo etkileşimi | Açık kalanlar |
+|---|---|---|
+| Çalışma Odaları | Mevcut demo odalarını göster, filtre/arama gerekirse yerel, Katıl → oda | Oda oluşturma, kapasite, sınıf/özel oda ve moderasyon kuralları |
+| Hedefler | Kişisel hedef ekle, işaretle, düzenle veya sil (basit form) | Hedef çeşitleri, hedef geçmişi, günlük reset, doğrulama |
+| Gelişim | Haftalık süre/seri ve kişisel gelişim grafikleri; demo değerleri | Gerçek hesaplama, dönemler, gün sınırı, rank, başarı ölçütleri |
+| Takvim / Plan | Referanstaki navigasyon ve Planını Gör; basit yerel plan/önizleme | Takvim veri modeli, etkinlik düzenleme, plan tekrarları |
+| Arkadaşlar | Demo profiller ve durumlar, odasına git eğer erişilebilir demo oda varsa | Arkadaş isteği, kabul, arama, gizlilik, engelleme, mesajlaşma |
+| Profil | Daire profil görseli veya yer tutucu, örnek isim, kişisel seri | Hesap ayarları, yaş bilgisi, profil resmi yükleme, rank görünürlüğü |
+| Karşılama / giriş | Mevcut geçici karşılama ekranı ana uygulamayla değiştirilebilir | Kayıt/giriş ekranı, onboarding, Supabase Auth, doğrulamalar |
+| Sohbet / soru sorma | Ana fikirde akran ve öğretmen desteği | UI tasarımı, gerçek sohbet, moderasyon, öğretmen rolü ve güvenlik; bu aşamada entegrasyon yok |
+| Küresel orman | İsteğe bağlı topluluk özeti; yalnızca demo sayılarla veya ileride gerçek toplu veriyle | Ülke/şehir bilgisi, veri toplama, görünürlük, kartın konumu |
+
+Önerilen demo akışı: Ana Sayfa → Katıl / Çalışma Odaları → Orman Kütüphanesi → kişisel hedef → sayacı başlat/duraklat → tamamla veya ayrıl → ana sayfaya dön. Alternatif: Ana Sayfa → Hedef Belirle → hedefi ekle/işaretle → aynı veriyi ana sayfada gör. Arkadaş varlığını görmek motivasyon kaynağıdır; çalışmayan öğrenciye suçluluk veya baskı mesajı gösterme. Arama/filtre yalnızca mevcut yerel veriye uygulanır. Her gösterilen birincil CTA çalışmalı; kapsam dışı aksiyonlar açıkça devre dışı veya önizleme olarak belirtilmeli.
+
+## 9. Profil, oyunlaştırma, rank ve karakterler
+
+**ONAYLANDI:** Oyunlaştırma ikincil ve abartısız; kullanıcı kendi ilerlemesini görür. Profil ve çalışma serileri ana fikirde de var, son ana sayfa referansında seri kartı mevcut. Orman metaforu ilham kaynağıdır, oyun sistemi zorunlu değildir.
+
+**AÇIK / ERTELENDİ:**
+- İnsan benzeri çizgi karakter, anime/pixel art, hayvan karakter, kıyafet ve aksesuar kişiselleştirme tartışıldı; kullanıcı çok oyun gibi görünmesini istemedi. Karakter sistemi kesinleşmedi. İlk frontend için fotoğraf/baş harfi/doğa illüstrasyonlu dairesel profil yer tutucusu yeterlidir; karakter editörü, giydirme ve animasyon yok.
+- Rank gündeme geldi; Tohum/Filiz/Fidan/Kök/Çınar gibi isimler ve profil yanında rank amblemi önerildi. Kullanıcı oyun referansını bırakmak istedi. Rank tasarımı, adları, puanları, seviyeleri, kazanma koşulları ve görünürlüğü belirlenmedi. Rank sistemi veya otomatik seviye hesaplaması kodlama. Gerekirse ileride bağımsız bir tasarım kararıyla eklenebilir.
+- Başarı rozetleri, büyüyen bitki, profil çerçeveleri, hedef ödülleri tartışıldı; ilk sürüm için işlevsel zorunluluk değildir. Referanstaki filiz statik illüstrasyon olabilir.
+- Streak için hangi günün sayılacağı, minimum süre, kaçırılan gün, tatil, yerel saat, geriye dönük hesaplama belirlenmedi. Örnek seri gerçekmiş gibi hesaplanmamalı; gerçek metrik ileride tasarlanmalı.
+- Rekabetçi liderlik tablosu, rank düşürme, oyun içi para, alışveriş ve cezalandırıcı motivasyon önerilmiyor; bu fazda yok. Öğrencileri çalışma süresine veya başarıya göre birbirine üstün gösterme. Öz motivasyonu doğrudan ölçtüğümüzü iddia etme.
+
+## 10. Erişilebilirlik, responsive ve güvenlik
+
+- Türkçe arayüz ve Türkçe karakter desteği; şimdilik nihai çoklu dil seçimi yapılmadı. Metinleri bileşenlere anlamlı şekilde yerleştir; ileride i18n eklenebilmesine engel olma.
+- Klavye ile kullanım, görünür odak, semantic HTML, etiketli form alanları, ikon butonlarının erişilebilir adı, anlamlı görseller için alt metin, dekoratif görseller için boş alt metin. Durumlarda hem metin hem renk kullan; grafik için metinsel özet bulunmalı.
+- Masaüstü referans korunurken tablet ve mobilde işlevler kaybolmamalı. Önerilen kontrol ekranları 1440/1280, 768 ve 390/360 px; kesin breakpoint seçilmedi. Uzun Türkçe adlar, hedef metinleri ve katılımcı listeleri taşmamalı. Dokunmatik hedefleri rahat boyutta tut.
+- Küçük yaştaki kullanıcılar da hedef kitlede olduğundan gerçek ad, okul, yaş, konum, özel fotoğraf veya iletişim bilgisi toplama. Demo kullanıcılar kurgu olmalı. Bu fazda hesap, mesaj, takip, gerçek bildirim veya konum izni yok. Gelecekte gizlilik, yaşa uygun izinler, arkadaşlık, raporlama/engelleme, moderasyon ve güvenli varsayılanlar tasarlanmalı. Ülke/şehir toplu sayıları için kesin konum zorunlu olmamalı.
+
+## 11. Frontend sınırı ve gelecekte Supabase (uygulama önerileri)
+
+Mevcut bilinen altyapı: Windows, VS Code, React + JavaScript + Vite, npm, Git, ESLint. Yerel proje `D:\Hackathon\studycircle`. GitHub: `https://github.com/patatesyermisin/studycircle`. Kullanıcıya göre temel klasör yapısı ve kalıcı proje hafıza dosyaları mevcut, yalnız geçici karşılama ekranı var. Bu doküman hazırlanırken repository, `package.json` ve mevcut dosyalar incelenmedi; gerçek yapıyı Claude Code yerelde okumalı.
+
+- Mevcut klasör/entry point, package manager, JavaScript ve CSS yaklaşımını koru. TypeScript, Next.js, Tailwind, oyun motoru veya yeni UI framework'üne geçiş yapma. Mevcut bağımlılıklar uygunsa kullan; yeni paket gereksinimini önceden gerekçelendir. Yönlendirme mevcut mekanizma varsa onunla yapılır; yoksa basit React state ile demo görünüm geçişi mümkün, gerçek URL yönlendirme kesin şart değil.
+- Bileşenler örneğin AppShell, Sidebar, Header, Dashboard, HeroCard, FeaturedRoomCard, GoalCard, WeeklyProgress, StreakCard, FriendsSummary, RoomList, StudyRoom, ParticipantCard/Grid, FocusTimer olarak ayrılabilir. Bunlar yeni dosya yapısı emri değil, mevcut yapıya uyarlanacak sorumluluklardır.
+- Mock veriyi JSX içinde tekrarlama. Mevcut yapıya uygun bir mock data / servis sınırı oluştur; UI'nın demo mu gerçek mi olduğunu ayıran yerel adaptör. İleride Supabase Auth, lobi/katılımcı presence ve arkadaşlık veri kaynakları değiştirilebilir olmalı. Şu an Supabase istemcisi, env anahtarı, migration/SQL, tablo şeması, RLS veya Realtime bağlantısı oluşturma. Vercel dağıtımı yapma.
+- Örnek veri şekilleri (nihai DB modeli değildir): `User { id, displayName, avatarUrl? }`; `Room { id, name, description, themeKey }`; `Participant { userId, roomId, status }`; `Goal { id, title, completed }`; `StudySession { id, userId, roomId?, startedAt, endedAt?, focusedSeconds }`; `Friend { userId, status, roomId? }`. Katılımcı listesinde kullanıcı/oda ilişkisinden, grafikte verinin kaynağından türet; ID'ler kararlı olsun. Durum değerleri örneğin `focusing`, `break`, `idle` (UI Türkçe). Gelecekteki veri modeli kullanıcı onayına bağlı.
+- React state ile yerel işlevler. İsteğe bağlı küçük localStorage (yalnız demo hedefler/tercihler, anahtar adı proje kapsamlı; kişisel hassas veri yok) ancak mevcut yapıya uygunsa; gerçek hesap kalıcılığı değildir. Sayaç için `setInterval` temizliği, tekrar başlatmada çift interval önleme, gerçek geçen zaman hesabı ve kalan süre alt sınırı; mümkünse süreyi timestamp'ten türet. Duraklatmada süre korunmalı. Ortak sunucu sayacı veya presence taklidi gerçekmiş gibi yapılmaz.
+- Oda katılımı yalnızca yerel demo state değişikliği. Katılımcı ve arkadaş durumları sahte canlı sinyaller değil. Başlık/etiket ile bu fazın demo olduğu anlaşılmalı. Gelecek servislerde yükleniyor/boş/hata durumları desteklenebilecek bileşen sınırı bırak, bugün ağ çağrısı uydurma.
+
+## 12. İlk faz kabul ölçütleri
+
+Bu ölçütler, kullanıcıya teslim edilecek Claude görevi için önerilen minimum uygulama kapsamıdır. Ana sayfa dışında nihai görsel onay verilmiş sayılmaz.
+
+- Ana sayfa son referansa benzer hiyerarşide; A paleti, koyu yeşil menü, kontrollü orman manzarası, hedefler, oda CTA, gelişim, seri, arkadaş özeti. Yeşil yalnız küçük butonlarda kalmıyor; çocuksu, aşırı beyaz veya fotogerçekçi AI yoğunluğu yok.
+- Oda seçme/katılma, geri dönme, hedef ekleme/tamamlama, kişisel sayaç başlatma/duraklatma/sürdürme/sıfırlama gibi demo etkileşimleri çalışıyor. Oda katılımcıları bağımsız ve dinamik; ekle/çıkar simülasyonu varsa sayı doğru ve UI taşmıyor. Gerçek ağ bağlantısı iddia edilmiyor.
+- Mobilde okunabilir ve erişilebilir; klavye odakları, kontrast, boş durumlar, uzun adlar, farklı katılımcı sayıları kontrol edilmiş. Var olmayan servis/özellikler açıkça işaretli. Temsili istatistikler demo olarak belirtilmiş.
+- `npm run lint` ve `npm run build` (gerçek package script adlarına göre) çalıştırılmış; sonuçları dürüstçe kaydedilmiş. Mevcut test altyapısı varsa relevant testler yürütülmüş; yoksa manuel senaryolar listelenmiş. Test edilmemiş olana geçti denmez.
+- Backend, Supabase, deployment, hesap, chat, rank, karakter editörü, çok oyunculu oyun dünyası kurulmadı. Yeni bağımlılıklar ve mimari değişiklikler kullanıcı onayı olmadan yok.
+- `PROGRESS.md` yalnız gerçekleştirilen işler/test sonuçları ve kalan kararlarla güncellenmiş; diğer hafıza dosyalarının anlamı korunmuş. Tasarım kararı kullanıcıya sorulmadan onaylı hale getirilmemiş.
+
+## 13. Karar bekleyen konular (kontrol listesi)
+
+1. Çalışma odasının nihai görsel düzeni; profil kartı biçimi ve tema seçenekleri.
+2. Oyunlaştırmanın kapsamı: rank olacak mı; seri/rozet/bitki hesaplama ve görünürlük kuralları; karakterler kullanılacak mı.
+3. Font, logo, özgün illüstrasyonlar, ikon seti, kesin ölçüler, mobil navigasyon davranışı.
+4. Oda türleri, erişim/kapasite, ortak veya kişisel süre, mola ve oturum tamamlanma kuralları.
+5. Arkadaşlık, sohbet, öğretmen grupları, hesap, yaşa uygunluk, gizlilik ve moderasyon.
+6. İstatistikler/seri tanımları, gün ve saat dilimi, verinin kalıcılığı; gerçek topluluk coğrafyası gösterilecek mi.
+7. Kayıt/giriş/onboarding, takvim detayları, profil ayarları ve i18n.
+
+Bunlar hakkında yeni gereksinim uydurma. İlk frontend için geri alınabilir prototip kararları belgele; kapsamı büyüten veya marka kimliğini değiştiren seçimlerde kullanıcı onayı al.
+
+## 14. Kaynaklar ve karar geçmişi
+
+- Proje ana fikir belgesi: `Ana fikir.docx` (motivasyon eksikliği, yaşlar boyunca süreklilik, sınıf ve konu grupları, arkadaşlar, seriler, sohbet, öğretmen desteği, web uygulaması).
+- `Jurinin-dedikleri.txt`: öz motivasyon, öz düzenleme, iç motivasyon, öğrenme motivasyonu, süsleyici öğelerin ikincil olması, önemli bir sorunu basit çözmek.
+- `genel-olarak-kurallar-ve-temalar.txt`: Öğrenmeyi Yeniden Tasarla, Öğretimi Zenginleştir, Okulda Etkileşimi Güçlendir. Hangi temaya resmen başvurulacağı bu konuşmada kesinleşmedi.
+- Bu tasarım sohbetindeki kullanıcı tercihleri ve son onaylı dashboard konsepti; önceki taslaklar nihai referans değildir.
+- Bu belgede uygulama kapsamı/teknik öneriler açıkça ayrılmıştır. Gerçek kod, çalışma ortamı, Git durumu ve mevcut hafıza dosyaları doğrulanmadı; Claude Code yerelde inceleyecektir.

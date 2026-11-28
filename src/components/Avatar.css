@@ -1,0 +1,23 @@
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.avatar--sage {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.avatar--primary {
+  background: var(--color-primary-strong);
+  color: var(--color-cream);
+}
+
+.avatar--wood {
+  background: var(--color-wood-dark);
+  color: var(--color-cream);
+}

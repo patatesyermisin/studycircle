@@ -1,0 +1,84 @@
+.friends-summary-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.friends-summary-all {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.friends-summary-all:hover {
+  background: var(--color-surface);
+}
+
+.friends-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.friends-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.friends-item:last-child {
+  border-bottom: none;
+}
+
+.friends-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.friends-item-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.friends-item-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.status-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.status-dot--focusing {
+  background: var(--color-primary);
+}
+
+.status-dot--break {
+  background: var(--color-wood);
+}
+
+.status-dot--idle {
+  background: var(--color-border-strong);
+}
+
+.friends-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}

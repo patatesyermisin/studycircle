@@ -1,0 +1,93 @@
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  grid-template-areas:
+    'greeting greeting room'
+    'hero focus room'
+    'actions actions friends'
+    'progress streak friends'
+    'note note note';
+  gap: 20px;
+}
+
+.home-greeting {
+  grid-area: greeting;
+  align-self: end;
+}
+
+.home-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  letter-spacing: -0.01em;
+}
+
+.home-subtitle {
+  margin: 6px 0 0;
+  font-size: 1.0625rem;
+}
+
+.home-hero {
+  grid-area: hero;
+}
+
+.home-focus {
+  grid-area: focus;
+}
+
+.home-room {
+  grid-area: room;
+}
+
+.home-actions {
+  grid-area: actions;
+}
+
+.home-progress {
+  grid-area: progress;
+}
+
+.home-streak {
+  grid-area: streak;
+}
+
+.home-friends {
+  grid-area: friends;
+  align-self: start;
+}
+
+.home-demo-note {
+  grid-area: note;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 1200px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'greeting greeting'
+      'hero hero'
+      'actions actions'
+      'focus room'
+      'progress streak'
+      'friends friends'
+      'note note';
+  }
+}
+
+@media (max-width: 640px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'greeting'
+      'hero'
+      'actions'
+      'focus'
+      'room'
+      'progress'
+      'streak'
+      'friends'
+      'note';
+    gap: 16px;
+  }
+}

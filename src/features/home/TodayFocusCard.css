@@ -1,0 +1,94 @@
+.today-focus-count {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.goal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.goal-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.goal-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.goal-detail {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.goal-checkbox {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--color-primary-strong);
+  cursor: pointer;
+}
+
+.goal-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.goal-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.goal-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-cream);
+  color: var(--color-text);
+}
+
+.goal-form input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.goal-form button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-primary-strong);
+  color: var(--color-cream);
+  cursor: pointer;
+}
+
+.goal-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
