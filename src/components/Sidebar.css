@@ -64,6 +64,19 @@
   font-weight: 650;
 }
 
+.sidebar-badge {
+  min-width: 22px;
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  /* Koyu menü üzerinde de okunur kontrast: krem zemin, koyu yazı. */
+  background: var(--color-cream);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .sidebar-link:focus-visible {
   outline-color: var(--color-cream);
 }

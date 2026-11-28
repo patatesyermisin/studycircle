@@ -1,0 +1,353 @@
+/* Özel mesajlar: konuşma listesi, mesaj balonları, davet kartı (Sage & Wood). */
+
+.dm-status {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.dm-status p {
+  margin: 0 0 6px;
+}
+
+/* Konuşma listesi */
+.dm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dm-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dm-list-item:hover {
+  border-color: var(--color-border-strong);
+}
+
+.dm-list-item--selected {
+  border-color: var(--color-primary-strong);
+  background: var(--color-cream);
+}
+
+.dm-list-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dm-list-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dm-list-name {
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dm-list-time {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.dm-list-preview {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dm-unread-badge {
+  flex-shrink: 0;
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-strong);
+  color: var(--color-cream);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Konuşma: başlık üstte, yazma alanı altta sabit; yalnızca .dm-messages kayar. */
+.dm-conversation {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.dm-conversation > :not(.dm-messages) {
+  flex-shrink: 0;
+}
+
+.dm-conversation-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dm-back {
+  flex-basis: 100%;
+}
+
+.dm-conversation-names {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dm-conversation-name {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 650;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.dm-conversation-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dm-conversation-username {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.dm-conversation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Yükseklik içerikten değil, üst kapsayıcıdan gelir (flex: 1 + min-height: 0). */
+.dm-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) var(--color-surface);
+}
+
+.dm-messages::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dm-messages::-webkit-scrollbar-track {
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.dm-messages::-webkit-scrollbar-thumb {
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+.dm-load-older {
+  display: block;
+  margin: 0 auto 10px;
+}
+
+.dm-message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dm-day-separator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.dm-day-separator::before,
+.dm-day-separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.dm-message {
+  display: flex;
+}
+
+.dm-message--mine {
+  justify-content: flex-end;
+}
+
+.dm-bubble {
+  max-width: min(80%, 520px);
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.dm-message--mine .dm-bubble {
+  background: var(--color-primary-strong);
+  color: var(--color-cream);
+}
+
+.dm-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dm-message--mine .dm-meta {
+  justify-content: flex-end;
+  color: var(--color-cream);
+}
+
+.dm-report-button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.dm-readonly {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 4px solid var(--color-wood-dark);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.dm-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dm-composer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dm-composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Lobi davet kartı */
+.dm-invite {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 200px;
+  padding: 10px 12px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  color: var(--color-text);
+}
+
+.dm-invite--closed {
+  opacity: 0.85;
+}
+
+.dm-invite-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.dm-invite-room {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.dm-invite-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.dm-invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.dm-invite-note {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 640px) {
+  .dm-bubble {
+    max-width: 92%;
+  }
+}

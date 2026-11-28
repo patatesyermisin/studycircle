@@ -1,3 +1,4 @@
+import BlockedUsersCard from '../features/safety/BlockedUsersCard'
 import AvatarPicker from '../features/profile/AvatarPicker'
 import ProfileForm from '../features/profile/ProfileForm'
 import { useProfileViewer } from '../features/profile/profileViewer'
@@ -41,6 +42,7 @@ function ProfilePage({ userId, profileState }) {
         <div className="profile-page-grid">
           <ProfileForm key={profile.id} profile={profile} onProfileChange={applyProfile} />
           <AvatarPicker userId={userId} profile={profile} onProfileChange={applyProfile} />
+          <BlockedUsersCard />
         </div>
       )}
     </div>

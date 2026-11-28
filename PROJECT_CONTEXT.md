@@ -50,7 +50,9 @@ Geliştirme ortamında Node.js v24.20.0 kullanılıyor.
 - **Profil özelleştirme ve arkadaşlık (kullanıcı tarafından uygulandı, 2026-11-29; kontrol sorgusu başarılı):**
   - `20261128150000_extend_profiles.sql`: `profiles` tablosuna `avatar_key`, `avatar_path`, `country_code`, `bio` (hepsi isteğe bağlı). Profil yalnızca RPC'lerle güncellenir (`update_my_profile`, `set_my_avatar`, `set_my_avatar_photo`); doğrudan UPDATE izni kaldırıldı. Storage: özel `avatars` bucket'ı (1 MB, JPEG/PNG/WebP) ve `storage.objects` politikaları.
   - `20261128150100_create_friendships.sql`: `friendships` (çift başına tek satır; `pending` / `accepted`), `private.friend_request_limits` (hız sınırı), `private.presence` (lobi dışı yaklaşık çevrim içi). RPC'ler: `search_users`, `get_user_profile`, `send_friend_request`, `respond_friend_request`, `cancel_friend_request`, `remove_friend`, `get_friends_overview`, `ping_presence`, `clear_presence`.
-- **Henüz yok:** Özel mesajlaşma; kullanıcı engelleme/şikâyet/moderasyon; şifre sıfırlama.
+- **Özel mesajlaşma, engelleme, şikâyet (kullanıcı tarafından uygulandı, 2026-11-29; kontrol sorgusu 9/9):**
+  - `20261129100000_create_direct_messages.sql`: `dm_conversations` (çift başına tek), `dm_messages` (metin / lobi daveti), `user_blocks`, `private.reports`; DM, okundu, özet, engelleme ve şikâyet RPC'leri; kullanıcı başına `user:<id>` Realtime kanalı ve politikası; `send_friend_request` ve `get_user_profile` engel kontrolüyle yeniden tanımlandı.
+- **Henüz yok:** Şikâyet inceleme/moderasyon aracı; şifre sıfırlama.
 
 ### Planlanan (henüz kurulmadı)
 
@@ -73,6 +75,7 @@ Durum etiketleri:
 | Katılımcıları anlık görme | Çalışıyor (backend) | Supabase Realtime: veritabanından gönderilen "yenile" sinyali (özel kanal) + RPC ile güncel durum. Bağlantısı kopan katılımcıda "Bağlantı yok" öncelikli gösterilir |
 | Arkadaş ekleme | Çalışıyor (backend) | Kullanıcı adıyla arama; istek gönderme/iptal/kabul/ret; arkadaş silme; arkadaşların yaklaşık durumu (Çalışıyor / Molada / Çevrim içi / Çevrim dışı); arkadaşın herkese açık lobisine katılma. Kullanıcı testi (2026-11-29): arkadaşlık 13/13, otomatik güncelleme 5/5 başarılı; eşzamanlılık ve doğrudan API testleri yapılmadı |
 | Profil özelleştirme ve görüntüleme | Çalışıyor (backend) | Görünen ad, kullanıcı adı, 150 karakter biyografi, isteğe bağlı ülke ve bayrak, 10 hazır avatar, profil fotoğrafı (Supabase Storage). Profil penceresi lobi, sohbet, arkadaş listesi ve aramadan açılır. Kullanıcı testi (2026-11-29): profil ve fotoğraf 10/10 başarılı; Storage temizliği ve yetki denemeleri yapılmadı |
+| Özel mesajlaşma (DM), engelleme, şikâyet | Çalışıyor (backend) | Yalnızca karşılıklı arkadaşlar; bire bir, anlık, kalıcı; okunmamış sayısı ve menü rozeti; herkese açık lobi daveti; engelleme (arkadaşlığı ve istekleri kaldırır); profil ve gelen mesaj şikâyeti (moderasyon aracı yok) |
 | Grup içi mesajlaşma (canlı lobi sohbeti) | Çalışıyor (backend) | Temel özellik. Lobi üyeleri arasında gerçek zamanlı, kalıcı, düz metin sohbet; açılıp kapanan panel; spam engeli. İki hesapla 10 manuel test başarılı (2026-11-28). Otomatik temizlik, doğrudan API güvenliği, eşzamanlı gönderim ve bağlantı kesintisi testleri yapılmadı |
 | Çalışma sayacı | Çalışıyor (backend) | Kişisel sayaç: Hazırlanıyor / Çalışıyor / Molada; süreler sunucu zaman damgalarından; geçmiş kalıcı. Manuel test edildi |
 | Günlük seri ve kişisel ilerleme | Demo | Haftalık grafik ve 5 günlük seri örnek veridir; gerçek hesaplama yok |
@@ -124,7 +127,21 @@ Lobi sisteminde doğrudan API güvenlik testleri (RLS/RPC yetki denemeleri) ve e
 
 **Arkadaşlık ve profil özelleştirme sistemi:** tamamlandı (2026-11-29): SQL uygulandı; profil 10/10, arkadaşlık 13/13, otomatik güncelleme 5/5 test başarılı. Değişiklikler F5 gerekmeden yansıyor.
 
-**Sıradaki geliştirme (kullanıcı kararı, 2026-11-29):** sade özel mesajlaşma (DM), engelleme ve şikâyet.
+**Özel mesajlaşma (DM), engelleme ve şikâyet:** tamamlandı (2026-11-29): SQL uygulandı, kontrol sorgusu 9/9; mesajlaşma 10/10, masaüstü kaydırma, engelleme ve şikâyet 12/12, lobi daveti 6/6 test başarılı. Doğrudan API güvenliği, eşzamanlılık, bağlantı kesintisi ve mobil testleri doğrulanmadı.
+
+**Bilinen hata (ÖNCELİKLİ, 2026-11-30'da araştırılacak):** çalışma oturumu kapatılmadan lobiden veya siteden ayrılınca çalışma süresi kaydedilmiyor gibi görünüyor; nedeni belirlenmedi (PROGRESS.md → Eksiklikler ve Bilinen Sorunlar).
+
+**Sıradaki geliştirme (kullanıcı kararı, 2026-11-29):** lobi sohbetinde ve DM'de fotoğraf paylaşımı (öğrencilerin çözemedikleri soruların fotoğrafıyla yardım istemesi).
+
+### Kesinleşmiş DM Kararları (kullanıcı kararı, 2026-11-29)
+
+- Yalnızca karşılıklı kabul edilmiş arkadaşlar mesajlaşabilir; bire bir; anlık iletim; kalıcı geçmiş.
+- Okunmamış mesaj sayısı (menü rozeti ve konuşma listesi). Karşı tarafa okundu/görüldü bilgisi gösterilmez.
+- Herkese açık çalışma lobisi daveti (yalnızca gönderenin aktif üyesi olduğu açık lobi).
+- Kullanıcı engelleme ve kullanıcı/mesaj şikâyeti.
+- **Kapsam dışı:** fotoğraf/dosya paylaşımı, grup mesajlaşması, yazıyor göstergesi, okundu bilgisi, mesaj düzenleme, sesli/görüntülü arama, push bildirimleri, kapsamlı yönetici paneli.
+- Mesaj geçmişi şimdilik otomatik silinmez; saklama süresi için ayrı karar alınacak.
+- StudyCircle'ın amacı sosyal medya değil, birlikte öğrenme ve çalışma motivasyonudur.
 
 **Ürün kararı değişikliği (kullanıcı kararı, 2026-11-28):**
 
@@ -151,7 +168,8 @@ Küçük yaştaki kullanıcılar için gizlilik ilkesi (DESIGN.md §10) geçerli
 ### Gelecekte Değerlendirilecek Ürün Kararları (kullanıcı kararı, 2026-11-28; henüz kodlanmayacak)
 
 - **Global lobi keşfi:** lobi oluştururken dil ve isteğe bağlı ülke seçimi; lobi ararken dil, ülke ve konu filtreleri.
-- **Sade DM sistemi (arkadaşlıktan sonra):** yalnızca karşılıklı arkadaşlar arasında mesajlaşma; kullanıcı engelleme ve şikâyet özellikleriyle birlikte değerlendirilecek.
+- ~~Sade DM sistemi~~ → kodlandı (2026-11-29; bkz. "Kesinleşmiş DM Kararları").
+- DM mesaj saklama süresi; şikâyet inceleme ve moderasyon süreci; lobi sohbetinde engelleme etkisi.
 
 **Lobi sohbetinde bu aşamada yapılmayanlar (kullanıcı kararı):** okunmamış mesaj sayacı, yazıyor göstergesi, okundu bilgisi, mesaj düzenleme/silme, özel mesajlaşma, sesli sohbet, dosya gönderme.
 
@@ -190,6 +208,7 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | Gelişim | Önizleme ekranı |
 | Takvim | Önizleme ekranı |
 | Arkadaşlar | Uygulandı (`src/pages/FriendsPage.jsx`): arkadaş listesi ve durumları, kullanıcı araması, gelen/giden istekler, arkadaşın açık lobisine katılma |
+| Mesajlar | Uygulandı (`src/pages/MessagesPage.jsx`): konuşma listesi, bire bir konuşma, lobi daveti, engelleme ve şikâyet. Menüde okunmamış rozeti |
 | Profilim | Uygulandı (`src/pages/ProfilePage.jsx`, profil menüsünden): profil bilgileri, avatar ve fotoğraf. Başka kullanıcıların profili: `src/features/profile/ProfileDialog.jsx` |
 
 Önceki geçici karşılama ekranı ("Çalışmaya Başla") kaldırıldı; yerini ana sayfa aldı.
@@ -253,6 +272,13 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | 2026-11-28 | Arkadaşın lobisi yalnızca herkese açık ve açık lobiyse ve lobi heartbeat'i 150 sn içindeyse gösterilir (ad, konu, doluluk; bağlantısı kopmuş arkadaş için "Katıl" yok); katılma mevcut `join_public_room` ile yapılır (tek aktif lobi ve kapasite kuralları korunur). Davetli lobilerin varlığı, adı ve davet kodu arkadaşlara gösterilmez. |
 | 2026-11-28 | Profil penceresi tek yerde (uygulama kabuğu) çizilir; herhangi bir ekrandan `useProfileViewer().openProfile(userId)` ile açılır. Native `<dialog>` kullanılır (odak yönetimi ve Escape tarayıcıdan). |
 | 2026-11-28 | Ülke adları tarayıcının `Intl.DisplayNames` özelliğiyle Türkçe üretilir; bayrak emojisi desteklenmiyorsa (Windows'ta yaygın) ülke kodu rozeti gösterilir. |
+| 2026-11-29 | DM veri modeli: `dm_conversations` (çift başına tek satır, `user_low < user_high` + benzersiz indeks; okuma konumu kullanıcı başına bir kolon, yalnızca artar — mesaj başına okundu tablosu yok), `dm_messages` (`text` 1–500 veya sunucunun ürettiği `room_invite`), `user_blocks`, `private.reports`. Lobi sohbetinden (`room_messages`) ayrı. Tablolar istemciye kapalı; erişim yalnızca RPC; konuşma (ben, karşı taraf) çiftinden bulunur. |
+| 2026-11-29 | DM eşzamanlılığı: mesaj/davet gönderme, engelleme, engeli kaldırma ve arkadaşlıktan çıkarma mevcut arkadaşlık çift kilidini (7304) alır; arkadaşlık ve engel kilit altında yeniden kontrol edilir. Aynı kilit konuşmada mesaj numarası ile commit sırasını eşitler. Gönderen spam kilidi 7307, şikâyet kilidi 7308. Sıra: gönderen → çift. Spam ve metin temizliği lobi sohbetiyle aynı kurallar. |
+| 2026-11-29 | DM Realtime: kullanıcı başına tek özel kanal `user:<id>` (yalnızca sahibi dinler; istemci yazamaz). Trigger iki katılımcıya içeriksiz `dm_message` sinyali, okundu işareti kendi kanalına `dm_read` gönderir. İstemci mesajları RPC ile çeker. Kurtarma: görünür sekmede 2 dk'da bir tek özet sorgusu, sekmeye dönüş ve kanal yeniden bağlanması. Konuşma başına kanal veya zamanlayıcı yok. Uygulama kabuğunda tek `useDirectMessages`. |
+| 2026-11-29 | Lobi daveti: lobi istemciden alınmaz; gönderenin aktif üyesi olduğu herkese açık ve açık lobi sunucuda bulunur. Davet kartı yalnızca `room_invite` mesajlarında çizilir (düz metin kart olmaz). Katılma mevcut `join_public_room` ile; özel lobi ve davet kodu paylaşılmaz. |
+| 2026-11-29 | Engelleme: arkadaşlığı ve bekleyen istekleri siler; engel varken iki taraf birbirine istek ve mesaj gönderemez (sunucuda; hata kodu kimin engellediğini açığa çıkarmaz). Engel kaldırılınca arkadaşlık geri gelmez. Eski konuşma salt okunur kalır. Lobi sohbeti ve lobi katılımı engellemeden etkilenmez (desteklenmiyor). |
+| 2026-11-29 | Şikâyet: profil veya kendine gelen DM mesajı; neden + isteğe bağlı 300 karakter açıklama; kanıt (profil ve mesaj kopyası) `private.reports` içinde; kimseye açık değil. 24 saatte 10 şikâyet, aynı hedef/mesaj için 24 saatte bir. Kayıt alınması moderasyon yapıldığı anlamına gelmez; inceleme süreci gerçek kullanıcılardan önce kurulmalı. |
+| 2026-11-29 | Çıkışta: DM ve lobi kanalları, zamanlayıcılar ve dinleyiciler hook temizliğinde kapanır; profil ve imzalı URL önbellekleri uygulama kabuğu kapanınca temizlenir. |
 | 2026-11-28 | Hesaptan bilinçli çıkış: önce `leave_room` çağrılır (çalışma oturumu bitirilir, lobiden ayrılınır; en fazla 4 sn beklenir), ardından hesaptan çıkılır. Ayrılma isteği başarısız olursa çıkış yine denenir; oturum sunucuda 150 sn / 10 dk kuralıyla kapanır. (Önceki "çıkış lobiden ayrılmaz" kararının yerine geçer.) |
 
 ### Görsel Tasarım

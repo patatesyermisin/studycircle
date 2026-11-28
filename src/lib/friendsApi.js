@@ -48,6 +48,9 @@ function toUserCard(row) {
     relation: row.relation,
     presence: row.presence ?? null,
     room: toRoom(row.room),
+    // Yalnızca profil penceresinde (get_user_profile) gelir.
+    blockedByMe: row.blocked_by_me ?? false,
+    canMessage: row.can_message ?? false,
   }
   // Aynı kişinin avatarı lobi ve sohbette de güncel görünsün.
   primeProfile({

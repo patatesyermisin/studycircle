@@ -2,7 +2,8 @@ import Icon from './Icon'
 import LogoMark from './illustrations/LogoMark'
 import './Sidebar.css'
 
-function Sidebar({ items, activeView, onNavigate }) {
+// badges: menü öğesi kimliğine göre küçük sayı rozeti (ör. { messages: 3 }).
+function Sidebar({ items, activeView, onNavigate, badges = {} }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -22,6 +23,12 @@ function Sidebar({ items, activeView, onNavigate }) {
               >
                 <Icon name={item.icon} size={22} />
                 <span>{item.label}</span>
+                {badges[item.id] > 0 && (
+                  <span className="sidebar-badge">
+                    {badges[item.id] > 99 ? '99+' : badges[item.id]}
+                    <span className="visually-hidden"> okunmamış</span>
+                  </span>
+                )}
               </button>
             </li>
           ))}

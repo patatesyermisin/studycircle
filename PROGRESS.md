@@ -18,13 +18,17 @@ Kullanıcı profilleri (`profiles`) ve kalıcı hedefler (`goals`) tamamlandı. 
 
 **Arkadaşlık ve profil özelleştirme sistemi kodlandı** (profil düzenleme, 10 hazır avatar, profil fotoğrafı, ülke ve bayrak, biyografi, kullanıcı araması, arkadaşlık istekleri, arkadaşların yaklaşık durumu, arkadaşın açık lobisine katılma, lobi/sohbetten profil açma). **Arkadaşlık ve profil sistemi tamamlandı** (kullanıcı bildirimi, 2026-11-29): iki SQL migration Supabase'de uygulandı, kontrol sorgusu beklenen değerleri verdi (`4`, `1`, `3`, `true`, `12`, `false`, `false`, `249`). Profil ve fotoğraf testleri 10/10, arkadaşlık testleri 13/13, otomatik güncelleme testleri 5/5 başarılı; canlı durum ve lobi entegrasyonu genel olarak başarılı. Profil fotoğrafları, görünen adlar, arkadaş durumları, lobi ve sohbet verileri sayfa yenilemeden güncelleniyor. Eşzamanlılık, doğrudan API güvenliği ve Storage temizliği testleri ayrıca bildirilmedi (yapılmamış sayılır).
 
+**Özel mesajlaşma (DM), engelleme ve şikâyet çalışıyor** (2026-11-29): yalnızca karşılıklı arkadaşlar arasında bire bir mesaj, anlık iletim, kalıcı geçmiş, okunmamış sayısı, herkese açık lobi daveti, engelleme ve şikâyet. Kullanıcı SQL migration'ı Supabase'de uyguladı; kontrol sorgusu 9/9. Kullanıcı testleri (2026-11-29): DM mesajlaşma 10/10, masaüstü kaydırma başarılı, engelleme ve şikâyet 12/12, lobi daveti 6/6. Doğrudan API güvenliği, eşzamanlılık, bağlantı kesintisi ve mobil testleri doğrulanmadı.
+
+**Bilinen hata — 2026-11-30'da ÖNCELİKLİ araştırılacak:** Kullanıcı çalışma oturumunu kapatmadan lobiden veya siteden ayrıldığında çalışma süresi kaydedilmiyor gibi görünüyor. Kesin nedeni belirlenmedi; henüz düzeltilmedi (ayrıntılar "Eksiklikler ve Bilinen Sorunlar" bölümünde).
+
 **İleride değerlendirilecek (karar verilmedi):** sohbette resim ve PDF paylaşımı.
 
 **Ürün kararı değişikliği (2026-11-28):** Türkiye Çalışma Ormanı haritası iptal edildi. Arkadaşlık aşamasında profil görüntüleme, profil özelleştirme, avatar, biyografi ve isteğe bağlı ülke seçimi geliştirilecek (henüz kodlanmadı).
 
 Kapsam dışı (sonraki aşamalar): arkadaşlık ve profil özelleştirme (sohbetten sonra), ustalık, rozet, Vercel.
 
-Son başarılı commit: `bbab7f9` (Implement realtime room chat with persistent messages).
+Son başarılı commit: `bfe493e` (Implement friendships and profile customization).
 
 ## Tamamlanan İşler
 
@@ -52,9 +56,52 @@ Son başarılı commit: `bbab7f9` (Implement realtime room chat with persistent 
 | 2026-11-28 | Canlı lobi sohbeti: SQL migration + sohbet paneli + inceleme düzeltmeleri (ayrıntılar aşağıda) | `bbab7f9` |
 | 2026-11-28 | Ürün kararları kaydedildi: Türkiye Çalışma Ormanı haritası iptal; arkadaşlık aşamasının kapsamı (profil, avatar, biyografi, isteğe bağlı ülke) | `bbab7f9` |
 | 2026-11-28 | Sohbet migration'ı kullanıcı tarafından Supabase'de uygulandı; iki hesaplı 10 manuel test başarılı | — |
-| 2026-11-28 | Arkadaşlık ve profil özelleştirme: 2 SQL migration + Storage + Profilim, profil penceresi, Arkadaşlar sayfası, entegrasyonlar (ayrıntılar aşağıda) | (commit edilmedi) |
+| 2026-11-28 | Arkadaşlık ve profil özelleştirme: 2 SQL migration + Storage + Profilim, profil penceresi, Arkadaşlar sayfası, entegrasyonlar (ayrıntılar aşağıda) | `bfe493e` |
 | 2026-11-29 | Arkadaşlık/profil migration'ları kullanıcı tarafından uygulandı; kontrol sorgusu başarılı. Manuel testler: profil/fotoğraf 10/10, arkadaşlık 13/13, otomatik güncelleme 5/5 başarılı | — |
-| 2026-11-29 | Otomatik yenileme: ana sayfa arkadaş kartı, profil önbelleği, sohbet gönderen adı (F5 gerektirmeden; SQL değişmedi) | (commit edilmedi) |
+| 2026-11-29 | Otomatik yenileme: ana sayfa arkadaş kartı, profil önbelleği, sohbet gönderen adı (F5 gerektirmeden; SQL değişmedi) | `bfe493e` |
+| 2026-11-29 | Özel mesajlaşma (DM), engelleme, şikâyet: SQL migration + Mesajlar sayfası + entegrasyonlar (ayrıntılar aşağıda) | (commit edilmedi) |
+| 2026-11-29 | DM migration'ı kullanıcı tarafından uygulandı; kontrol sorgusu 9/9; DM mesajlaşma 10/10, masaüstü kaydırma, engelleme ve şikâyet 12/12, lobi daveti 6/6 başarılı | — |
+| 2026-11-29 | DM konuşma düzeni: ekran yüksekliğine sabit panel, yalnızca mesaj ve konuşma listesi kayar (WhatsApp tarzı) | (commit edilmedi) |
+
+### Özel mesajlaşma (DM), engelleme ve şikâyet
+
+**SQL migration** (`supabase/migrations/20261129100000_create_direct_messages.sql`, **henüz uygulanmadı**; arkadaşlık ve profil migration'larından sonra):
+
+| Bölüm | İçerik |
+| --- | --- |
+| Tablolar | `dm_conversations` (çift başına tek satır: `user_low < user_high` + benzersiz indeks; `last_message_id/at`; kullanıcı başına son okunan numara `low_last_read_id` / `high_last_read_id`), `dm_messages` (`kind`: `text` 1–500 karakter veya sunucunun ürettiği `room_invite`), `user_blocks`, `private.reports` (kanıt kopyalı) |
+| İndeksler | `dm_messages (conversation_id, id desc)` sayfalama ve okunmamış sayımı; `dm_messages (sender_id, id desc)` spam; `dm_conversations (user_high)`; `user_blocks (blocked_id)`; `reports (reporter_id, created_at desc)` |
+| Güvenlik | Tüm tablolarda RLS açık, politika ve izin yok; erişim yalnızca security definer RPC'lerle (`search_path = ''`, `auth.uid()`). Konuşma (ben, karşı taraf) çiftinden bulunur; üçüncü kişi başkasının konuşmasına hiçbir parametreyle ulaşamaz. Şikâyetler Data API'ye kapalı `private` şemada |
+| Mesaj gönderme | `send_dm`, `send_dm_room_invite`: gönderen kilidi (7307) → arkadaşlık çift kilidi (7304) → arkadaşlık ve engel kilit altında yeniden kontrol → spam (10 sn'de 5 mesaj, aynı metin 60 sn; lobi sohbetiyle aynı kurallar ve metin temizliği) → kayıt. Göndermek okuma konumunu ilerletmez |
+| Lobi daveti | Lobi istemciden alınmaz: önce kullanıcı kilidi (7301) ve `expire_user_if_stale` (lobi RPC kalıbı), sonra gönderenin GÜNCEL aktif üyesi olduğu herkese açık ve açık lobi kilit altında bulunur. Davetli lobiler ve davet kodları paylaşılmaz. Kart, sunucunun ürettiği `room_invite` mesajlarında çizilir; düz metin hiçbir zaman kart olmaz. Kartta lobinin güncel durumu (açık mı, doluluk) gelir |
+| Okuma | `get_dm_messages`: son 50, "şu numaradan sonrakiler" (≤50, fazlaysa en yeni 50 + `reset`), "şu numaradan öncekiler" (≤50, `has_more_before`). `mark_dm_read`: mesaj numarası bu konuşmaya ait olmalı (değilse `message_not_found`); konum yalnızca ileri gider; değişiklik yoksa yazma yok. Okuma konumu yalnızca bu fonksiyonla ilerler |
+| Liste ve rozet | `get_dm_overview` (en yeni 100 konuşma, son mesaj özeti, okunmamış sayısı ≤99, tek sorgu); `get_dm_unread_summary` (toplam okunmamış + `activity_key`: konuşmaların son mesaj numaralarının toplamı ve konuşma sayısı; herhangi bir konuşmaya yeni mesaj gelince mutlaka değişir; kurtarma için) |
+| Engelleme | `block_user` (çift kilidi altında; arkadaşlığı ve bekleyen istekleri siler), `unblock_user` (arkadaşlık geri gelmez), `get_blocked_users`. `send_friend_request` ve `get_user_profile` bu dosyada `create or replace` ile yeniden tanımlandı: istekte engel kontrolü (genel hata kodu, kimin engellediği açığa çıkmaz); profilde `blocked_by_me`, `can_message` |
+| Şikâyet | `report_user`: profil veya kendine gelen DM mesajı (mesaj, şikâyet edenin konuşmasında ve şikâyet edilen tarafından gönderilmiş olmalı). Kanıt (profil ve mesaj kopyası) saklanır. 24 saatte en fazla 10 şikâyet; aynı kişi/mesaj için 24 saatte tekrar yok |
+| Realtime | Kullanıcı başına tek özel kanal `user:<id>`; yalnızca sahibi dinleyebilir (yeni `realtime.messages` SELECT politikası), istemciler yazamaz. Trigger yeni mesajda iki katılımcıya `dm_message` {conversation_id, message_id} gönderir; `mark_dm_read` kendi kanalına `dm_read`. İçerik ve profil bilgisi yok. Mevcut `room:<id>` politikası ve "Allow public access" ayarı değişmedi |
+
+**Eşzamanlılık:** mesaj gönderme, lobi daveti, engelleme, engeli kaldırma ve (mevcut) arkadaşlıktan çıkarma aynı çift kilidini (7304) alır; engellendikten veya arkadaşlık bittikten sonra mesaj kaydedilemez. Aynı kilit konuşmada mesaj numarası ile commit sırasının aynı olmasını sağlar (istemci "son numaradan sonrakiler" sorgusunda mesaj kaçırmaz). Kilit sırası: gönderen (7306 / 7307) → çift (7304); çift kilidini tutan işlem başka advisory lock beklemez.
+
+**Arayüz** (DESIGN.md §15.5): sol menüde "Mesajlar" ve okunmamış rozeti; `src/pages/MessagesPage.jsx` (masaüstünde liste + konuşma, mobilde geçiş), `src/features/messages/*` (ConversationList, ConversationView, RoomInviteCard), `src/features/safety/*` (ReportDialog, BlockedUsersCard). Arkadaş listesinde ve profil penceresinde "Mesaj gönder"; profil penceresinde ve konuşma başlığında "Engelle / Engeli kaldır", "Şikâyet et"; gelen her mesajda "Şikâyet et". Profilim sayfasında "Engellediğin kişiler".
+
+**İstemci verimliliği:**
+
+- Uygulama kabuğunda tek `useDirectMessages`: tek kanal, okunmamış toplamı. Art arda gelen sinyaller 400 ms içinde tek özet sorgusunda birleşir.
+- Kurtarma: sekme görünürken 2 dk'da bir tek `get_dm_unread_summary`; sekmeye dönünce (≥30 sn geçtiyse) ve kanal yeniden bağlanınca. Etkinlik anahtarı son kurtarma kontrolünden beri değiştiyse açık ekranlar ('resync') eksikleri çeker (konuşma: kendi son numarasından sonrakiler). Karar global en yeni numaraya bağlı değildir.
+- Konuşma: açılışta son 50; yeni mesajlar yalnızca son numaradan sonrakiler; eski mesajlar 50'şer ("Daha eski mesajları yükle", kaydırma konumu korunur). Konuşma başına zamanlayıcı yok. Kendi mesajın son numarayı ilerletmez; aynı mesaj iki kez görünmez.
+- Konuşma listesi yalnızca Mesajlar sayfası açıkken; kendi zamanlayıcısı yok (sinyal, kurtarma ve sekmeye dönüş).
+- Okundu işareti yalnızca konuşma ekrandayken, sekme görünürken ve kullanıcı en alttayken (en yeni mesaj ekranda), karşı tarafın yeni mesajı varsa.
+- Çıkışta kanallar ve zamanlayıcılar hook temizliğinde kapanır; profil ve imzalı URL önbellekleri temizlenir.
+
+**İnceleme düzeltmeleri (kullanıcının DM SQL incelemesi sonrası, 2026-11-29; migration henüz uygulanmamıştı):**
+
+| # | Sorun | Düzeltme |
+| --- | --- | --- |
+| 1 | `insert_dm` gönderenin okuma konumunu ilerletiyordu; henüz görülmemiş gelen mesajlar okunmuş sayılabilirdi | Kaldırıldı. Konum yalnızca `mark_dm_read` ile ilerler. Kendi mesajlar okunmamış sayımına zaten girmez. İstemci de yalnızca en yeni mesaj ekrandayken (en altta) işaretler |
+| 2 | `mark_dm_read` numaranın konuşmaya ait olduğunu doğrulamıyordu | Numara bu konuşmanın bir mesajı değilse `message_not_found`; hiçbir şey yazılmaz |
+| 3 | Kurtarma global `latest_message_id` değişimine bağlıydı; konuşmalar arası farklı commit sırasında kaçırılan mesaj fark edilmeyebilirdi | Özete `activity_key` eklendi (aynı tek sorgu). İstemci kurtarma kontrollerinde (açılış, 2 dk, sekmeye dönüş, yeniden bağlanma) anahtarı son kontrolle karşılaştırır; değiştiyse açık ekranlar eksikleri çeker. Ek zamanlayıcı yok |
+| 4 | Lobi davetinde üyelik güncelliği | `send_dm_room_invite`: kullanıcı kilidi (7301) + `expire_user_if_stale`, üyelik kilit altında. Sıra 7301 → 7307 → 7304; döngü yok |
+| 5 | Realtime politikaları | İncelendi: lobi politikası yalnızca `room:<uuid>` + aktif üyelik; DM politikası yalnızca `user:<auth.uid()>`; ikisi de yalnızca broadcast; INSERT/UPDATE/DELETE politikası yok (istemci yayın yapamaz); public kanallar "Allow public access" kapalı olduğu için reddedilir. Kontrol sorgusuna politika sayıları eklendi |
 
 ### Arkadaşlık ve profil özelleştirme
 
@@ -797,6 +844,144 @@ Otomatik yenileme (F5 yapmadan; kullanıcı bildirimi: 5/5 başarılı, 2026-11-
 - [x] Lobi ekranından ana sayfaya geçince Network'te periyodik `profiles` sorgusu durmuş (ana sayfada lobi/sohbet avatarı yok)
 - [ ] 1440px, 1024px ve 390px'te Profilim, Arkadaşlar ve profil penceresi taşmadan kullanılıyor
 
+### Testler — Özel mesajlaşma (2026-11-29)
+
+Yapılanlar:
+
+- `npm run lint`: hatasız.
+- `npm run build`: başarılı. CSS 46,9 kB; JS 577 kB / gzip 162 kB. Vite 500 kB uyarısı sürüyor (hata değil).
+- İnceleme düzeltmelerinden sonra: `npm run lint` hatasız, `npm run build` başarılı (JS 578 kB, aynı uyarı).
+- Konuşma düzeni düzeltmesinden sonra: `npm run lint` hatasız, `npm run build` başarılı (CSS 47,8 kB, JS 578 kB, aynı uyarı).
+
+**Kullanıcının testleri (kullanıcı bildirimi, 2026-11-29):**
+
+- `20261129100000_create_direct_messages.sql` Supabase'de başarıyla uygulandı.
+- Kontrol sorgusundaki 9 değer beklenen sonuçlarla eşleşti (`3`, `1`, `true`, `10`, `1`, `1`, `2`, `0`, `false`).
+- DM birinci aşama manuel testleri: 10/10 başarılı.
+- Bulunan sorun: mesaj sayısı arttıkça konuşma paneli ve sayfa dikey uzuyordu (Bugünkü Odak kartındaki soruna benzer). Düzeltildi (aşağıda); masaüstü kaydırma testleri başarılı (2026-11-29). Mobil görünüm doğrulanmadı.
+- Engelleme ve şikâyet testleri: 12/12 başarılı. Lobi daveti testleri: 6/6 başarılı.
+- Aşağıdaki listede hangi maddelerin bu testlere karşılık geldiği tek tek bildirilmediği için maddeler işaretsiz bırakıldı. Doğrudan API/Realtime yetki denemeleri, eşzamanlılık, bağlantı kesintisi ve mobil senaryolar doğrulanmadı (yapılmamış sayılır).
+
+**Konuşma düzeni düzeltmesi (2026-11-29, yalnızca frontend; SQL/Realtime değişmedi):**
+
+| Alan | Önce | Şimdi |
+| --- | --- | --- |
+| Kök neden | `.dm-messages` `flex: 1` ile yükseklik zinciri içeriğe göre büyüyen kartların içindeydi; `flex-basis: 0` içerikle uzuyor, sabit 420px geçersiz kalıyordu | `.messages-layout` kullanılabilir ekran yüksekliğine sabit (`clamp(420px, 100dvh − 240px, 960px)`; mobilde `clamp(360px, 100dvh − 220px, 900px)`; dvh yoksa vh) |
+| Yükseklik zinciri | Belirsiz | Grid satırı `minmax(0, 1fr)`; kartlar, `.dm-conversation` ve listeler `min-height: 0`; kartlar `overflow: hidden` |
+| Kayan alanlar | Yok (sayfa uzuyordu) | Yalnızca mesaj listesi (`.dm-messages`) ve konuşma listesi (`.messages-sidebar-body`) `overflow-y: auto`; ince Sage & Wood kaydırma çubuğu |
+| Sabit alanlar | — | Konuşma başlığı üstte, yazma alanı / salt okunur bilgisi altta (`flex-shrink: 0`); "Konuşmalar" başlığı ve "Arkadaşlarına git" bağlantısı sabit |
+| Eski mesaj yükleme | Önceden kaydedilen yükseklik boş yanıtta temizlenmiyordu | Listenin ilk mesajı daha eski bir mesajla değiştiyse (başa ekleme) eklenen yükseklik kadar kaydırılır; boş yanıtta hiçbir şey değişmez |
+| Mobil | — | Konuşma açıkken sayfa alt başlığı gizlenir (daha fazla alan); klavye açılınca sayfa odaklanan yazma alanını görünür tutar, yatay taşma yok |
+
+Değişmeyenler: ilk açılışta en yeni mesajlar görünür; kullanıcı alttaysa yeni mesajda otomatik en alta inilir; yukarıda okurken konum korunur. Okundu işareti yine yalnızca en alttayken ve sekme görünürken (artık liste gerçekten kaydığı için bu koşul anlamlı).
+
+**Yapılmadı (başarılı olarak işaretlenmemeli):** düzen düzeltmesinin kullanıcı testi; eşzamanlılık, doğrudan API/Realtime yetki ve bağlantı kesintisi testleri. Otomatik ekran görüntüsü testi yapılmadı (kullanıcı kararı).
+
+### Manuel kontrol listesi — Özel mesajlaşma (2–3 hesapla, SQL uygulandıktan sonra)
+
+Kurulum: SQL Editor'da `20261129100000_create_direct_messages.sql` dosyasının tamamını çalıştırın. Kontrol sorgusu (veri değiştirmez):
+
+```sql
+select
+  (select count(*) from pg_tables where schemaname = 'public'
+     and tablename in ('dm_conversations', 'dm_messages', 'user_blocks')) as dm_tablolari,
+  (select count(*) from pg_tables where schemaname = 'private' and tablename = 'reports') as sikayet_tablosu,
+  (select bool_and(relrowsecurity) from pg_class where oid in (
+     'public.dm_conversations'::regclass, 'public.dm_messages'::regclass,
+     'public.user_blocks'::regclass, 'private.reports'::regclass)) as rls_acik,
+  (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in (
+     'send_dm', 'send_dm_room_invite', 'get_dm_messages', 'mark_dm_read', 'get_dm_overview',
+     'get_dm_unread_summary', 'block_user', 'unblock_user', 'get_blocked_users', 'report_user')) as rpc,
+  (select count(*) from pg_trigger where tgname = 'dm_messages_notify') as trigger,
+  (select count(*) from pg_policies where schemaname = 'realtime'
+     and policyname = 'Kullanıcı kendi bildirim kanalını dinleyebilir') as kanal_politikasi,
+  (select count(*) from pg_policies where schemaname = 'realtime' and tablename = 'messages'
+     and cmd = 'SELECT') as realtime_okuma_politikalari,
+  (select count(*) from pg_policies where schemaname = 'realtime' and tablename = 'messages'
+     and cmd in ('INSERT', 'UPDATE', 'DELETE', 'ALL')) as realtime_yazma_politikalari,
+  has_table_privilege('authenticated', 'public.dm_messages', 'SELECT') as mesaj_tablosu_okuma_izni;
+```
+
+Beklenen: `3`, `1`, `true`, `10`, `1`, `1`, `2`, `0`, `false`.
+
+Realtime politikalarının içeriğini görmek için (veri değiştirmez):
+
+```sql
+select policyname, cmd, qual from pg_policies where schemaname = 'realtime' and tablename = 'messages';
+```
+
+Beklenen: iki SELECT satırı; biri `can_access_room_topic`, diğeri `can_access_user_topic` kullanıyor, ikisinde de `extension = 'broadcast'`.
+
+Hazırlık: A ve B arkadaş; C ikisiyle de arkadaş değil. Farklı tarayıcılar veya gizli pencere.
+
+Mesajlaşma:
+
+- [ ] A: Arkadaşlar → B satırında "Mesaj gönder" → Mesajlar sayfasında B ile konuşma açılıyor
+- [ ] A mesaj yazıp Enter → A'da sağda; B'de F5 olmadan solda görünüyor; Shift+Enter yeni satır
+- [ ] Karşılıklı mesajlaşma; saatler ve "Bugün" tarih ayırıcısı doğru
+- [ ] F5 sonrası geçmiş korunuyor; 60'tan fazla mesajda ilk açılışta son 50, "Daha eski mesajları yükle" ile öncekiler, kaydırma konumu korunuyor
+- [ ] Yukarıda eski mesaj okurken yeni mesaj gelince zorla en alta kaydırılmıyor
+- [ ] 100+ mesajlı konuşmada sayfa uzamıyor; yalnızca mesaj listesi kayıyor; başlık üstte, yazma alanı altta sabit (düzen düzeltmesi sonrası)
+- [ ] Çok konuşma varken sol liste kendi içinde kayıyor
+- [ ] 390px mobilde ve klavye açıkken yazma alanı görünür, yatay taşma yok
+- [ ] Boş mesaj gönderilmiyor; 500 karakter sınırı; `<b>x</b>` düz metin görünüyor
+- [ ] 10 sn'de 6. mesaj → hız sınırı mesajı; aynı metni hemen tekrar → "Aynı mesajı az önce gönderdin."
+- [ ] A ve B aynı anda birkaç mesaj gönderiyor → iki ekranda da aynı sırayla, eksiksiz ve tekrar yok
+
+Okunmamış:
+
+- [ ] B başka sayfadayken A mesaj gönderiyor → B'nin sol menüsünde "Mesajlar" rozeti (≤ birkaç sn); konuşma listesinde sayı
+- [ ] B konuşmayı açınca rozet ve sayı sıfırlanıyor; B'nin ikinci sekmesinde de sıfırlanıyor
+- [ ] B'nin sekmesi arka plandayken gelen mesaj, sekme görünür olup konuşma ekrandayken okunmuş sayılıyor
+- [ ] A'nın ekranında "görüldü/okundu" bilgisi yok
+- [ ] B'de okunmamış mesaj varken B konuşmayı açmadan başka bir sekmeden/cihazdan A'ya mesaj gönderiyor → B'nin okunmamış sayısı sıfırlanmıyor (göndermek okundu saymaz)
+- [ ] B konuşmada yukarıda eski mesajları okurken A yeni mesaj gönderiyor → B en alta inene kadar okunmamış sayısı düşmüyor
+- [ ] Konsoldan `mark_dm_read` başka bir konuşmanın mesaj numarasıyla → `message_not_found`, sayı değişmiyor
+
+Erişim ve kurallar:
+
+- [ ] C, A'nın profil penceresinde "Mesaj gönder" görmüyor; konsoldan `send_dm` (A'ya) → `cannot_message`
+- [ ] C, konsoldan `get_dm_messages` ile A–B konuşmasını okuyamıyor (yalnızca kendi A–C konuşması, boş)
+- [ ] C, `dm_messages` / `dm_conversations` tablolarını doğrudan okuyamıyor (izin hatası)
+- [ ] A, B'yi arkadaşlıktan çıkarıyor → B'de yazma alanı yerine "salt okunur" bilgisi; geçmiş görünüyor; konsoldan `send_dm` → `cannot_message`
+- [ ] Arkadaşlıktan çıkarma ve mesaj gönderme neredeyse aynı anda → mesaj ya önce kaydedilir ya da reddedilir; çıkarıldıktan sonra kaydedilmiş mesaj yok
+
+Engelleme:
+
+- [ ] A, B'yi profil penceresinden veya konuşma başlığından "Engelle" (onaylı) → arkadaşlık iki tarafta da kalkıyor; bekleyen istek varsa siliniyor
+- [ ] B, A'ya arkadaşlık isteği gönderemiyor ("gönderilemiyor"); mesaj gönderemiyor
+- [ ] A'nın Profilim → "Engellediğin kişiler" listesinde B; "Engeli kaldır" → arkadaşlık geri gelmiyor; yeniden istek gönderilebiliyor
+- [ ] Engelden önceki konuşma iki tarafa da salt okunur görünüyor
+
+Şikâyet:
+
+- [ ] A, B'nin profilini neden seçip şikâyet ediyor → "Şikâyetin kaydedildi"; aynı şikâyeti hemen tekrar → "zaten şikâyet ettin"
+- [ ] A, B'den gelen bir mesajda "Şikâyet et" → kaydediliyor; A kendi mesajında bu butonu görmüyor
+- [ ] Konsoldan C, A–B konuşmasındaki bir mesajı şikâyet etmeye çalışıyor → `report_message_invalid`
+- [ ] SQL Editor: `select reason, details, evidence from private.reports order by created_at desc limit 5;` → kanıt (profil + mesaj kopyası) kayıtlı. İstemciden `reports` okunamıyor
+- [ ] 24 saatte 11. şikâyet → hız sınırı mesajı
+
+Lobi daveti:
+
+- [ ] A herkese açık lobideyken konuşmada "Lobime davet et" → B'de davet kartı (lobi adı, doluluk, "Katıl"); B katılınca lobi ekranı açılıyor
+- [ ] A davetli (özel) lobideyken "Lobime davet et" butonu görünmüyor; konsoldan `send_dm_room_invite` → `no_public_room`
+- [ ] Lobi dolunca kartta "Dolu"; lobi kapanınca "Bu lobi kapanmış" (konuşmayı yeniden açınca)
+- [ ] B başka lobideyken "Katıl" devre dışı ve açıklama görünüyor
+- [ ] Düz metin olarak lobi adı/bağlantısı yazmak davet kartı oluşturmuyor
+- [ ] A bir sekmede "Lobiden ayrıl", hemen ardından diğer sekmede davet gönderiyor → `no_public_room`
+- [ ] Konsoldan başka bir kullanıcının kanalına (`user:<B'nin id'si>`, private) abone olma denemesi → abonelik reddediliyor; kendi kanalına yayın (`send`) denemesi → reddediliyor
+
+Bağlantı ve kaynak:
+
+- [ ] B'nin internetini ~30 sn kes, A mesaj göndersin, bağlantıyı aç → mesaj ve rozet en geç ~2 dk içinde (genellikle yeniden bağlanınca hemen) geliyor
+- [ ] B açık konuşmadayken bağlantı kesik; bu sırada A ve C (B'nin iki arkadaşı) farklı konuşmalara mesaj gönderiyor → bağlantı gelince iki konuşmanın mesajları da eksiksiz geliyor
+- [ ] Network: sekme gizliyken `get_dm_unread_summary` yok; konuşma açıkken ayrı periyodik mesaj sorgusu yok
+- [ ] Çıkış yap → başka hesapla giriş → önceki hesabın konuşmaları/rozeti görünmüyor
+
+Mevcut özellikler:
+
+- [ ] Lobi sohbeti, çalışma/mola sayaçları, hedefler, arkadaşlık ve profil eskisi gibi çalışıyor
+
 ### Manuel kontrol listesi — Profiller ve hedefler
 
 İşaretli maddeler kullanıcının bildirdiği sonuçlardır. Kullanıcı kalıcı hedef sisteminin bütün manuel testlerinin başarılı olduğunu bildirdi; profil trigger'ına özgü maddeler için ayrı sonuç bildirilmedi, bu yüzden işaretsiz bırakıldı.
@@ -857,6 +1042,14 @@ Bugünkü Odak tasarımı:
 - Tarayıcı kapatılınca üyelik hemen değil, 10 dk sonra sonlanır; bu süre içinde kapasitede yer tutar.
 - JS paketi 501 kB (Vite 500 kB uyarısı); kod bölme yapılmadı.
 - Arkadaşlık ve profil sisteminde eşzamanlılık, doğrudan API/Storage yetki denemeleri ve Storage temizliği testleri yapılmadı.
+- **[ÖNCELİKLİ — 2026-11-30'da araştırılacak] Çalışma süresi kaydedilmiyor gibi görünüyor:** kullanıcı çalışma oturumunu "Oturumu bitir" ile kapatmadan lobiden ayrıldığında veya siteyi kapattığında çalışma süresi kaydedilmiyor gibi görünüyor (kullanıcı bildirimi, 2026-11-29). Kesin nedeni belirlenmedi; düzeltilmedi. Araştırmada bakılacak yerler (doğrulanmadı, yalnızca başlangıç noktası): `leave_room` → `remove_member` → `finalize_session` akışı; bağlantısı kopan oturumun `expire_user_if_stale` ile son sinyal anında kapatılması ve `pg_cron` temizliği; `get_room_state` içindeki `today_focus_seconds` hesabının yalnızca kapanmış aralıkları sayması; istemcide gösterim (`getMemberTiming`, gün başlangıcı) ile veritabanındaki `study_sessions.focus_seconds` / `study_intervals` değerlerinin karşılaştırılması. Önce SQL Editor'da ilgili oturum ve aralık satırlarına bakılmalı.
+- DM'de eşzamanlılık, doğrudan API/Realtime yetki denemeleri, bağlantı kesintisi ve mobil testleri yapılmadı.
+- **Şikâyet kaydının alınması moderasyon yapıldığı anlamına gelmez.** Şikâyetleri inceleyen bir yönetici paneli veya moderasyon süreci yok; gerçek kullanıcılara açılmadan önce kurulmalı.
+- Engelleme lobi sohbetini ve lobileri kapsamaz: engellenen kişinin lobi sohbeti mesajları görünmeye devam eder ve aynı herkese açık lobiye katılabilir (desteklenmeyen koruma; lobi altyapısı değiştirilmedi).
+- DM geçmişi otomatik silinmez; saklama süresi kararı bekliyor. Hesap silinince konuşmalar cascade ile silinir, şikâyet kanıtları kalır.
+- Bildirim sinyali kaçırılırsa (Realtime kesintisi) yeni mesaj en geç ~2 dk içinde (kurtarma sorgusu) veya kanal yeniden bağlanınca gelir.
+- Lobi davet kartındaki doluluk, konuşma yüklendiği andaki değerdir; katılma sırasında sunucu yeniden kontrol eder.
+- Bir konuşmada okunmamış sayısı en fazla 99 olarak sayılır ("99+").
 - **Gerçek kullanıcılara açılmadan önce gerekli:** kullanıcı engelleme, şikâyet (profil, fotoğraf, mesaj) ve moderasyon; uygunsuz fotoğraf/kullanıcı adı denetimi. Şu an hiçbiri yok.
 - Profil fotoğrafları içerik denetiminden geçmiyor.
 - Başkasının profil/avatar değişikliği lobi ve sohbette en geç ~3 dk, arkadaş listelerinde ~60 sn sonra görünür (anlık değil; hedef F5 gerektirmemek).
@@ -910,7 +1103,12 @@ Supabase için:
 **Gelecekte değerlendirilecek ürün kararları (kullanıcı kararı, 2026-11-28; henüz kodlanmayacak):**
 
 - [ ] Global lobi keşfi: lobi oluştururken dil ve isteğe bağlı ülke seçimi; lobi ararken dil, ülke ve konu filtreleri
-- [ ] Arkadaşlık sonrasında sade DM sistemi: yalnızca karşılıklı arkadaşlar arasında mesajlaşma, kullanıcı engelleme ve şikâyet
+- [x] Sade DM sistemi, kullanıcı engelleme ve şikâyet (2026-11-29)
+- [x] Kullanıcı DM migration'ını uyguladı; kontrol sorgusu 9/9; mesajlaşma 10/10, masaüstü kaydırma, engelleme/şikâyet 12/12, lobi daveti 6/6
+- [ ] DM mobil görünüm; DM eşzamanlılık, doğrudan API/Realtime yetki ve bağlantı kesintisi testleri
+- [ ] **ÖNCELİKLİ (2026-11-30):** oturum kapatılmadan lobiden/siteden ayrılınca çalışma süresinin kaydedilmemesi hatasını araştır
+- [ ] Gerçek kullanıcılardan önce: şikâyet inceleme/moderasyon süreci ve yönetici aracı
+- [ ] DM mesaj saklama süresi kararı
 - [ ] İleride değerlendirilecek: sohbette resim ve PDF paylaşımı (karar verilmedi)
 
 **Sonraki aşamalara bırakılanlar:** günlük seri, ustalık sistemi. (Türkiye Çalışma Ormanı haritası iptal edildi.)
@@ -944,6 +1142,7 @@ Açık tasarım kararları için `DESIGN.md` §13 ve `PROJECT_CONTEXT.md` → "H
 | 2026-11-28 | Supabase testinin ilk çalıştırmasında `/auth/v1/health` isteği bağlantı zaman aşımına uğradı (`UND_ERR_CONNECT_TIMEOUT`) | Kesin sebep doğrulanmadı; aynı çalıştırmadaki sonraki istekler başarılı olduğu için ilk bağlantıya özgü geçici bir ağ gecikmesi olduğu düşünülüyor | Test tekrarlandı; tüm istekler HTTP 200. Kod değişikliği gerekmedi |
 | 2026-11-28 | Lint: `react-hooks/set-state-in-effect` (useStudyRoom) | Lobi değişince katılımcıları yükleyen effect, state güncelleyen fonksiyonu doğrudan çağırıyordu | Ayrı effect kaldırıldı; ilk yükleme canlı kanal bağlantısı içinde, `await` sonrasında yapılıyor |
 | 2026-11-28 | Lint: `no-useless-assignment` (FeaturedRoomCard) | Değişkene verilen ilk değer hiç kullanılmıyordu | İlk değer kaldırıldı |
+| 2026-11-29 | DM konuşma paneli ve sayfa, mesaj sayısı arttıkça dikey uzuyordu (kullanıcının manuel testi) | Mesaj listesi `flex: 1` idi ama üst kapsayıcıların yüksekliği belirsizdi (kartlar içeriğe göre büyüyordu); flex-basis 0 olan öğe içerikle uzadı, sabit yükseklik etkisiz kaldı | Düzen ekran yüksekliğine sabitlendi; yükseklik zincirinde `min-height: 0`; yalnızca mesaj ve konuşma listeleri `overflow-y: auto`. Başa eklemede kaydırma konumu ilk mesaj kimliğine göre korunuyor |
 | 2026-11-28 | Bugünkü Odak kartı çok hedef eklenince uzuyor, yanındaki kartların boyutunu bozuyordu (kullanıcının manuel testi) | Liste yüksekliği içerik kadar büyüyor ve grid satırını uzatıyordu | Liste alanına sabit yükseklik ve `overflow-y: auto`; başlık, ilerleme çubuğu ve form sabit (DESIGN.md §15.1). Görsel doğrulama kullanıcıda |
 | 2026-11-28 | Headless Chrome ekran görüntüsü komutu takıldı (60 sn zaman aşımı) | `--virtual-time-budget` seçeneği, Vite geliştirme sunucusunun açık tuttuğu HMR bağlantısı nedeniyle bitmiyor olabilir (doğrulanmadı) | Komut durduruldu; kullanıcının isteğiyle otomatik görsel test atlandı |
 | 2026-11-28 | `vite preview` başlatılamadı: "Found another Vite preview process" | Önceki oturumda başlatılan önizleme sunucusu kapanmamıştı (arka plan görevi durdurulsa da alt süreç çalışmaya devam etmişti) | Var olan sunucu ekran görüntüleri için kullanıldı, ardından süreç kapatıldı |

@@ -102,6 +102,19 @@
   font-size: 0.875rem;
 }
 
+.profile-dialog-safety {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.profile-dialog-safety .profile-dialog-placeholder {
+  flex-basis: 100%;
+}
+
 .profile-dialog-actions {
   display: flex;
   flex-wrap: wrap;

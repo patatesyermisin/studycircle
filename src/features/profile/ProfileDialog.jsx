@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import CountryFlag from '../../components/CountryFlag'
 import UserAvatar from '../../components/UserAvatar'
+import { blockUser, unblockUser } from '../../lib/dmApi'
 import { fetchUserProfile, runFriendAction } from '../../lib/friendsApi'
 import { getSocialErrorMessage } from '../../lib/socialErrors'
 import FriendActionButtons from '../friends/FriendActionButtons'
 import FriendRoomJoin from '../friends/FriendRoomJoin'
 import PresenceBadge from '../friends/PresenceBadge'
+import ReportDialog from '../safety/ReportDialog'
 import '../rooms/rooms.css'
 import './ProfileDialog.css'
 
@@ -17,6 +19,7 @@ function ProfileDialog({ userId, currentUserId, studyRoom, onClose, onEditProfil
   const [reloadToken, setReloadToken] = useState(0)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState('')
+  const [reporting, setReporting] = useState(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -42,6 +45,25 @@ function ProfileDialog({ userId, currentUserId, studyRoom, onClose, onEditProfil
     setActionError('')
     setBusy(true)
     const { error } = await runFriendAction(action, userId)
+    setBusy(false)
+    if (error) setActionError(getSocialErrorMessage(error, 'İşlem tamamlanamadı. Lütfen tekrar dene.'))
+    setReloadToken((token) => token + 1)
+  }
+
+  // Engelleme arkadaşlığı ve bekleyen istekleri kaldırır; engel kaldırılınca arkadaşlık geri gelmez.
+  async function toggleBlock() {
+    const blocking = !state.profile.blockedByMe
+    if (
+      blocking &&
+      !window.confirm(
+        `${state.profile.displayName} engellensin mi? Arkadaşlığınız ve bekleyen istekler kaldırılır; birbirinize mesaj ve arkadaşlık isteği gönderemezsiniz.`,
+      )
+    ) {
+      return
+    }
+    setActionError('')
+    setBusy(true)
+    const { error } = blocking ? await blockUser(userId) : await unblockUser(userId)
     setBusy(false)
     if (error) setActionError(getSocialErrorMessage(error, 'İşlem tamamlanamadı. Lütfen tekrar dene.'))
     setReloadToken((token) => token + 1)
@@ -163,18 +185,50 @@ function ProfileDialog({ userId, currentUserId, studyRoom, onClose, onEditProfil
                   Profilimi düzenle
                 </button>
               ) : (
-                <FriendActionButtons
-                  relation={profile.relation}
-                  displayName={profile.displayName}
-                  busy={busy}
-                  onAction={handleAction}
-                  allowRemove
-                />
+                <>
+                  {profile.canMessage && (
+                    <button
+                      type="button"
+                      className="room-button room-button--primary"
+                      onClick={() => {
+                        onClose()
+                        onNavigate('messages', { dmUserId: profile.id })
+                      }}
+                    >
+                      Mesaj gönder
+                    </button>
+                  )}
+                  {!profile.blockedByMe && (
+                    <FriendActionButtons
+                      relation={profile.relation}
+                      displayName={profile.displayName}
+                      busy={busy}
+                      onAction={handleAction}
+                      allowRemove
+                    />
+                  )}
+                </>
               )}
             </div>
+
+            {!isMe && (
+              <div className="profile-dialog-safety">
+                {profile.blockedByMe && <p className="profile-dialog-placeholder">Bu kişiyi engelledin.</p>}
+                <button type="button" className="room-link-button" disabled={busy} onClick={toggleBlock}>
+                  {profile.blockedByMe ? 'Engeli kaldır' : 'Engelle'}
+                </button>
+                <button type="button" className="room-link-button" onClick={() => setReporting(true)}>
+                  Şikâyet et
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
+
+      {reporting && profile && (
+        <ReportDialog userId={profile.id} displayName={profile.displayName} onClose={() => setReporting(false)} />
+      )}
     </dialog>
   )
 }

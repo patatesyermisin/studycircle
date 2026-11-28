@@ -25,6 +25,23 @@ const SOCIAL_MESSAGES = {
   not_friends: 'Bu kişiyle arkadaş değilsiniz.',
   too_many_pending: 'Yanıt bekleyen çok fazla isteğin var. Bazılarını iptal edip tekrar dene.',
   friend_rate_limited: 'Kısa sürede çok fazla istek gönderdin. Birkaç dakika sonra tekrar dene.',
+  cannot_send_request: 'Bu kullanıcıya arkadaşlık isteği gönderilemiyor.',
+  // Özel mesajlar
+  cannot_message: 'Bu kişiye mesaj gönderemezsin. Yalnızca arkadaşlarınla mesajlaşabilirsin.',
+  empty_message: 'Boş mesaj gönderilemez.',
+  message_too_long: 'Mesaj en fazla 500 karakter olabilir.',
+  rate_limited: 'Çok hızlı mesaj gönderiyorsun. Birkaç saniye bekleyip tekrar dene.',
+  duplicate_message: 'Aynı mesajı az önce gönderdin.',
+  no_public_room: 'Davet gönderebilmek için herkese açık bir lobide olmalısın.',
+  message_not_found: 'Mesaj bulunamadı.',
+  // Engelleme ve şikâyet
+  cannot_block_self: 'Kendini engelleyemezsin.',
+  cannot_report_self: 'Kendini şikâyet edemezsin.',
+  report_reason_invalid: 'Lütfen bir şikâyet nedeni seç.',
+  report_details_too_long: 'Açıklama en fazla 300 karakter olabilir.',
+  report_message_invalid: 'Bu mesaj şikâyet edilemez.',
+  report_rate_limited: 'Kısa sürede çok fazla şikâyet gönderdin. Lütfen daha sonra tekrar dene.',
+  already_reported: 'Bunu kısa süre önce zaten şikâyet ettin.',
   not_authenticated: 'Oturumunun süresi dolmuş. Lütfen tekrar giriş yap.',
   not_configured: 'Sunucu bağlantısı yapılandırılmamış.',
 }
@@ -35,7 +52,7 @@ export function getSocialErrorMessage(error, fallback) {
   if (SOCIAL_MESSAGES[key]) return SOCIAL_MESSAGES[key]
   // RPC bulunamadı: migration uygulanmamış.
   if (error.code === 'PGRST202') {
-    return 'Profil ve arkadaşlık sistemi için veritabanı kurulumu tamamlanmamış. Lütfen daha sonra tekrar dene.'
+    return 'Bu özellik için veritabanı kurulumu tamamlanmamış. Lütfen daha sonra tekrar dene.'
   }
   return getDbErrorMessage(error, fallback)
 }

@@ -25,11 +25,12 @@ Bu dosya, StudyCircle üzerinde çalışan Claude Code (ve diğer geliştiricile
 - **Lobi kuralları sunucudadır:** Lobi/oturum tablolarına istemci yalnızca SELECT yapar; tüm yazma işlemleri `security definer` RPC'lerle (`create_room`, `join_*`, `leave_room`, `start_focus`, `start_break`, `end_session`, `heartbeat`). Süreler yalnızca sunucu zaman damgalarından hesaplanır; istemciden süre gönderilmez.
 - **Lobi SQL'inde kilit kuralı:** Kullanıcı durumunu değiştiren her RPC önce `private.lock_user` alır ve `private.expire_user_if_stale` çalıştırır. Kilit sırası: kullanıcı → lobi satırı → oturum satırı. Başkası adına temizlik kilit beklemez (try-lock / `SKIP LOCKED`). Yeni lobi RPC'leri bu kalıba uymalı. Sohbet: `send_room_message` de bu kalıbı izler ve INSERT'ten önce lobi başına sohbet kilidini (7303) alır; istemci "son alınan mesaj numarasını" yalnızca sunucu sorgusundan ilerletir.
 - **Profil ve arkadaşlık:** `profiles` genişletildi (avatar, fotoğraf yolu, ülke, biyografi); profil yalnızca RPC'lerle güncellenir. Profil fotoğrafları özel `avatars` Storage bucket'ında; imzalı URL'ler `src/lib/avatarUrls.js` önbelleğinden alınır (render içinde URL üretme). Lobi/sohbet avatarları `src/lib/profileCache.js` ile toplu okunur; avatar için her yerde `UserAvatar` kullanılır. Arkadaşlıklar `friendships` (çift başına tek satır), tüm işlemler RPC ile (`src/lib/friendsApi.js`). Profil penceresi uygulama kabuğunda tek yerde; başka ekranlar `useProfileViewer().openProfile(userId)` çağırır. Başka kullanıcılara e-posta, son görülme zamanı veya çalışma geçmişi gösterilmez.
+- **Özel mesajlar (DM):** `dm_conversations`, `dm_messages`, `user_blocks`, `private.reports`; erişim yalnızca RPC (`src/lib/dmApi.js`). Kullanıcı başına tek Realtime kanalı `user:<id>` uygulama kabuğundaki `useDirectMessages` içinde açılır (tekrar çağrılmamalı; `dm` nesnesi prop olarak iletilir). Sinyaller içerik taşımaz. DM yazma RPC'leri arkadaşlık çift kilidini (7304) kullanır; kilit sırası gönderen (7306/7307) → çift (7304). Lobi daveti kartı yalnızca sunucunun ürettiği `room_invite` mesajında çizilir.
 - **Lobi durumu uygulama genelindedir:** `useStudyRoom` uygulama kabuğunda bir kez çalışır (Realtime kanalı + 30 sn bağlantı sinyali). Yeni bir yerde tekrar çağrılmamalı; `studyRoom` nesnesi prop olarak iletilir. Şema `supabase/migrations/` içindeki SQL dosyalarıyla yönetilir; kullanıcı bunları SQL Editor'da uygular. Vercel planlanıyor, kurulmadı.
 - **Veri erişimi:** Bileşenler Supabase'i doğrudan çağırmaz; `src/lib/*Api.js` fonksiyonları ve `src/hooks/` içindeki hook'lar üzerinden erişir.
 - **Oturum:** `src/features/auth/AuthProvider.jsx` (`main.jsx` içinde uygulamayı sarar). Bileşenler oturuma `useAuth()` ile erişir. `App.jsx` oturum durumuna göre yükleme ekranı, giriş/kayıt ekranı veya uygulama kabuğunu gösterir. Kabuk `key={user.id}` ile render edilir; kullanıcı değişince geçici state sıfırlanır.
 - **Yönlendirme (routing):** Router kütüphanesi yok. Görünüm geçişi `App.jsx` içinde React state (`activeView`) ile yapılır; URL değişmez. Bu geçici bir prototip kararıdır.
-- **Veri:** Kullanıcı, profil, hedef, lobi, sohbet ve arkadaşlık verileri Supabase'ten gelir. Yalnızca haftalık gelişim ve seri `src/lib/demoData.js` içindeki demo verilerdir. Bileşenler veriyi bu dosyadaki fonksiyonlarla alır; gerçek veri kaynağı bağlandığında yalnızca bu katman değişmelidir.
+- **Veri:** Kullanıcı, profil, hedef, lobi, sohbet, arkadaşlık ve özel mesaj verileri Supabase'ten gelir. Yalnızca haftalık gelişim ve seri `src/lib/demoData.js` içindeki demo verilerdir. Bileşenler veriyi bu dosyadaki fonksiyonlarla alır; gerçek veri kaynağı bağlandığında yalnızca bu katman değişmelidir.
 - **Tasarım kaynağı:** `DESIGN.md` ve onaylı ana sayfa referansı `docs/design/dashboard-reference.png`.
 
 ### Klasör Yapısı
@@ -69,7 +70,8 @@ studycircle/
 │   │   ├── imageResize.js  → Fotoğrafı 512px'e küçültme ve WebP/JPEG sıkıştırma
 │   │   ├── countries.js    → Ülke kodları, Türkçe adlar, bayrak
 │   │   ├── friendsApi.js   → Arama, profil, arkadaşlık ve çevrim içi RPC çağrıları
-│   │   ├── socialErrors.js → Profil ve arkadaşlık hata mesajları
+│   │   ├── socialErrors.js → Profil, arkadaşlık, DM, engelleme ve şikâyet hata mesajları
+│   │   ├── dmApi.js        → Özel mesaj, okundu, engelleme ve şikâyet RPC çağrıları
 │   │   ├── navigation.js   → Menü öğeleri
 │   │   └── format.js       → Süre biçimlendirme, saate göre selamlama
 │   ├── hooks/
@@ -80,6 +82,8 @@ studycircle/
 │   │   ├── useFriends.js   → Arkadaşlar ve istekler (toplu sorgu; isteğe bağlı 60 sn yenileme)
 │   │   ├── useUserSearch.js → Kullanıcı adıyla arama (debounce, en az 2 karakter)
 │   │   ├── usePresencePing.js → Lobi dışında yaklaşık çevrim içi sinyali
+│   │   ├── useDirectMessages.js → DM bildirim kanalı, okunmamış toplamı, kurtarma (uygulama genelinde bir kez)
+│   │   ├── useDmOverview.js, useDmConversation.js → Konuşma listesi ve tek konuşma
 │   │   ├── useAvatarUrl.js, useUserProfile.js → Önbellek hook'ları
 │   │   ├── usePublicRooms.js → Açık lobi listesi ve arama
 │   │   └── useNow.js       → Ekran sayaçları için saniyelik zaman
@@ -99,12 +103,15 @@ studycircle/
 │   │   ├── rooms/          → Lobi arayüzü: RoomList, CreateRoomForm, JoinByCodeForm, RoomView,
 │   │   │                     StudyControls, ParticipantCard, InviteCodePanel, RoomChat, rooms.css
 │   │   ├── friends/        → UserRow, FriendActionButtons, PresenceBadge, FriendRoomJoin, friends.css
-│   │   └── profile/        → ProfileDialog, ProfileForm, AvatarPicker, profileViewer (context)
+│   │   ├── profile/        → ProfileDialog, ProfileForm, AvatarPicker, profileViewer (context)
+│   │   ├── messages/       → ConversationList, ConversationView, RoomInviteCard, messages.css
+│   │   └── safety/         → ReportDialog, BlockedUsersCard, safety.css
 │   └── pages/
 │       ├── HomePage        → Ana sayfa (CSS Grid bento düzeni)
 │       ├── RoomsPage       → Çalışma Odaları: lobi listesi/oluşturma veya canlı lobi ekranı
 │       ├── FriendsPage     → Arkadaşlar: liste, durumlar, arama, istekler
-│       ├── ProfilePage     → Profilim: bilgiler, avatar, fotoğraf
+│       ├── ProfilePage     → Profilim: bilgiler, avatar, fotoğraf, engellenenler
+│       ├── MessagesPage    → Mesajlar: konuşma listesi ve konuşma
 │       └── PlaceholderPage → Henüz geliştirilmemiş menü bölümleri için önizleme ekranı
 ├── eslint.config.js
 ├── vite.config.js

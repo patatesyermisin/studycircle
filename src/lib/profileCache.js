@@ -138,6 +138,14 @@ export function primeProfile(profile) {
   if (store(profile, Date.now())) notify()
 }
 
+// Çıkışta / kullanıcı değişince: önbellek ve bekleyen istekler temizlenir.
+export function clearProfileCache() {
+  cache.clear()
+  queued.clear()
+  clearTimeout(flushTimer)
+  flushTimer = null
+}
+
 export function subscribeProfiles(listener) {
   listeners.add(listener)
   return () => listeners.delete(listener)

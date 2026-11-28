@@ -294,3 +294,16 @@ Bunlar hakkında yeni gereksinim uydurma. İlk frontend için geri alınabilir p
 - **Ana sayfa arkadaş kartı:** demo verisi ve "Demo" etiketi kaldırıldı; en fazla 4 arkadaş, durum etiketi ve varsa lobi adı; gelen istek varsa "n yeni arkadaşlık isteğin var" bağlantısı.
 - **Lobi ve sohbet:** katılımcı kartlarında ve sohbet mesajlarında gerçek avatar/fotoğraf; ada tıklayınca profil penceresi açılır.
 - **Bayrak:** bayrak emojisi desteklenmeyen sistemlerde (Windows) iki harfli ülke kodu rozeti.
+
+### 15.5 Özel mesajlar (DM) — işlevsel arayüz prototipi (2026-11-29)
+
+**Durum: ÖNERİ / PROTOTİP.** Lobi sohbetinin (§15.3) balon dili ve Sage & Wood paleti kullanıldı; mevcut ekranlar yeniden tasarlanmadı.
+
+- **Menü:** sol menüde "Mesajlar" (konuşma balonu ikonu). Okunmamış mesaj varsa öğenin sağında krem zeminli küçük sayı rozeti ("99+" üst sınır); ekran okuyucu için "okunmamış" metni.
+- **Mesajlar sayfası:** masaüstünde solda "Konuşmalar" kartı (avatar, ad, son mesaj özeti — kendi mesajında "Sen:" öneki, lobi davetinde "Lobi daveti" —, saat/tarih, koyu yeşil okunmamış sayısı), sağda konuşma. 800px altında liste ve konuşma arasında geçiş; konuşmada "← Konuşmalar" butonu.
+- **Konuşma:** başlıkta avatar, ad (tıklayınca profil penceresi), @kullanıcıadı, "Şikâyet et" ve "Engelle / Engeli kaldır". Mesaj alanı krem zemin, kendi içinde kayar. Kendi mesajın sağda koyu yeşil balon, karşı tarafınki solda pastel yeşil. Her mesajda saat; gün değişiminde "Bugün" / "Dün" / tarih ayırıcısı. Gelen mesajlarda küçük "Şikâyet et" bağlantısı. Üstte "Daha eski mesajları yükle".
+- **Düzen (WhatsApp tarzı, 2026-11-29 düzeltmesi):** Mesajlar düzeni kullanılabilir ekran yüksekliğine sabittir; mesaj sayısı arttıkça sayfa uzamaz. Yalnızca mesaj listesi ve sol konuşma listesi kendi içinde kayar (ince, `--color-primary` başparmaklı kaydırma çubuğu); konuşma başlığı üstte, yazma alanı altta sabittir. Mobilde konuşma açıkken sayfa alt başlığı gizlenir.
+- **Yazma alanı:** 2 satırlık metin kutusu (Enter gönder, Shift+Enter yeni satır), kalan karakter sayacı, herkese açık lobideysen "Lobime davet et". Mesajlaşılamıyorsa yazma alanı yerine koyu ahşap kenarlı bilgi kutusu ("salt okunur").
+- **Lobi davet kartı:** kesikli çerçeveli krem kart; "Seni çalışma lobisine davet ediyor", lobi adı, konu ve doluluk, "Katıl" (dolu: "Dolu", kapanmış: "Bu lobi kapanmış", başka lobideysen açıklama).
+- **Şikâyet penceresi:** neden seçenekleri (Spam, Taciz veya zorbalık, Uygunsuz içerik, Başkasının kimliğine bürünme, Diğer), isteğe bağlı 300 karakter açıklama, gizlilik notu.
+- **Profil penceresi:** "Mesaj gönder" (yalnızca arkadaşsanız), alt kısımda "Engelle / Engeli kaldır" ve "Şikâyet et". **Arkadaşlar sayfası:** her arkadaş satırında "Mesaj gönder". **Profilim:** "Engellediğin kişiler" kartı.

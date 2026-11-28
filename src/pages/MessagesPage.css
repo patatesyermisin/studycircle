@@ -1,0 +1,119 @@
+.messages-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.messages-page-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  letter-spacing: -0.01em;
+}
+
+.messages-page-subtitle {
+  margin: 6px 0 0;
+  font-size: 1.0625rem;
+}
+
+/*
+ * WhatsApp benzeri düzen: konuşma alanı kullanılabilir ekran yüksekliğine sabitlenir; mesaj sayısı
+ * arttıkça sayfa uzamaz. Yalnızca mesaj listesi ve konuşma listesi kendi içinde kayar.
+ * Yükseklik zinciri: .messages-layout (belirli yükseklik) → kartlar (min-height: 0) →
+ * .dm-conversation (flex, min-height: 0) → .dm-messages (flex: 1, min-height: 0, overflow-y: auto).
+ * 240px: üst bar + sayfa başlığı + iç boşluklar (yaklaşık). dvh desteklenmiyorsa vh kullanılır.
+ */
+.messages-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 20px;
+  height: clamp(420px, calc(100vh - 240px), 960px);
+  height: clamp(420px, calc(100dvh - 240px), 960px);
+  min-height: 0;
+}
+
+.messages-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.messages-sidebar .card-title {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.messages-sidebar-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Odak çerçevesi ve seçili kenarlık kırpılmasın. */
+  padding: 3px;
+  margin: -3px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) var(--color-surface);
+}
+
+.messages-friends-link {
+  flex-shrink: 0;
+}
+
+.messages-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.messages-placeholder {
+  margin: auto;
+}
+
+.messages-sidebar-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.messages-sidebar-body::-webkit-scrollbar-track {
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.messages-sidebar-body::-webkit-scrollbar-thumb {
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+/* Geniş ekranda geri butonu gerekmez. */
+@media (min-width: 801px) {
+  .messages-page .dm-back {
+    display: none;
+  }
+}
+
+/* Mobil: liste ve konuşma arasında geçiş; tek sütun yine ekran yüksekliğine sabit.
+ * Üstteki yatay menü daha fazla yer kapladığı için pay büyüktür. Klavye açılınca sayfa,
+ * odaklanan yazma alanını görünür tutacak şekilde kayar; düzen yatay taşmaz. */
+@media (max-width: 800px) {
+  .messages-layout {
+    grid-template-columns: minmax(0, 1fr);
+    height: clamp(360px, calc(100vh - 220px), 900px);
+    height: clamp(360px, calc(100dvh - 220px), 900px);
+  }
+
+  .messages-page--open .messages-sidebar {
+    display: none;
+  }
+
+  .messages-page:not(.messages-page--open) .messages-main {
+    display: none;
+  }
+
+  .messages-page--open .messages-page-subtitle {
+    display: none;
+  }
+}

@@ -92,6 +92,14 @@ export function subscribeAvatarUrls(listener) {
   return () => listeners.delete(listener)
 }
 
+// Çıkışta / kullanıcı değişince: imzalı URL'ler ve bekleyen istekler temizlenir.
+export function clearAvatarUrls() {
+  cache.clear()
+  queued.clear()
+  clearTimeout(flushTimer)
+  flushTimer = null
+}
+
 // Dosya silindiğinde önbellekten çıkarılır.
 export function forgetAvatarUrl(path) {
   if (cache.delete(path)) notify()

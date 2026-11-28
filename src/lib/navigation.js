@@ -30,4 +30,10 @@ export const NAV_ITEMS = [
     icon: 'friends',
     description: 'Arkadaşlarını ve çalışma durumlarını görebileceğin bölüm.',
   },
+  {
+    id: 'messages',
+    label: 'Mesajlar',
+    icon: 'message',
+    description: 'Arkadaşlarınla birebir mesajlaşabileceğin bölüm.',
+  },
 ]

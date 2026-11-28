@@ -208,6 +208,13 @@ function FriendsPage({ studyRoom, onNavigate, initialSearch = '' }) {
                     </div>
                   }
                 >
+                  <button
+                    type="button"
+                    className="room-button"
+                    onClick={() => onNavigate('messages', { dmUserId: friend.id })}
+                  >
+                    Mesaj gönder
+                  </button>
                   <FriendRoomJoin
                     room={friend.room}
                     studyRoom={studyRoom}

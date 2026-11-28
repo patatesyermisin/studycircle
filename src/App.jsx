@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import AuthLoading from './features/auth/AuthLoading'
@@ -7,14 +7,18 @@ import { getDisplayName } from './features/auth/authUser'
 import useAuth from './features/auth/useAuth'
 import ProfileDialog from './features/profile/ProfileDialog'
 import { ProfileViewerContext } from './features/profile/profileViewer'
+import useDirectMessages from './hooks/useDirectMessages'
 import useGoals from './hooks/useGoals'
 import usePresencePing from './hooks/usePresencePing'
 import useProfile from './hooks/useProfile'
 import useStudyRoom from './hooks/useStudyRoom'
+import { clearAvatarUrls } from './lib/avatarUrls'
 import { clearPresence } from './lib/friendsApi'
 import { NAV_ITEMS } from './lib/navigation'
+import { clearProfileCache } from './lib/profileCache'
 import FriendsPage from './pages/FriendsPage'
 import HomePage from './pages/HomePage'
+import MessagesPage from './pages/MessagesPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ProfilePage from './pages/ProfilePage'
 import RoomsPage from './pages/RoomsPage'
@@ -38,6 +42,7 @@ function AppShell({ user, onSignOut }) {
   const [activeView, setActiveView] = useState('home')
   const [roomSearch, setRoomSearch] = useState('')
   const [friendSearch, setFriendSearch] = useState('')
+  const [dmUserId, setDmUserId] = useState(null)
   const [viewedUserId, setViewedUserId] = useState(null)
   const goalsState = useGoals(user.id)
   const profileState = useProfile(user.id)
@@ -47,7 +52,19 @@ function AppShell({ user, onSignOut }) {
   const studyRoom = useStudyRoom()
   // Lobi dışındayken yaklaşık "Çevrim içi" bilgisi için hafif sinyal (lobideyken lobi heartbeat'i yeterli).
   usePresencePing({ enabled: studyRoom.loadStatus === 'ready' && !studyRoom.room })
+  // Özel mesaj bildirimleri: kullanıcı başına tek kanal + okunmamış sayısı (uygulama genelinde bir kez).
+  const dm = useDirectMessages(user.id)
   const mainRef = useRef(null)
+
+  // Çıkışta veya kullanıcı değişince (kabuk kapanınca) paylaşılan önbellekler temizlenir.
+  // Kanal, zamanlayıcı ve dinleyiciler ilgili hook'ların temizleme fonksiyonlarında kapatılır.
+  useEffect(
+    () => () => {
+      clearProfileCache()
+      clearAvatarUrls()
+    },
+    [],
+  )
   // Profil tablosu henüz yüklenmediyse veya erişilemiyorsa Auth bilgileri kullanılır.
   const profile = {
     id: user.id,
@@ -81,16 +98,22 @@ function AppShell({ user, onSignOut }) {
     setActiveView(view)
     setRoomSearch(options.roomSearch ?? '')
     setFriendSearch(options.friendSearch ?? '')
+    setDmUserId(options.dmUserId ?? null)
     window.scrollTo(0, 0)
     mainRef.current?.focus({ preventScroll: true })
   }
 
-  const handledViews = ['home', 'rooms', 'friends', 'profile']
+  const handledViews = ['home', 'rooms', 'friends', 'profile', 'messages']
 
   return (
     <ProfileViewerContext.Provider value={profileViewer}>
       <div className="app-shell">
-        <Sidebar items={NAV_ITEMS} activeView={activeView} onNavigate={navigate} />
+        <Sidebar
+          items={NAV_ITEMS}
+          activeView={activeView}
+          onNavigate={navigate}
+          badges={{ messages: dm.unreadTotal }}
+        />
 
         <div className="app-main">
           <Header
@@ -121,6 +144,16 @@ function AppShell({ user, onSignOut }) {
               />
             )}
             {activeView === 'profile' && <ProfilePage userId={user.id} profileState={profileState} />}
+            {activeView === 'messages' && (
+              <MessagesPage
+                key={dmUserId ?? 'list'}
+                currentUserId={user.id}
+                dm={dm}
+                studyRoom={studyRoom}
+                onNavigate={navigate}
+                initialUserId={dmUserId}
+              />
+            )}
             {!handledViews.includes(activeView) && <PlaceholderPage item={activeItem} onNavigate={navigate} />}
           </main>
         </div>
