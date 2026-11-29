@@ -4,6 +4,8 @@
 
 ### 🔗 Canlı demo: **[studycircle-bice.vercel.app](https://studycircle-bice.vercel.app/)**
 
+### 📊 Sunum: **[PDF](presentation/StudyCircle_Gorsel_Sunum.pdf)** · **[PowerPoint (PPTX)](presentation/StudyCircle_Gorsel_Sunum.pptx)**
+
 Hesap oluşturup hemen kullanabilirsiniz (e-posta doğrulaması prototipte kapalıdır). Lobi, sohbet ve arkadaşlık özelliklerini denemek için iki farklı tarayıcıda iki hesap açmanızı öneririz.
 
 | | |
@@ -11,12 +13,23 @@ Hesap oluşturup hemen kullanabilirsiniz (e-posta doğrulaması prototipte kapal
 | Canlı uygulama | https://studycircle-bice.vercel.app/ |
 | Hackathon reposu | https://github.com/ODTU-KALTEV/batuhan-mutlu |
 | Geliştirme reposu | https://github.com/patatesyermisin/studycircle |
+| Sunum | [PDF](presentation/StudyCircle_Gorsel_Sunum.pdf) · [PPTX](presentation/StudyCircle_Gorsel_Sunum.pptx) |
 
 ---
 
 ## Proje hakkında
 
-StudyCircle, öğrencilerin çevrim içi olarak **birlikte ders çalışabildiği sosyal bir dijital kütüphanedir**. Eğitim Teknolojileri Hackathonu için geliştirildi.
+### Projenin amacı
+
+StudyCircle, küçük yaşlardan itibaren çalışma alışkanlığı kazanılmasını desteklemek, bu alışkanlığın eğitim hayatı boyunca sürdürülmesine yardımcı olmak ve ilerleyen yaşlarda uluslararası akademik ve mesleki bağlantılar kurulmasını sağlamak amacıyla geliştirilen bir eğitim platformudur.
+
+Öğrencilerin yalnız çalışmak yerine arkadaşlarıyla birlikte çalışabildiği, birbirlerinden motivasyon alabildiği, kendi hedeflerini belirleyebildiği ve gelişimlerini takip edebildiği dijital bir çalışma ortamı sunar.
+
+Üniversite ve kariyer döneminde ise kullanıcıların farklı ülkelerden, üniversitelerden ve sektörlerden insanlarla ortak ilgi alanları üzerinden tanışmasını ve birlikte öğrenmesini hedefler.
+
+StudyCircle'ın temel vizyonu yalnızca ders çalışmayı kolaylaştırmak değil, sürdürülebilir bir çalışma alışkanlığı ve uluslararası bir öğrenme topluluğu oluşturmaktır.
+
+Proje, Eğitim Teknolojileri Hackathonu için geliştirilmiştir.
 
 ### Çözdüğü problem
 
@@ -29,8 +42,6 @@ StudyCircle bu etkiyi çevrim içi ortama taşır:
 - Öğrenciler **çalışma odalarında** buluşur, herkes kendi sayacını başlatır ve diğerlerinin çalıştığını canlı görür.
 - **Gerçek çalışma süreleri, günlük seri ve hedefler** düzenli çalışma alışkanlığını görünür ve ölçülebilir hâle getirir.
 - **Arkadaşlık, mesajlaşma ve global lobi araması** öğrencilerin kendilerine uygun çalışma ortamını ve çalışma arkadaşlarını bulmasını sağlar: aynı dili konuşan, aynı dersi çalışan veya aynı üniversiteden kişiler.
-
-Amaç; akran desteğiyle öz motivasyon, öz düzenleme ve düzenli çalışma alışkanlığı kazandırmak, üniversiteler arası ve uluslararası akran öğrenimini kolaylaştırmaktır.
 
 ## Özellikler
 
@@ -127,3 +138,19 @@ StudyCircle bir hackathon prototipidir. Gerçek kullanıcılara geniş ölçekte
 - 150 saniyeden uzun bağlantı kesintisinde (uyku, dondurulmuş sekme) kesinti süresi çalışmaya sayılmaz.
 - Üniversite, bölüm ve konu katalogları başlangıç listeleridir; eksiksiz veya resmî değildir.
 - Ayrı bir router yok (görünüm durumu URL'de tutulmaz); kod bölme yapılmadığı için JS paketi ~690 kB'tır.
+
+## İş modeli ve gelecek vizyonu
+
+> Bu bölümdeki maddeler **mevcut özellikler değildir**; StudyCircle'ın ilerleyen aşamalarda geliştirilmesi hedeflenen planlarıdır.
+
+**İş modeli**
+- Çocuklar ve öğrenciler için ücretsiz temel eğitim özellikleri
+- İsteğe bağlı bireysel premium abonelik
+- Üniversiteler ve şirketler için kurumsal lisanslar
+- Profesyonel eğitim ve sertifika programlarından komisyon geliri
+
+**Gelecek vizyonu**
+- Dünya Çalışma Ormanı haritası
+- Uluslararası üniversite ve şirket iş birlikleri
+- Profesyonel eğitimler ve sertifika programları
+- Çalışma alışkanlığını destekleyen ödül sistemi

@@ -9,6 +9,7 @@ Son güncelleme: 2026-12-03
 - Geliştirme reposu: https://github.com/patatesyermisin/studycircle (`origin/main`). Hackathon reposu: https://github.com/ODTU-KALTEV/batuhan-mutlu (`hackathon` remote'u; yerel `hackathon-release` branch'inden `main`'e normal push).
 - Son geliştirme commit'i `7f4706b`; hackathon reposuna ilk aktarım `da3e6b1` (organizasyonun `cae2d63` başlangıç commit'iyle birleştirme). Final teslim commit'i: "Finalize hackathon submission and documentation" (hash rapordadır).
 - README jüriye yönelik yeniden yazıldı (canlı demo, problem, özellikler, teknolojiler, kurulum, sınırlamalar). Son güvenlik kontrolü: tüm tablolarda RLS, `anon` izni yok, frontend yalnızca publishable anahtar, `npm audit` 0 açık, geçmişte gerçek gizli bilgi yok.
+- Hackathon sunumu `presentation/` klasöründe (`StudyCircle_Gorsel_Sunum.pdf`, `StudyCircle_Gorsel_Sunum.pptx`); README'nin en üstünden bağlantılı. README'ye proje amacı ile iş modeli/gelecek vizyonu (mevcut özellik değil, plan) eklendi.
 - Bilinen prototip sınırlamaları README'de ve aşağıdaki "Eksiklikler ve Bilinen Sorunlar" bölümünde.
 
 Aşağıdaki maddeler geliştirme sürecinin tarihsel kaydıdır.
@@ -107,7 +108,8 @@ Son geliştirme commit'i: `7f4706b` (Implement profiles, filters, statistics and
 | 2026-12-03 | Gelişmiş profil, global filtreler, kataloglar, kurucu profili, istatistikler/seri/Hedefler/Gelişim/Takvim ve UI polish tek commit olarak kaydedildi ve `origin/main`'e push edildi | `7f4706b` |
 | 2026-12-03 | Hackathon reposuna aktarım: `hackathon-release` branch'inde organizasyonun başlangıç commit'iyle (`cae2d63`) birleştirme, normal push | `da3e6b1` |
 | 2026-12-03 | Vercel yayını (kullanıcı); canlı site testleri 10/10 başarılı | — |
-| 2026-12-03 | Final teslim: README (jüri için), PROGRESS/PROJECT_CONTEXT yayın bilgileri, son güvenlik kontrolü; iki repoya push | rapor |
+| 2026-12-03 | Final teslim: README (jüri için), PROGRESS/PROJECT_CONTEXT yayın bilgileri, son güvenlik kontrolü; iki repoya push | `e737766` (hackathon: `0dff398`) |
+| 2026-12-03 | Sunum eklendi (`presentation/` PDF + PPTX, içerik değiştirilmedi); README'ye sunum bağlantıları, yeni proje amacı, iş modeli ve gelecek vizyonu (gelecek planı olarak) | rapor |
 
 ### Commit ve push (2026-12-03, kullanıcı onayıyla)
 
