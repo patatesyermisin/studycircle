@@ -52,7 +52,9 @@ Geliştirme ortamında Node.js v24.20.0 kullanılıyor.
   - `20261128150100_create_friendships.sql`: `friendships` (çift başına tek satır; `pending` / `accepted`), `private.friend_request_limits` (hız sınırı), `private.presence` (lobi dışı yaklaşık çevrim içi). RPC'ler: `search_users`, `get_user_profile`, `send_friend_request`, `respond_friend_request`, `cancel_friend_request`, `remove_friend`, `get_friends_overview`, `ping_presence`, `clear_presence`.
 - **Özel mesajlaşma, engelleme, şikâyet (kullanıcı tarafından uygulandı, 2026-11-29; kontrol sorgusu 9/9):**
   - `20261129100000_create_direct_messages.sql`: `dm_conversations` (çift başına tek), `dm_messages` (metin / lobi daveti), `user_blocks`, `private.reports`; DM, okundu, özet, engelleme ve şikâyet RPC'leri; kullanıcı başına `user:<id>` Realtime kanalı ve politikası; `send_friend_request` ve `get_user_profile` engel kontrolüyle yeniden tanımlandı.
-- **Henüz yok:** Şikâyet inceleme/moderasyon aracı; şifre sıfırlama.
+- **Sohbet fotoğrafları (kullanıcı tarafından uygulandı, 2026-11-29; kontrol sorgusu 14/14):**
+  - `20261129120000_chat_images.sql`: `chat_images` (yalnızca Storage yolu + metadata), `room_messages` / `dm_messages` + `has_image`, özel `chat-images` bucket'ı (500 KB, WebP/JPEG) ve Storage politikaları, yükleme hakkı / fotoğraflı gönderim / istemci temizliği RPC'leri, günlük süresi dolanları işaretleme (`pg_cron`). `get_room_messages`, `dm_message_json`, `get_dm_overview`, `report_user` yeniden tanımlandı.
+- **Henüz yok:** Şikâyet inceleme/moderasyon aracı; sohbet fotoğrafları için fiziksel Storage temizliği (Edge Function) ve içerik moderasyonu; lobi sohbeti mesaj şikâyeti; şifre sıfırlama.
 
 ### Planlanan (henüz kurulmadı)
 
@@ -76,6 +78,7 @@ Durum etiketleri:
 | Arkadaş ekleme | Çalışıyor (backend) | Kullanıcı adıyla arama; istek gönderme/iptal/kabul/ret; arkadaş silme; arkadaşların yaklaşık durumu (Çalışıyor / Molada / Çevrim içi / Çevrim dışı); arkadaşın herkese açık lobisine katılma. Kullanıcı testi (2026-11-29): arkadaşlık 13/13, otomatik güncelleme 5/5 başarılı; eşzamanlılık ve doğrudan API testleri yapılmadı |
 | Profil özelleştirme ve görüntüleme | Çalışıyor (backend) | Görünen ad, kullanıcı adı, 150 karakter biyografi, isteğe bağlı ülke ve bayrak, 10 hazır avatar, profil fotoğrafı (Supabase Storage). Profil penceresi lobi, sohbet, arkadaş listesi ve aramadan açılır. Kullanıcı testi (2026-11-29): profil ve fotoğraf 10/10 başarılı; Storage temizliği ve yetki denemeleri yapılmadı |
 | Özel mesajlaşma (DM), engelleme, şikâyet | Çalışıyor (backend) | Yalnızca karşılıklı arkadaşlar; bire bir, anlık, kalıcı; okunmamış sayısı ve menü rozeti; herkese açık lobi daveti; engelleme (arkadaşlığı ve istekleri kaldırır); profil ve gelen mesaj şikâyeti (moderasyon aracı yok) |
+| Sohbet fotoğrafları (lobi + DM) | Çalışıyor (backend) | Mesaj başına bir fotoğraf (+ isteğe bağlı metin); istemcide 1600 px / 500 KB WebP'ye yeniden kodlama (EXIF atılır); gönderim öncesi önizleme; büyük önizleme penceresi. Amaç: soru fotoğrafıyla yardım isteme. İçerik moderasyonu yok. Kullanıcı testi (2026-11-29): 20/20 (lobi 7/7, DM 8/8, genel 5/5); ileri güvenlik, eşzamanlılık, Storage temizliği, EXIF, şikâyet kanıtı ve mobil doğrulanmadı |
 | Grup içi mesajlaşma (canlı lobi sohbeti) | Çalışıyor (backend) | Temel özellik. Lobi üyeleri arasında gerçek zamanlı, kalıcı, düz metin sohbet; açılıp kapanan panel; spam engeli. İki hesapla 10 manuel test başarılı (2026-11-28). Otomatik temizlik, doğrudan API güvenliği, eşzamanlı gönderim ve bağlantı kesintisi testleri yapılmadı |
 | Çalışma sayacı | Çalışıyor (backend) | Kişisel sayaç: Hazırlanıyor / Çalışıyor / Molada; süreler sunucu zaman damgalarından; geçmiş kalıcı. Manuel test edildi |
 | Günlük seri ve kişisel ilerleme | Demo | Haftalık grafik ve 5 günlük seri örnek veridir; gerçek hesaplama yok |
@@ -131,7 +134,17 @@ Lobi sisteminde doğrudan API güvenlik testleri (RLS/RPC yetki denemeleri) ve e
 
 **Bilinen hata (ÖNCELİKLİ, 2026-11-30'da araştırılacak):** çalışma oturumu kapatılmadan lobiden veya siteden ayrılınca çalışma süresi kaydedilmiyor gibi görünüyor; nedeni belirlenmedi (PROGRESS.md → Eksiklikler ve Bilinen Sorunlar).
 
-**Sıradaki geliştirme (kullanıcı kararı, 2026-11-29):** lobi sohbetinde ve DM'de fotoğraf paylaşımı (öğrencilerin çözemedikleri soruların fotoğrafıyla yardım istemesi).
+**Sohbet fotoğrafları (lobi sohbeti ve DM):** tamamlandı (2026-11-29): SQL uygulandı, kontrol sorgusu 14/14, manuel testler 20/20. Yayın öncesi eksiklikler: fiziksel Storage temizliği, içerik moderasyonu, lobi mesajı şikâyeti, gerçek dosya içeriği doğrulaması.
+
+**Sıradaki öncelikli görev:** oturum kapatılmadan lobiden/siteden ayrılınca çalışma süresinin kaydedilmemesi hatası.
+
+### Kesinleşmiş Fotoğraf Paylaşımı Kararları (kullanıcı kararı, 2026-11-29)
+
+- Lobi sohbetinde ve DM'de; amaç öğrencilerin çözemedikleri soruların fotoğraflarıyla yardım istemesi.
+- JPG/JPEG, PNG, WebP; mesaj başına en fazla bir fotoğraf; yalnızca fotoğraf veya fotoğraf + metin (500 karakter).
+- Orijinal ≤5 MB; sıkıştırılmış ≤500 KB; uzun kenar ≤1600 px; WebP (gerekirse JPEG); EXIF/konum atılır.
+- PDF, video, GIF, SVG, ZIP ve diğer türler yok.
+- Lobi fotoğrafları lobi mesajlarının saklama süresine uyar (30 gün / lobi kapandıktan 24 saat); DM fotoğrafları mesaj geçmişiyle saklanır.
 
 ### Kesinleşmiş DM Kararları (kullanıcı kararı, 2026-11-29)
 
@@ -193,7 +206,8 @@ Ayrıntılar: DESIGN.md §7.1.
 - Dinamik avatarlar
 - Gerçek zamanlı kullanıcı takibi
 - Odaklanma sayacı (çalışma sayacıyla ilişkisi henüz netleşmedi)
-- Lobi sohbetinde resim ve PDF paylaşımı (kullanıcı notu, 2026-11-28; depolama, boyut sınırı, güvenlik ve moderasyon kararları gerekecek)
+- Lobi sohbetinde PDF paylaşımı (kullanıcı notu, 2026-11-28; fotoğraf paylaşımı 2026-11-29'da kodlandı)
+- Sohbet fotoğrafları için içerik moderasyonu ve fiziksel Storage temizliği (Edge Function)
 
 ## Sayfalar
 
@@ -278,6 +292,11 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | 2026-11-29 | Lobi daveti: lobi istemciden alınmaz; gönderenin aktif üyesi olduğu herkese açık ve açık lobi sunucuda bulunur. Davet kartı yalnızca `room_invite` mesajlarında çizilir (düz metin kart olmaz). Katılma mevcut `join_public_room` ile; özel lobi ve davet kodu paylaşılmaz. |
 | 2026-11-29 | Engelleme: arkadaşlığı ve bekleyen istekleri siler; engel varken iki taraf birbirine istek ve mesaj gönderemez (sunucuda; hata kodu kimin engellediğini açığa çıkarmaz). Engel kaldırılınca arkadaşlık geri gelmez. Eski konuşma salt okunur kalır. Lobi sohbeti ve lobi katılımı engellemeden etkilenmez (desteklenmiyor). |
 | 2026-11-29 | Şikâyet: profil veya kendine gelen DM mesajı; neden + isteğe bağlı 300 karakter açıklama; kanıt (profil ve mesaj kopyası) `private.reports` içinde; kimseye açık değil. 24 saatte 10 şikâyet, aynı hedef/mesaj için 24 saatte bir. Kayıt alınması moderasyon yapıldığı anlamına gelmez; inceleme süreci gerçek kullanıcılardan önce kurulmalı. |
+| 2026-11-29 | Sohbet fotoğrafı veri modeli: tek `chat_images` tablosu (yalnızca Storage yolu ve metadata; binary/Base64 yok), mesaj tablolarında `has_image` bayrağı. Fotoğraf-mesaj bağı `chat_images.room_message_id` / `dm_message_id` (benzersiz). Mevcut metin RPC'leri değişmedi; okuma fonksiyonları `create or replace` ile `image` alanı kazandı. |
+| 2026-11-29 | Fotoğraf akışı: sunucu yükleme hakkı verir ve dosya yolunu kendisi üretir (`room/<lobi>/<kullanıcı>/<uuid>` veya `dm/<küçük>_<büyük>/<kullanıcı>/<uuid>`); istemci yalnızca o yola yükleyebilir; gönderim RPC'si kaydı kilitleyip sahip, kapsam, sohbet, tek kullanım, 1 saat sınırı ve Storage'daki dosyanın varlığı/boyutu/MIME'ını doğrular. İstemcinin gönderdiği yol veya kimliğe güvenilmez. |
+| 2026-11-29 | Fotoğraf erişimi: özel `chat-images` bucket'ı, public URL yok, istemcide 10 dk imzalı URL (ekrana yaklaşınca istenir, ortak `signedUrlCache` ile önbellek). Lobi fotoğrafı yalnızca aktif üyelere, DM fotoğrafı yalnızca iki katılımcıya. Bağlanmış dosya Storage'dan silinemez (yanıtı kaybolan başarılı gönderim korunur). İmzalı URL süresi boyunca bağlantıya sahip herkes görseli açabilir (kabul edildi, belgelendi). |
+| 2026-11-29 | Fotoğraf kilit sırası: yükleme hakkı 7309 (yalnızca sayım); lobi fotoğrafı 7301 → 7303 → `chat_images` satırı; DM fotoğrafı 7307 → 7304 → `chat_images` satırı. Spam: mevcut mesaj sınırları + 10 dk'da 10 yükleme, en fazla 5 bekleyen yükleme; başarısız gönderim aynı yüklemeyle tekrar denenir. |
+| 2026-11-29 | Fotoğraf temizliği: veritabanında günlük işaretleme (`expired_at`; erişim hemen kapanır). İptal: önce sunucuda `cancel_chat_images` (gönderimle aynı satır kilidi; bağlanmış kayıt iptal edilmez; kayıt SİLİNMEZ, hız sınırında sayılmaya devam eder), sonra istemci yalnızca iptal edilmiş ve bağlanmamış dosyayı Storage API ile siler (silme politikası bunu şart koşar). İptal edilen kayıt gönderilemez ve ona yüklenemez. Storage nesneleri SQL ile silinmez; süresi dolmuş/iptal edilmiş dosyaların fiziksel silinmesi için sunucu işi (Edge Function) gerekiyor — yapılmadı (2026-11-30 yapılacaklar). Gelecekteki temizlik `retained_for_report` dosyalarını ve `private.reports` kanıtlarındaki yolları korumalı. Hesap/lobi silinirse kayıtlar cascade ile gider ve Storage'da sahipsiz dosya kalabilir. |
 | 2026-11-29 | Çıkışta: DM ve lobi kanalları, zamanlayıcılar ve dinleyiciler hook temizliğinde kapanır; profil ve imzalı URL önbellekleri uygulama kabuğu kapanınca temizlenir. |
 | 2026-11-28 | Hesaptan bilinçli çıkış: önce `leave_room` çağrılır (çalışma oturumu bitirilir, lobiden ayrılınır; en fazla 4 sn beklenir), ardından hesaptan çıkılır. Ayrılma isteği başarısız olursa çıkış yine denenir; oturum sunucuda 150 sn / 10 dk kuralıyla kapanır. (Önceki "çıkış lobiden ayrılmaz" kararının yerine geçer.) |
 

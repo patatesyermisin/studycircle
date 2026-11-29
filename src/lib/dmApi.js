@@ -1,3 +1,4 @@
+import { toChatImage } from './chatImagesApi'
 import { primeProfile } from './profileCache'
 import { supabase } from './supabaseClient'
 
@@ -42,10 +43,13 @@ export function toDmMessage(row) {
     id: Number(row.id),
     senderId: row.sender_id,
     kind: row.kind,
-    body: row.body,
+    body: row.body ?? null,
     createdAt: row.created_at,
     // Davet kartı yalnızca sunucunun ürettiği 'room_invite' mesajlarında gösterilir.
     room: row.kind === 'room_invite' ? toInviteRoom(row.room) : null,
+    // Fotoğraf: { id, path, width, height } veya null.
+    image: toChatImage(row.image),
+    hasImage: Boolean(row.image) || (row.kind === 'text' && row.body == null),
   }
 }
 
@@ -84,6 +88,14 @@ export async function sendDm(userId, body) {
   }))
 }
 
+// Fotoğraf (+ isteğe bağlı metin). Arkadaşlık ve engel kontrolü sunucuda, kilit altında.
+export async function sendDmImage(userId, body, imageId) {
+  return mapResult(
+    await rpc('send_dm_image', { p_user_id: userId, p_body: body || null, p_image_id: imageId }),
+    (data) => ({ conversationId: data.conversation_id, message: toDmMessage(data.message) }),
+  )
+}
+
 export async function sendDmRoomInvite(userId) {
   return mapResult(await rpc('send_dm_room_invite', { p_user_id: userId }), (data) => ({
     conversationId: data.conversation_id,
@@ -104,6 +116,7 @@ export async function fetchDmOverview() {
         ? {
             kind: row.last_message.kind,
             preview: row.last_message.preview,
+            hasImage: Boolean(row.last_message.has_image),
             fromMe: row.last_message.from_me,
             createdAt: row.last_message.created_at,
           }

@@ -1,3 +1,4 @@
+import { toChatImage } from './chatImagesApi'
 import { supabase } from './supabaseClient'
 
 // Lobi sohbeti. Tabloya doğrudan erişim yoktur; okuma ve yazma RPC fonksiyonlarıyla yapılır.
@@ -17,8 +18,13 @@ function toMessage(row) {
     userId: row.user_id,
     displayName: row.display_name,
     username: row.username,
-    body: row.body,
+    // Yalnızca fotoğraf mesajında metin yoktur (null).
+    body: row.body ?? null,
     createdAt: row.created_at,
+    // Fotoğraf mesajı: { id, path, width, height }. Süresi dolmuşsa null (has_image ile birlikte).
+    image: toChatImage(row.image),
+    // Metinsiz mesaj her zaman fotoğraf mesajıdır; görsel kaldırılmışsa yer tutucu gösterilir.
+    hasImage: Boolean(row.image) || row.body == null,
   }
 }
 
@@ -32,6 +38,18 @@ export async function fetchRoomMessages(roomId, afterId = null) {
 
 export async function sendRoomMessage(roomId, body) {
   const { data, error } = await rpc('send_room_message', { p_room_id: roomId, p_body: body })
+  if (error) return { data: null, error }
+  return { data: toMessage(data), error: null }
+}
+
+// Fotoğraf (+ isteğe bağlı metin). imageId, uploadChatImage ile alınmış yükleme kaydıdır;
+// sunucu sahipliği, lobiyi, dosyanın varlığını ve tek kullanımı doğrular.
+export async function sendRoomImageMessage(roomId, body, imageId) {
+  const { data, error } = await rpc('send_room_image_message', {
+    p_room_id: roomId,
+    p_body: body || null,
+    p_image_id: imageId,
+  })
   if (error) return { data: null, error }
   return { data: toMessage(data), error: null }
 }

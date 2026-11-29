@@ -1,9 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import UserAvatar from '../../components/UserAvatar'
 import useDmConversation from '../../hooks/useDmConversation'
+import useImageAttachment from '../../hooks/useImageAttachment'
 import useUserProfile from '../../hooks/useUserProfile'
+import { IMAGE_REUPLOAD_CODES } from '../../lib/chatImagesApi'
 import { DM_MAX_LENGTH, blockUser, unblockUser } from '../../lib/dmApi'
 import { getSocialErrorMessage } from '../../lib/socialErrors'
+import ChatImage from '../chat-images/ChatImage'
+import { ImageAttachButton, ImageAttachPreview } from '../chat-images/ImageAttachControls'
 import { useProfileViewer } from '../profile/profileViewer'
 import ReportDialog from '../safety/ReportDialog'
 import RoomInviteCard from './RoomInviteCard'
@@ -33,6 +37,7 @@ function ConversationView({ otherUserId, currentUserId, dm, studyRoom, onNavigat
     viewingLatest: atBottom,
   })
   const other = useUserProfile(otherUserId)
+  const attachment = useImageAttachment({ scope: 'dm', target: otherUserId, getErrorMessage: getSocialErrorMessage })
   const { openProfile } = useProfileViewer()
   const [draft, setDraft] = useState('')
   const [report, setReport] = useState(null) // { messageId } | null
@@ -88,7 +93,25 @@ function ConversationView({ otherUserId, currentUserId, dm, studyRoom, onNavigat
 
   async function submit() {
     const text = draft.trim()
-    if (!text || conversation.sending || !conversation.canSend) return
+    if (conversation.sending || attachment.busy || !conversation.canSend) return
+
+    // Fotoğraflı mesaj: önce yükle (daha önce yüklendiyse aynı yükleme), sonra gönder.
+    if (attachment.hasImage) {
+      scrollRef.current.stick = true
+      const upload = await attachment.ensureUploaded()
+      if (!upload) return
+      const result = await conversation.sendImage(text, upload.imageId)
+      if (result.ok) {
+        attachment.clearAfterSend()
+        setDraft('')
+      } else if (IMAGE_REUPLOAD_CODES.has(result.errorCode)) {
+        attachment.resetUpload()
+      }
+      inputRef.current?.focus()
+      return
+    }
+
+    if (!text) return
     scrollRef.current.stick = true
     const sent = await conversation.send(text)
     if (sent) setDraft('')
@@ -233,7 +256,15 @@ function ConversationView({ otherUserId, currentUserId, dm, studyRoom, onNavigat
                           onOpenRooms={() => onNavigate('rooms')}
                         />
                       ) : (
-                        <p className="dm-body">{message.body}</p>
+                        <>
+                          {message.hasImage && (
+                            <ChatImage
+                              image={message.image}
+                              label={isMine ? 'Gönderdiğin fotoğraf' : `${otherName} adlı kişinin fotoğrafı`}
+                            />
+                          )}
+                          {message.body && <p className="dm-body">{message.body}</p>}
+                        </>
                       )}
                       <p className="dm-meta">
                         <time dateTime={message.createdAt}>{timeFormatter.format(date)}</time>
@@ -270,6 +301,7 @@ function ConversationView({ otherUserId, currentUserId, dm, studyRoom, onNavigat
             submit()
           }}
         >
+          <ImageAttachPreview attachment={attachment} />
           <label htmlFor="dm-input" className="visually-hidden">
             Mesajın
           </label>
@@ -279,7 +311,11 @@ function ConversationView({ otherUserId, currentUserId, dm, studyRoom, onNavigat
             className="room-chat-input"
             rows={2}
             maxLength={DM_MAX_LENGTH}
-            placeholder="Mesaj yaz… (Enter: gönder, Shift+Enter: yeni satır)"
+            placeholder={
+              attachment.hasImage
+                ? 'Fotoğraf için açıklama yaz (isteğe bağlı)…'
+                : 'Mesaj yaz… (Enter: gönder, Shift+Enter: yeni satır)'
+            }
             value={draft}
             disabled={conversation.status !== 'ready'}
             onChange={(event) => {
@@ -294,6 +330,11 @@ function ConversationView({ otherUserId, currentUserId, dm, studyRoom, onNavigat
               {remaining} karakter kaldı
             </span>
             <div className="dm-composer-actions">
+              <ImageAttachButton
+                attachment={attachment}
+                inputId="dm-image-input"
+                disabled={conversation.sending || conversation.status !== 'ready'}
+              />
               {canInvite && (
                 <button type="button" className="room-button" disabled={conversation.sending} onClick={handleInvite}>
                   Lobime davet et
@@ -302,9 +343,18 @@ function ConversationView({ otherUserId, currentUserId, dm, studyRoom, onNavigat
               <button
                 type="submit"
                 className="room-button room-button--primary"
-                disabled={conversation.sending || !draft.trim() || conversation.status !== 'ready'}
+                disabled={
+                  conversation.sending ||
+                  attachment.busy ||
+                  (!draft.trim() && !attachment.hasImage) ||
+                  conversation.status !== 'ready'
+                }
               >
-                {conversation.sending ? 'Gönderiliyor…' : 'Gönder'}
+                {attachment.status === 'uploading'
+                  ? 'Yükleniyor…'
+                  : conversation.sending
+                    ? 'Gönderiliyor…'
+                    : 'Gönder'}
               </button>
             </div>
           </div>

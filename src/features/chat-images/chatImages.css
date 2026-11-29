@@ -1,0 +1,116 @@
+/* Sohbet fotoğrafları (lobi sohbeti ve DM ortak), Sage & Wood. */
+
+/* Balondaki fotoğraf: kontrollü boyut; oran önceden ayrılır (kaydırma zıplamaz). */
+.chat-image-frame {
+  display: grid;
+  place-items: center;
+  width: min(260px, 100%);
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: zoom-in;
+}
+
+.chat-image-frame:disabled {
+  cursor: default;
+}
+
+.chat-image-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chat-image-placeholder {
+  padding: 8px;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.chat-image-missing {
+  margin: 0;
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+/* Gönderim öncesi önizleme */
+.chat-image-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+}
+
+.chat-image-preview-img {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.chat-image-preview-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.chat-image-preview-error {
+  font-weight: 650;
+}
+
+.chat-image-attach {
+  padding: 8px 14px;
+}
+
+/* Büyük önizleme penceresi */
+.image-viewer {
+  max-width: 96vw;
+  max-height: 96svh;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+}
+
+.image-viewer::backdrop {
+  background: rgba(41, 59, 45, 0.75);
+}
+
+.image-viewer-body {
+  position: relative;
+}
+
+.image-viewer-img {
+  display: block;
+  max-width: 96vw;
+  max-height: 92svh;
+  object-fit: contain;
+}
+
+.image-viewer-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-cream);
+  color: var(--color-text);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}

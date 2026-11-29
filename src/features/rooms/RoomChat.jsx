@@ -1,9 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Card from '../../components/Card'
 import UserAvatar from '../../components/UserAvatar'
+import useImageAttachment from '../../hooks/useImageAttachment'
 import useRoomChat from '../../hooks/useRoomChat'
 import useUserProfile from '../../hooks/useUserProfile'
 import { MESSAGE_MAX_LENGTH } from '../../lib/chatApi'
+import { IMAGE_REUPLOAD_CODES } from '../../lib/chatImagesApi'
+import { getRoomErrorMessage } from '../../lib/roomErrors'
+import ChatImage from '../chat-images/ChatImage'
+import { ImageAttachButton, ImageAttachPreview } from '../chat-images/ImageAttachControls'
 import { useProfileViewer } from '../profile/profileViewer'
 import './RoomChat.css'
 
@@ -38,6 +43,7 @@ function MessageAuthor({ userId, fallbackName, onOpen }) {
 // Lobi sohbet paneli. Mesajlar düz metin olarak gösterilir (React metni HTML olarak yorumlamaz).
 function RoomChat({ roomId, userId, subscribeChat, isOpen, onClose }) {
   const chat = useRoomChat({ roomId, subscribeChat, isOpen })
+  const attachment = useImageAttachment({ scope: 'room', target: roomId, getErrorMessage: getRoomErrorMessage })
   const { openProfile } = useProfileViewer()
   const [draft, setDraft] = useState('')
   const listRef = useRef(null)
@@ -62,7 +68,25 @@ function RoomChat({ roomId, userId, subscribeChat, isOpen, onClose }) {
 
   async function submit() {
     const text = draft.trim()
-    if (!text || chat.sending) return
+    if (chat.sending || attachment.busy) return
+
+    // Fotoğraflı mesaj: önce yükle (daha önce yüklendiyse aynı yükleme), sonra gönder.
+    if (attachment.hasImage) {
+      stickToBottomRef.current = true
+      const upload = await attachment.ensureUploaded()
+      if (!upload) return
+      const result = await chat.sendImage(text, upload.imageId)
+      if (result.ok) {
+        attachment.clearAfterSend()
+        setDraft('')
+      } else if (IMAGE_REUPLOAD_CODES.has(result.errorCode)) {
+        attachment.resetUpload()
+      }
+      inputRef.current?.focus()
+      return
+    }
+
+    if (!text) return
     stickToBottomRef.current = true
     const sent = await chat.send(text)
     if (sent) setDraft('')
@@ -144,7 +168,13 @@ function RoomChat({ roomId, userId, subscribeChat, isOpen, onClose }) {
                         {formatMessageTime(message.createdAt)}
                       </time>
                     </p>
-                    <p className="chat-message-body">{message.body}</p>
+                    {message.hasImage && (
+                      <ChatImage
+                        image={message.image}
+                        label={isMine ? 'Gönderdiğin fotoğraf' : `${message.displayName} adlı kişinin fotoğrafı`}
+                      />
+                    )}
+                    {message.body && <p className="chat-message-body">{message.body}</p>}
                   </div>
                 </li>
               )
@@ -154,6 +184,7 @@ function RoomChat({ roomId, userId, subscribeChat, isOpen, onClose }) {
       </div>
 
       <form className="room-chat-form" onSubmit={handleSubmit}>
+        <ImageAttachPreview attachment={attachment} />
         <label htmlFor="room-chat-input" className="visually-hidden">
           Mesajın
         </label>
@@ -163,7 +194,11 @@ function RoomChat({ roomId, userId, subscribeChat, isOpen, onClose }) {
           className="room-chat-input"
           rows={2}
           maxLength={MESSAGE_MAX_LENGTH}
-          placeholder="Mesaj yaz… (Enter: gönder, Shift+Enter: yeni satır)"
+          placeholder={
+            attachment.hasImage
+              ? 'Fotoğraf için açıklama yaz (isteğe bağlı)…'
+              : 'Mesaj yaz… (Enter: gönder, Shift+Enter: yeni satır)'
+          }
           value={draft}
           onChange={(event) => {
             setDraft(event.target.value)
@@ -180,13 +215,25 @@ function RoomChat({ roomId, userId, subscribeChat, isOpen, onClose }) {
           >
             {remaining} karakter kaldı
           </span>
-          <button
-            type="submit"
-            className="room-button room-button--primary"
-            disabled={chat.sending || !draft.trim() || chat.loadStatus !== 'ready'}
-          >
-            {chat.sending ? 'Gönderiliyor…' : 'Gönder'}
-          </button>
+          <div className="room-chat-form-actions">
+            <ImageAttachButton
+              attachment={attachment}
+              inputId="room-chat-image-input"
+              disabled={chat.sending || chat.loadStatus !== 'ready'}
+            />
+            <button
+              type="submit"
+              className="room-button room-button--primary"
+              disabled={
+                chat.sending ||
+                attachment.busy ||
+                (!draft.trim() && !attachment.hasImage) ||
+                chat.loadStatus !== 'ready'
+              }
+            >
+              {attachment.status === 'uploading' ? 'Yükleniyor…' : chat.sending ? 'Gönderiliyor…' : 'Gönder'}
+            </button>
+          </div>
         </div>
         {chat.sendError && (
           <p className="room-chat-error" role="alert">

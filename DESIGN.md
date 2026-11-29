@@ -307,3 +307,13 @@ Bunlar hakkında yeni gereksinim uydurma. İlk frontend için geri alınabilir p
 - **Lobi davet kartı:** kesikli çerçeveli krem kart; "Seni çalışma lobisine davet ediyor", lobi adı, konu ve doluluk, "Katıl" (dolu: "Dolu", kapanmış: "Bu lobi kapanmış", başka lobideysen açıklama).
 - **Şikâyet penceresi:** neden seçenekleri (Spam, Taciz veya zorbalık, Uygunsuz içerik, Başkasının kimliğine bürünme, Diğer), isteğe bağlı 300 karakter açıklama, gizlilik notu.
 - **Profil penceresi:** "Mesaj gönder" (yalnızca arkadaşsanız), alt kısımda "Engelle / Engeli kaldır" ve "Şikâyet et". **Arkadaşlar sayfası:** her arkadaş satırında "Mesaj gönder". **Profilim:** "Engellediğin kişiler" kartı.
+
+### 15.6 Sohbet fotoğrafları — işlevsel arayüz prototipi (2026-11-29)
+
+**Durum: ÖNERİ / PROTOTİP.** Lobi sohbeti (§15.3) ve DM (§15.5) yazma alanlarına eklendi; ortak bileşenler kullanılır, mevcut düzen değişmedi.
+
+- **Ekleme:** yazma alanının altındaki eylem satırında "Fotoğraf ekle" (seçiliyken "Fotoğrafı değiştir") butonu; Gönder'in solunda. Dosya seçici yalnızca JPG, PNG, WebP gösterir.
+- **Gönderim öncesi önizleme:** metin kutusunun üstünde kesikli çerçeveli krem kutu: 72px kare küçük resim, durum metni ("Fotoğraf hazırlanıyor…", "gönderime hazır", "Fotoğraf yükleniyor…"), hata metni ve "Fotoğrafı kaldır". Fotoğraf seçiliyken metin kutusu "Fotoğraf için açıklama yaz (isteğe bağlı)…" der; Gönder metin olmadan da etkindir; yükleme sırasında "Yükleniyor…".
+- **Balondaki fotoğraf:** en fazla 260px genişlik ve 320px yükseklik, ince çerçeve, küçük köşe; oran önceden ayrılır (görsel yüklenirken mesaj alanı zıplamaz). Yüklenene kadar "Fotoğraf yükleniyor…", erişilemezse "Fotoğraf yüklenemedi.", kaldırılmışsa "Fotoğraf artık kullanılamıyor." Açıklama varsa fotoğrafın altında.
+- **Büyük önizleme:** fotoğrafa tıklayınca koyu yeşil zeminli pencere; ekrana sığacak kadar büyük, sağ üstte krem "×"; Escape ve arka plana tıklama kapatır. Mobilde ekranın %96'sına kadar.
+- **DM konuşma listesi:** son mesaj fotoğrafsa "Fotoğraf" (açıklama varsa "Fotoğraf · açıklama").

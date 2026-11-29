@@ -1,7 +1,10 @@
+import { CHAT_IMAGE_MESSAGES } from './chatImageErrors'
 import { getDbErrorMessage } from './dbErrors'
 
 // Lobi RPC fonksiyonlarının döndürdüğü hata kodlarının Türkçe karşılıkları.
 const ROOM_MESSAGES = {
+  // Lobi sohbetinde fotoğraf
+  ...CHAT_IMAGE_MESSAGES,
   already_in_room:
     'Zaten bir lobidesin. Başka bir lobiye geçmeden önce mevcut lobinden ayrılmalısın.',
   room_full: 'Bu lobi dolu. Başka bir lobiye katılabilir veya yeni bir lobi oluşturabilirsin.',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { fetchRoomMessages, sendRoomMessage } from '../lib/chatApi'
+import { fetchRoomMessages, sendRoomImageMessage, sendRoomMessage } from '../lib/chatApi'
 import { getRoomErrorMessage } from '../lib/roomErrors'
 
 // Bellekte tutulan en fazla mesaj sayısı (uzun oturumlarda liste sınırsız büyümesin).
@@ -145,19 +145,28 @@ export default function useRoomChat({ roomId, subscribeChat, isOpen }) {
   // Mesaj sunucuya kaydedildikten sonra listeye eklenir (iyimser güncelleme yok).
   // lastId ilerletilmez: araya giren başka mesajlar, bu mesajın sinyaliyle (veya kaçırılırsa
   // bağlantı sinyalindeki son numarayla) tetiklenen sorguda alınır.
-  async function send(body) {
-    if (sending) return false
+  // Dönen değer: { ok, errorCode } (fotoğraflı gönderimde hata koduna göre yükleme yenilenebilir).
+  async function runSend(task) {
+    if (sending) return { ok: false, errorCode: null }
     setSendError('')
     setSending(true)
-    const { data, error } = await sendRoomMessage(roomId, body)
+    const { data, error } = await task()
     setSending(false)
     if (error) {
       setSendError(chatErrorMessage(error, 'Mesaj gönderilemedi. Lütfen tekrar dene.'))
-      return false
+      return { ok: false, errorCode: error.code === 'P0001' ? error.message : error.code }
     }
     setMessages((current) => mergeMessages(current, [data]))
-    return true
+    return { ok: true, errorCode: null }
   }
+
+  async function send(body) {
+    const result = await runSend(() => sendRoomMessage(roomId, body))
+    return result.ok
+  }
+
+  // Fotoğraf (+ isteğe bağlı metin). imageId: yüklenmiş fotoğraf kaydı.
+  const sendImage = (body, imageId) => runSend(() => sendRoomImageMessage(roomId, body, imageId))
 
   function retry() {
     setLoadStatus('loading')
@@ -172,6 +181,8 @@ export default function useRoomChat({ roomId, subscribeChat, isOpen }) {
     sending,
     sendError,
     send,
+    sendImage,
+    setSendError,
     retry,
     clearSendError: () => setSendError(''),
   }

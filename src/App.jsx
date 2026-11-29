@@ -13,6 +13,7 @@ import usePresencePing from './hooks/usePresencePing'
 import useProfile from './hooks/useProfile'
 import useStudyRoom from './hooks/useStudyRoom'
 import { clearAvatarUrls } from './lib/avatarUrls'
+import { clearChatImageUrls } from './lib/chatImageUrls'
 import { clearPresence } from './lib/friendsApi'
 import { NAV_ITEMS } from './lib/navigation'
 import { clearProfileCache } from './lib/profileCache'
@@ -62,6 +63,7 @@ function AppShell({ user, onSignOut }) {
     () => () => {
       clearProfileCache()
       clearAvatarUrls()
+      clearChatImageUrls()
     },
     [],
   )

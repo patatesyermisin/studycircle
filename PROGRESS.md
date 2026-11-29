@@ -22,13 +22,19 @@ Kullanıcı profilleri (`profiles`) ve kalıcı hedefler (`goals`) tamamlandı. 
 
 **Bilinen hata — 2026-11-30'da ÖNCELİKLİ araştırılacak:** Kullanıcı çalışma oturumunu kapatmadan lobiden veya siteden ayrıldığında çalışma süresi kaydedilmiyor gibi görünüyor. Kesin nedeni belirlenmedi; henüz düzeltilmedi (ayrıntılar "Eksiklikler ve Bilinen Sorunlar" bölümünde).
 
-**İleride değerlendirilecek (karar verilmedi):** sohbette resim ve PDF paylaşımı.
+**Sohbet fotoğrafları çalışıyor** (2026-11-29; lobi sohbeti ve DM): soru fotoğrafı göndererek yardım isteme. Kullanıcı `20261129120000_chat_images.sql` dosyasını inceledi ve Supabase'de uyguladı; kontrol sorgusu 14/14. Manuel testler 20/20 başarılı (lobi 7/7, DM 8/8, genel 5/5). İleri API güvenliği, eşzamanlılık, yükleme hız sınırını atlatma, gerçek Storage temizliği, EXIF doğrulaması, fotoğraf şikâyet kanıtları ve mobil testleri doğrulanmadı.
+
+**Yayın öncesi eksiklikler (korunuyor):** fiziksel Storage temizliği (Edge Function), içerik moderasyonu, lobi sohbeti mesaj şikâyeti, gerçek dosya içeriği doğrulaması.
+
+**Sıradaki öncelikli görev:** oturum kapatılmadan lobiden/siteden ayrılınca çalışma süresinin kaydedilmemesi hatası (Eksiklikler ve Bilinen Sorunlar).
+
+**İleride değerlendirilecek (karar verilmedi):** sohbette PDF paylaşımı (fotoğraf paylaşımı kodlandı).
 
 **Ürün kararı değişikliği (2026-11-28):** Türkiye Çalışma Ormanı haritası iptal edildi. Arkadaşlık aşamasında profil görüntüleme, profil özelleştirme, avatar, biyografi ve isteğe bağlı ülke seçimi geliştirilecek (henüz kodlanmadı).
 
 Kapsam dışı (sonraki aşamalar): arkadaşlık ve profil özelleştirme (sohbetten sonra), ustalık, rozet, Vercel.
 
-Son başarılı commit: `bfe493e` (Implement friendships and profile customization).
+Son başarılı commit: `0285eb9` (Implement direct messaging, blocking and reporting).
 
 ## Tamamlanan İşler
 
@@ -59,9 +65,52 @@ Son başarılı commit: `bfe493e` (Implement friendships and profile customizati
 | 2026-11-28 | Arkadaşlık ve profil özelleştirme: 2 SQL migration + Storage + Profilim, profil penceresi, Arkadaşlar sayfası, entegrasyonlar (ayrıntılar aşağıda) | `bfe493e` |
 | 2026-11-29 | Arkadaşlık/profil migration'ları kullanıcı tarafından uygulandı; kontrol sorgusu başarılı. Manuel testler: profil/fotoğraf 10/10, arkadaşlık 13/13, otomatik güncelleme 5/5 başarılı | — |
 | 2026-11-29 | Otomatik yenileme: ana sayfa arkadaş kartı, profil önbelleği, sohbet gönderen adı (F5 gerektirmeden; SQL değişmedi) | `bfe493e` |
-| 2026-11-29 | Özel mesajlaşma (DM), engelleme, şikâyet: SQL migration + Mesajlar sayfası + entegrasyonlar (ayrıntılar aşağıda) | (commit edilmedi) |
+| 2026-11-29 | Özel mesajlaşma (DM), engelleme, şikâyet: SQL migration + Mesajlar sayfası + entegrasyonlar (ayrıntılar aşağıda) | `0285eb9` |
 | 2026-11-29 | DM migration'ı kullanıcı tarafından uygulandı; kontrol sorgusu 9/9; DM mesajlaşma 10/10, masaüstü kaydırma, engelleme ve şikâyet 12/12, lobi daveti 6/6 başarılı | — |
-| 2026-11-29 | DM konuşma düzeni: ekran yüksekliğine sabit panel, yalnızca mesaj ve konuşma listesi kayar (WhatsApp tarzı) | (commit edilmedi) |
+| 2026-11-29 | DM konuşma düzeni: ekran yüksekliğine sabit panel, yalnızca mesaj ve konuşma listesi kayar (WhatsApp tarzı) | `0285eb9` |
+| 2026-11-29 | Sohbet fotoğrafları (lobi + DM): SQL migration + Storage + ortak bileşenler + inceleme düzeltmeleri (ayrıntılar aşağıda) | (commit edilmedi) |
+| 2026-11-29 | Fotoğraf migration'ı kullanıcı tarafından uygulandı; kontrol sorgusu 14/14; manuel testler 20/20 (lobi 7/7, DM 8/8, genel 5/5) | — |
+
+### Sohbet fotoğrafları (lobi sohbeti ve DM)
+
+**SQL migration** (`supabase/migrations/20261129120000_chat_images.sql`, kullanıcı tarafından uygulandı; kontrol sorgusu 14/14):
+
+| Bölüm | İçerik |
+| --- | --- |
+| Mesaj tabloları | `room_messages` ve `dm_messages` + `has_image`. Metin kısıtı genişletildi: metin (1–500) **veya** metinsiz fotoğraf. Lobi daveti fotoğraf içeremez. Mevcut metin RPC'leri değişmedi |
+| `chat_images` | Yalnızca Storage yolu ve metadata (veri yok): sahip, kapsam (`room` / `dm`), lobi veya DM çifti (`dm_user_low/high`), MIME (WebP/JPEG), genişlik/yükseklik (≤1600), boyut (≤512000 bayt), `attached_at`, bağlandığı mesaj (benzersiz), `expired_at`, `retained_for_report`. RLS açık, istemciye izin yok |
+| Akış | `create_chat_image_upload` (yetki + hız sınırı, yolu sunucu üretir) → istemci Storage'a yükler → `send_room_image_message` / `send_dm_image` (kayıt kilitlenir; sahip, kapsam, sohbet, tek kullanım, 1 saat sınırı, Storage'da dosya + boyut + MIME doğrulanır; mesaj kaydedilip dosya bağlanır) |
+| Storage | Özel `chat-images` bucket'ı: 500 KB (512000 bayt), yalnızca `image/webp` ve `image/jpeg`. Politikalar: görme (bağlanmış: lobi → aktif üye, DM → iki katılımcı, süresi dolmamış; bağlanmamış: yalnızca sahibi — Storage API silme için SELECT de ister), yükleme (yalnızca kendi bekleyen, iptal edilmemiş, 1 saatten yeni kaydının yoluna), silme (yalnızca kendi, iptal edilmiş ve bağlanmamış dosyan). UPDATE yok. Public URL yok. Avatar politikaları `bucket_id = 'avatars'` ile sınırlı; `chat-images`'a erişim vermez |
+| Yeniden tanımlanan | `get_room_messages` (mesajlara `image`), `private.dm_message_json` (`image`), `get_dm_overview` (son mesajda `has_image`), `report_user` (fotoğraflı mesajda kanıta yol + metadata; dosya `retained_for_report`) — `create or replace`, önceki dosyalar değişmedi |
+| İptal ve istemci temizliği | `cancel_chat_images`: kayıt satır kilidi altında iptal edildi olarak işaretlenir (bağlanmış kayıt iptal edilmez; kayıt silinmez). İptal edilen kayıt gönderilemez ve ona dosya yüklenemez. Ardından istemci yalnızca iptal edilen kayıtların dosyalarını Storage API ile siler. `get_my_stale_chat_uploads`: dosyası hâlâ duran, iptal edilmiş veya 15 dk+ bekleyen kendi yüklemelerin |
+| Zamanlanmış işaretleme | `private.mark_expired_chat_images()` — `pg_cron` `studycircle-mark-chat-images`, her gün 03:47 UTC: 24 saatten eski bağlanmamış yüklemeler, mesajı silinmiş lobi fotoğrafları (mevcut 30 gün / kapanmış lobi + 24 saat temizliği), mesajı silinmiş DM fotoğrafları → `expired_at`; görme politikası erişimi hemen kapatır |
+
+**Kilit sırası (mevcut sıralar korundu):** yükleme hakkı: yalnızca 7309 (kullanıcı başına sayım). Lobi fotoğrafı: 7301 → 7303 → `chat_images` satırı. DM fotoğrafı: 7307 → 7304 → `chat_images` satırı. Satır kilidini tutan işlem advisory lock beklemez.
+
+**Spam ve kota:** fotoğraf mesajları mevcut sınırlara tabi (lobi ve DM: 10 sn'de 5 mesaj). Yükleme hakkı: 10 dk'da en fazla 10 (iptal edilenler dahil; kayıtlar silinmediği için iptalle aşılamaz); aynı anda en fazla 5 bekleyen (bağlanmamış, iptal edilmemiş) yükleme. Sayım 7309 kilidi altında. Başarısız gönderim aynı yüklemeyle tekrar denenir (yeniden yüklenmez); dosya artık kullanılamıyorsa (`image_not_available` / `image_not_uploaded` / `image_invalid`) yeniden yüklenir.
+
+**İstemci:**
+
+- `src/lib/imageResize.js` → `prepareChatImage`: JPG/JPEG/PNG/WebP, ≤5 MB, gerçekten resim olarak çözülebilmeli, 16–12000 px; kırpılmaz, uzun kenar ≤1600 px; WebP (yoksa JPEG), ≤500 KB (kalite, gerekirse boyut kademeli düşer); canvas'a yeniden çizildiği için EXIF/GPS atılır; saydam PNG beyaz zemine.
+- `src/lib/signedUrlCache.js` (yeni ortak fabrika); `avatarUrls.js` buna geçti (aynı davranış: 1 saat / 5 dk pay); `chatImageUrls.js` 10 dk / 2 dk pay.
+- `src/lib/chatImagesApi.js` (yükleme hakkı, yükleme, temizlik), `chatImageErrors.js` (Türkçe mesajlar), `chatApi.js` / `dmApi.js` (fotoğraflı gönderim, `image` alanı).
+- `src/hooks/useImageAttachment.js` (seç → hazırla → yükle → kaldır/iptal; kapanırken gönderilmemiş yüklemeyi siler), `useChatImageUrl.js`.
+- `src/features/chat-images/`: `ImageAttachControls` (Fotoğraf ekle/değiştir, önizleme, kaldır), `ChatImage` (balonda oranı önceden ayrılmış görsel; URL ekrana yaklaşınca istenir; tıklayınca büyük önizleme), `ImageViewerDialog` (native `<dialog>`, Escape).
+- Entegrasyon: `RoomChat.jsx`, `useRoomChat.js`, `ConversationView.jsx`, `useDmConversation.js`, `ConversationList.jsx` (son mesaj "Fotoğraf"), `App.jsx` (çıkışta URL önbelleği temizliği).
+
+**Fiziksel temizlik (YAPILMADI; 2026-11-30 yapılacaklar listesinde):** süresi dolmuş (`expired_at`) veya iptal edilmiş (`cancelled_at`) dosyaların Storage'dan otomatik kaldırılması, Storage API'yi yetkili çağıran bir sunucu işi (ör. zamanlanmış Supabase Edge Function) gerektirir; bu projede yok. O zamana kadar bu dosyalar Storage'da yer kaplar (bağlanmamışları yalnızca sahibi, süresi dolmuş bağlanmışları kimse göremez). Gelecekteki temizlik `retained_for_report = true` dosyaları **ve** `private.reports.evidence → message → image → path` içinde geçen yolları korumalıdır. Elle bakım listesi: `select storage_path from public.chat_images where (expired_at is not null or cancelled_at is not null) and not retained_for_report;`
+
+**Cascade sınırlaması:** hesap (`profiles`) veya lobi (`rooms`) silinirse ilgili `chat_images` kayıtları cascade ile silinir; Storage'daki dosyalar sahipsiz kalır ve kayıt olmadan bulunamaz (yalnızca Storage listesinin kayıtlarla karşılaştırılmasıyla). Hesap silme akışı henüz yok; lobiler silinmez (kapanır).
+
+**İnceleme düzeltmeleri (kullanıcının fotoğraf SQL incelemesi sonrası, 2026-11-29; migration henüz uygulanmamıştı):**
+
+| # | Sorun | Düzeltme |
+| --- | --- | --- |
+| 1 | `discard_chat_images` kayıt sildiği için iptal ederek 10 dk'da 10 yükleme sınırı aşılabiliyordu | Kayıt silme fonksiyonu kaldırıldı; yerine `cancel_chat_images` (yalnızca `cancelled_at` işaretler). Kayıtlar istemci tarafından silinmez; sayım iptal edilenleri de kapsar. 7309 kilidi ve 5 bekleyen yükleme sınırı korundu (bekleyen sayımı iptal edilenleri hariç tutar) |
+| 2 | Aynı fotoğraf farklı sekmelerden eşzamanlı gönderilip silinirse bozuk mesaj oluşabiliyordu | İptal önce sunucuda, gönderimle aynı `chat_images` satır kilidi altında. İptal edilmiş kayıt gönderilemez (`lock_pending_chat_image`) ve ona yüklenemez (`can_upload_chat_image`). Storage silme yalnızca sahibine ait, iptal edilmiş ve bağlanmamış dosyada (`can_delete_chat_image`). Bağlanmış kayıt iptal edilemez (yanıtı kaybolan başarılı gönderim korunur; `chat_images_cancel_or_attach` kısıtı). Storage silme için gereken SELECT yalnızca sahibine (kendi bağlanmamış dosyaları). Yükleme ile iptal yarışırsa kayıt silinmediği için sonradan oluşan dosya bulunabilir |
+| 3 | Storage metadata kontrolü | Boyut ve MIME bilgisinin bulunması zorunlu; boyut sayısal ve 1–512000 bayt; MIME kayıttakiyle aynı. Gerçek içerik doğrulaması yok (belgelendi) |
+| 4 | Uyumluluk | Eski lobi sohbeti migration'ında metinle ilgili tek kısıt `room_messages_body_length` ve `body not null`; ikisi de kaldırılıp `room_messages_body_or_image` eklendi — yalnızca fotoğraf mesajı reddedilmez. Avatar Storage politikalarının üçü de `bucket_id = 'avatars'` ile sınırlı (kontrol sorgusunda doğrulama eklendi) |
+| 5 | Temizlik ve şikâyet | Fiziksel otomatik temizlik geliştirilmedi (yarın yapılacaklarda). Cascade ile kayıt kaybı ve sahipsiz dosya riski ile şikâyet kanıtlarının (`private.reports`) korunması gerekliliği belgelendi |
 
 ### Özel mesajlaşma (DM), engelleme ve şikâyet
 
@@ -982,6 +1031,133 @@ Mevcut özellikler:
 
 - [ ] Lobi sohbeti, çalışma/mola sayaçları, hedefler, arkadaşlık ve profil eskisi gibi çalışıyor
 
+### Testler — Sohbet fotoğrafları (2026-11-29)
+
+Yapılanlar:
+
+- `npm run lint`: hatasız.
+- `npm run build`: başarılı. CSS 49,4 kB; JS 589 kB / gzip 165 kB. Vite 500 kB uyarısı sürüyor (hata değil).
+
+**Kullanıcının testleri (kullanıcı bildirimi, 2026-11-29):**
+
+- Migration Supabase'de uygulandı (ChatGPT ile incelendikten sonra). Kontrol sorgusu 14/14: `1`, `true`, `1`, `3`, `0`, `5`, `true`, `1`, `0`, `0`, `0`, `2`, `1`, `false`.
+- Lobi sohbeti 7/7: seçme ve önizleme, yalnızca fotoğraf, fotoğraf + metin, F5 olmadan görünme, büyük önizleme, F5 sonrası kalıcılık, normal metin mesajları.
+- DM 8/8: yalnızca fotoğraf, fotoğraf + metin, anlık iletim, F5 sonrası kalıcılık, büyük önizleme, listede "Fotoğraf", okunmamış sayısı, fotoğraflarla sayfanın uzamaması.
+- Genel 5/5: göndermeden kaldırma, 5 MB üstü reddi, desteklenmeyen tür reddi, profil fotoğrafları, çalışma/mola sayaçları.
+
+**Doğrulanmadı (başarılı sayılmamalı):** ileri API güvenliği (yetki denemeleri), eşzamanlılık (iptal/gönderim yarışı), yükleme hız sınırını atlatma, gerçek Storage temizliği (kaldırılan dosyanın Storage'dan silinmesi, işaretleme işi), EXIF/GPS temizliğinin indirilen dosyada doğrulanması, fotoğraf şikâyet kanıtları, mobil görünüm. Otomatik ekran görüntüsü testi yapılmadı (kullanıcı kararı).
+
+### Manuel kontrol listesi — Sohbet fotoğrafları (2–3 hesapla, SQL uygulandıktan sonra)
+
+Kurulum: SQL Editor'da `20261129120000_chat_images.sql` dosyasının tamamını çalıştırın. Kontrol sorgusu (veri değiştirmez):
+
+```sql
+select
+  (select count(*) from pg_tables where schemaname = 'public' and tablename = 'chat_images') as tablo,
+  (select relrowsecurity from pg_class where oid = 'public.chat_images'::regclass) as rls_acik,
+  (select count(*) from storage.buckets
+     where id = 'chat-images' and public = false and file_size_limit = 512000) as bucket,
+  (select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname in (
+     'Sohbet fotoğraflarını yetkili üyeler görebilir',
+     'Kullanıcı yalnızca kendi bekleyen yüklemesine dosya yükleyebilir',
+     'Kullanıcı bağlanmamış kendi sohbet fotoğrafını silebilir')) as storage_politikalari,
+  (select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects'
+     and cmd in ('UPDATE', 'ALL')
+     and (coalesce(qual, '') ilike '%chat-images%' or coalesce(with_check, '') ilike '%chat-images%')) as update_politikasi,
+  (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in (
+     'create_chat_image_upload', 'get_my_stale_chat_uploads', 'cancel_chat_images',
+     'send_room_image_message', 'send_dm_image')) as rpc,
+  to_regprocedure('public.discard_chat_images(uuid[])') is null as kayit_silme_fonksiyonu_yok,
+  (select count(*) from information_schema.columns where table_schema = 'public'
+     and table_name = 'chat_images' and column_name = 'cancelled_at') as iptal_kolonu,
+  (select count(*) from pg_constraint
+     where conrelid = 'public.room_messages'::regclass and conname = 'room_messages_body_length') as eski_metin_kisiti,
+  (select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects'
+     and coalesce(qual, '') || coalesce(with_check, '') not ilike '%bucket_id%') as bucket_kosulsuz_politika,
+  (select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects'
+     and policyname ilike '%avatar%'
+     and coalesce(qual, '') || coalesce(with_check, '') ilike '%chat-images%') as avatar_politikasinda_chat_images,
+  (select count(*) from information_schema.columns where table_schema = 'public'
+     and table_name in ('room_messages', 'dm_messages') and column_name = 'has_image') as has_image_kolonlari,
+  (select count(*) from cron.job where jobname = 'studycircle-mark-chat-images') as cron_gorevi,
+  has_table_privilege('authenticated', 'public.chat_images', 'SELECT') as tablo_okuma_izni;
+```
+
+Beklenen: `1`, `true`, `1`, `3`, `0`, `5`, `true`, `1`, `0`, `0`, `0`, `2`, `1`, `false`.
+
+İptal ve yarış (inceleme düzeltmeleri sonrası, test edilmedi):
+
+- [ ] Fotoğraf yükle, gönderme, "Fotoğrafı kaldır" → `chat_images` satırı kalıyor ve `cancelled_at` dolu; Storage'da dosya yok
+- [ ] Konsoldan iptal edilmiş kaydın kimliğiyle gönderim → `image_not_available`; aynı yola tekrar yükleme → reddediliyor
+- [ ] 10 kez yükle-iptal et → 11. yükleme hakkı `image_rate_limited` (iptal sınırı aşmıyor)
+- [ ] İki sekmeden aynı yüklemeyi biri gönderirken diğeri iptal ediyor → ya mesaj fotoğraflı gönderiliyor ve dosya duruyor ya da gönderim reddediliyor; bozuk fotoğraf mesajı yok
+- [ ] Gönderilmiş (bağlanmış) bir fotoğrafın kaydı için `cancel_chat_images` → boş liste; Storage silme denemesi → dosya duruyor
+- [ ] Yalnızca fotoğraftan oluşan lobi mesajı kısıt hatası vermeden kaydediliyor
+
+Hazırlık: A ve B arkadaş ve aynı herkese açık lobide; C ikisiyle de arkadaş değil ve lobide değil. Denemek için bir soru fotoğrafı (JPG/PNG), 5 MB'tan büyük bir fotoğraf, bir GIF/SVG/PDF.
+
+İşaretli maddeler kullanıcının bildirdiği sonuçlardır (2026-11-29: lobi 7/7, DM 8/8, genel 5/5). Bildirilmeyen kısımlar ayrı maddelerde işaretsiz bırakıldı.
+
+Gönderme:
+
+- [x] Lobi: fotoğraf seçme ve önizleme
+- [x] Lobi: yalnızca fotoğraf gönderme
+- [x] Lobi: fotoğraf ve metin birlikte gönderme
+- [x] Lobi: karşı hesap fotoğrafı F5 olmadan görüyor
+- [x] Lobi: büyük fotoğraf önizlemesi
+- [x] Lobi: F5 sonrası kalıcılık
+- [x] Lobi: normal metin mesajları çalışmaya devam ediyor
+- [x] DM: yalnızca fotoğraf gönderme
+- [x] DM: fotoğraf ve metin birlikte gönderme
+- [x] DM: anlık iletim (F5 olmadan)
+- [x] DM: F5 sonrası kalıcılık
+- [x] DM: büyük önizleme
+- [x] DM: konuşma listesinde "Fotoğraf" yazıyor
+- [ ] Büyük önizlemenin Escape, × ve arka plana tıklamayla ayrı ayrı kapanması (ayrıca bildirilmedi)
+- [x] Seçilen fotoğrafı göndermeden kaldırma
+- [ ] Kaldırılan fotoğraf yüklendiyse Storage'da dosya kalmıyor ve `chat_images.cancelled_at` dolu (ayrıca doğrulanmadı)
+- [ ] Storage → `chat-images` → dosya boyutu ≤500 KB, uzun kenar ≤1600 px, uzantı `.webp` (veya `.jpg`)
+- [ ] Telefonla çekilmiş, konumlu bir fotoğraf gönderildikten sonra indirilen dosyada EXIF/GPS bilgisi yok
+
+Reddetme ve hata:
+
+- [x] 5 MB'tan büyük dosya reddediliyor
+- [x] Desteklenmeyen dosya türleri reddediliyor
+- [ ] Uzantısı `.jpg` yapılmış metin dosyası → "fotoğraf olarak açılamadı"
+- [ ] Yükleme sırasında interneti kes → anlaşılır hata; fotoğraf önizlemede kalıyor; bağlantı gelince tekrar Gönder çalışıyor
+- [ ] 10 sn'de 6. mesaj (fotoğraflı) → hız sınırı; sonra tekrar Gönder aynı yüklemeyle gidiyor (Storage'da ikinci dosya yok)
+- [ ] Kısa sürede 11. fotoğraf yükleme → "çok fazla fotoğraf yükledin"
+
+Yetki (geliştirici araçlarıyla ayrıca hazırlanmalı):
+
+- [ ] C, lobi fotoğrafının yolu için `createSignedUrl` → reddediliyor; A–B DM fotoğrafı için → reddediliyor
+- [ ] B lobiden ayrılınca yeni imzalı URL alamıyor (eski URL'nin süresi dolana kadar çalışabileceği belgeli)
+- [ ] C, A'nın bekleyen yükleme kimliğiyle `send_room_image_message` / `send_dm_image` → `image_not_available`
+- [ ] A, lobi için aldığı yüklemeyi DM'de kullanmaya çalışıyor (veya tersi) → `image_not_available`
+- [ ] A, bağlanmış bir fotoğrafı ikinci mesajda kullanmaya çalışıyor → `image_not_available`
+- [ ] A, kendi bağlanmış fotoğrafını Storage API ile silmeye çalışıyor → silinmiyor; C, A'nın dosyasını silemiyor
+- [ ] A başka bir kullanıcının yoluna (`room/.../<B>/...`) dosya yüklemeye çalışıyor → reddediliyor
+- [ ] B, A'yı engelledikten sonra A fotoğraf gönderemiyor (`cannot_message`); eski fotoğraflar iki tarafa da görünüyor
+- [ ] `chat_images` tablosu istemciden okunamıyor/yazılamıyor
+
+Şikâyet ve temizlik:
+
+- [ ] B, A'dan gelen fotoğraflı DM'yi şikâyet ediyor → `private.reports` kanıtında `image.path` var; `chat_images.retained_for_report = true`
+- [ ] Lobi sohbeti fotoğrafı için şikâyet butonu yok (bilinen eksiklik)
+- [ ] SQL Editor: `select private.mark_expired_chat_images();` hata vermeden sayı döndürüyor; ertesi gün `cron.job_run_details` → `succeeded`
+- [ ] Sekmeyi yükleme sonrası göndermeden kapat → 15 dk sonra yeni bir fotoğraf yüklerken eski bekleyen dosya Storage'dan siliniyor
+
+Arayüz ve uyumluluk:
+
+- [ ] Fotoğraflar yüklenirken mesaj listesi zıplamıyor; eski mesajları okurken yeni fotoğraf gelince zorla aşağı kaydırılmıyor
+- [x] DM: fotoğraflar arttıkça sayfa uzamıyor (sabit düzen korunuyor)
+- [ ] 390px mobilde fotoğraf balonu ve önizleme taşmıyor (mobil doğrulanmadı)
+- [ ] Network: ekranda görünmeyen eski fotoğraflar için imzalı URL istenmiyor; aynı fotoğraf için tekrar tekrar istek yok
+- [x] DM: okunmamış mesaj sayısı fotoğraf mesajlarında çalışıyor
+- [x] Profil fotoğrafları çalışmaya devam ediyor
+- [x] Çalışma ve mola sayaçları çalışmaya devam ediyor
+- [ ] Regresyon (ayrıca bildirilmedi): lobi daveti, sayfalama, arkadaşlık, engelleme/şikâyet
+
 ### Manuel kontrol listesi — Profiller ve hedefler
 
 İşaretli maddeler kullanıcının bildirdiği sonuçlardır. Kullanıcı kalıcı hedef sisteminin bütün manuel testlerinin başarılı olduğunu bildirdi; profil trigger'ına özgü maddeler için ayrı sonuç bildirilmedi, bu yüzden işaretsiz bırakıldı.
@@ -1044,6 +1220,14 @@ Bugünkü Odak tasarımı:
 - Arkadaşlık ve profil sisteminde eşzamanlılık, doğrudan API/Storage yetki denemeleri ve Storage temizliği testleri yapılmadı.
 - **[ÖNCELİKLİ — 2026-11-30'da araştırılacak] Çalışma süresi kaydedilmiyor gibi görünüyor:** kullanıcı çalışma oturumunu "Oturumu bitir" ile kapatmadan lobiden ayrıldığında veya siteyi kapattığında çalışma süresi kaydedilmiyor gibi görünüyor (kullanıcı bildirimi, 2026-11-29). Kesin nedeni belirlenmedi; düzeltilmedi. Araştırmada bakılacak yerler (doğrulanmadı, yalnızca başlangıç noktası): `leave_room` → `remove_member` → `finalize_session` akışı; bağlantısı kopan oturumun `expire_user_if_stale` ile son sinyal anında kapatılması ve `pg_cron` temizliği; `get_room_state` içindeki `today_focus_seconds` hesabının yalnızca kapanmış aralıkları sayması; istemcide gösterim (`getMemberTiming`, gün başlangıcı) ile veritabanındaki `study_sessions.focus_seconds` / `study_intervals` değerlerinin karşılaştırılması. Önce SQL Editor'da ilgili oturum ve aralık satırlarına bakılmalı.
 - DM'de eşzamanlılık, doğrudan API/Realtime yetki denemeleri, bağlantı kesintisi ve mobil testleri yapılmadı.
+- **Sohbet fotoğrafları** (uygulandı; temel testler 20/20; aşağıdakiler yayın öncesi eksiklikler ve doğrulanmamış riskler):
+  - **İçerik moderasyonu yok:** fotoğraflar otomatik veya insan denetiminden geçmez. Sistem bu hâliyle çocuklar için güvenli kabul edilemez; gerçek kullanıcılardan önce moderasyon gereklidir.
+  - MIME kontrolü (bucket ve sunucu) istemcinin bildirdiği türe dayanır, gerçek dosya içeriğini doğrulamaz; genişlik/yükseklik istemcinin bildirdiğidir. Kötü niyetli bir istemci yeniden kodlamayı atlayabilir (dosya yine ≤500 KB ve WebP/JPEG türüyle sınırlı, `<img>` ile gösterilir).
+  - İmzalı URL süresi (10 dk) boyunca bağlantıya sahip olan herkes görseli açabilir; lobiden ayrılan biri elindeki URL'yi süresi dolana kadar kullanabilir.
+  - Fiziksel Storage temizliği yok: süresi dolan lobi fotoğrafları ve yarım kalan yüklemeler erişime kapanır ama Storage'da kalır (sunucu işi/Edge Function gerekiyor). Hesap silinince fotoğraf dosyaları da kalır.
+  - Lobi sohbeti mesajları (fotoğraflı dahil) şikâyet edilemez; yalnızca DM mesajları ve profiller.
+  - Gönderim sırasında Storage nesnesinin metadata'sı (boyut, MIME) okunur; Storage'ın bu bilgiyi yükleme tamamlanınca yazdığı varsayılır (doğrulanmadı).
+  - Lobi davet kartı gibi, fotoğraf durumu (kaldırıldı/süresi doldu) konuşma veya sohbet yeniden yüklenince güncellenir.
 - **Şikâyet kaydının alınması moderasyon yapıldığı anlamına gelmez.** Şikâyetleri inceleyen bir yönetici paneli veya moderasyon süreci yok; gerçek kullanıcılara açılmadan önce kurulmalı.
 - Engelleme lobi sohbetini ve lobileri kapsamaz: engellenen kişinin lobi sohbeti mesajları görünmeye devam eder ve aynı herkese açık lobiye katılabilir (desteklenmeyen koruma; lobi altyapısı değiştirilmedi).
 - DM geçmişi otomatik silinmez; saklama süresi kararı bekliyor. Hesap silinince konuşmalar cascade ile silinir, şikâyet kanıtları kalır.
@@ -1107,6 +1291,11 @@ Supabase için:
 - [x] Kullanıcı DM migration'ını uyguladı; kontrol sorgusu 9/9; mesajlaşma 10/10, masaüstü kaydırma, engelleme/şikâyet 12/12, lobi daveti 6/6
 - [ ] DM mobil görünüm; DM eşzamanlılık, doğrudan API/Realtime yetki ve bağlantı kesintisi testleri
 - [ ] **ÖNCELİKLİ (2026-11-30):** oturum kapatılmadan lobiden/siteden ayrılınca çalışma süresinin kaydedilmemesi hatasını araştır
+- [x] Sohbet fotoğrafları (lobi + DM) (2026-11-29)
+- [x] Kullanıcı fotoğraf migration'ını inceledi ve uyguladı; kontrol sorgusu 14/14; manuel testler 20/20
+- [ ] Fotoğraf: ileri API güvenliği, eşzamanlılık, hız sınırı, Storage temizliği, EXIF, şikâyet kanıtı ve mobil testleri
+- [ ] Sohbet fotoğrafları için fiziksel Storage temizliği (zamanlanmış Edge Function) ve içerik moderasyonu
+- [ ] Lobi sohbeti mesajları için şikâyet desteği
 - [ ] Gerçek kullanıcılardan önce: şikâyet inceleme/moderasyon süreci ve yönetici aracı
 - [ ] DM mesaj saklama süresi kararı
 - [ ] İleride değerlendirilecek: sohbette resim ve PDF paylaşımı (karar verilmedi)

@@ -1,7 +1,10 @@
+import { CHAT_IMAGE_MESSAGES } from './chatImageErrors'
 import { getDbErrorMessage } from './dbErrors'
 
 // Profil ve arkadaşlık işlemlerinin hata kodları için Türkçe mesajlar.
+// Sohbet fotoğrafı kodları önce eklenir; profil fotoğrafına özgü aynı adlı kodlar aşağıda üzerine yazar.
 const SOCIAL_MESSAGES = {
+  ...CHAT_IMAGE_MESSAGES,
   // Profil
   display_name_invalid: 'Görünen ad 2–40 karakter olmalı.',
   username_invalid: 'Kullanıcı adı 3–30 karakter olmalı; yalnızca küçük harf (a-z), rakam ve alt çizgi (_) içerebilir.',

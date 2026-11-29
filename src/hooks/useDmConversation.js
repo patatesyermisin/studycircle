@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { fetchDmMessages, markDmRead, sendDm, sendDmRoomInvite } from '../lib/dmApi'
+import { fetchDmMessages, markDmRead, sendDm, sendDmImage, sendDmRoomInvite } from '../lib/dmApi'
 import { getSocialErrorMessage } from '../lib/socialErrors'
 
 function mergeMessages(current, incoming) {
@@ -170,22 +170,24 @@ export default function useDmConversation({ otherUserId, currentUserId, subscrib
     return () => document.removeEventListener('visibilitychange', markIfVisible)
   }, [messages, otherUserId, currentUserId, onRead, viewingLatest])
 
+  // Dönen değer: { ok, errorCode } (fotoğraflı gönderimde hata koduna göre yükleme yenilenebilir).
   async function runSend(task) {
-    if (sending) return false
+    if (sending) return { ok: false, errorCode: null }
     setSendError('')
     setSending(true)
     const { data, error } = await task()
     setSending(false)
     if (error) {
       setSendError(getSocialErrorMessage(error, 'Mesaj gönderilemedi. Lütfen tekrar dene.'))
+      const errorCode = error.code === 'P0001' ? error.message : error.code
       // Engel/arkadaşlık değiştiyse yazma alanının durumu güncellensin.
-      if (error.code === 'P0001' && error.message === 'cannot_message') apiRef.current.fetchNew()
-      return false
+      if (errorCode === 'cannot_message') apiRef.current.fetchNew()
+      return { ok: false, errorCode }
     }
     // lastId ilerletilmez: araya giren mesajlar sinyalle tetiklenen sorguda alınır.
     setMessages((current) => mergeMessages(current, [data.message]))
     if (!info.conversationId) setInfo((current) => ({ ...current, conversationId: data.conversationId }))
-    return true
+    return { ok: true, errorCode: null }
   }
 
   return {
@@ -199,8 +201,10 @@ export default function useDmConversation({ otherUserId, currentUserId, subscrib
     sendError,
     loadOlder: () => apiRef.current.loadOlder(),
     refresh: () => apiRef.current.fetchNew(),
-    send: (body) => runSend(() => sendDm(otherUserId, body)),
-    sendInvite: () => runSend(() => sendDmRoomInvite(otherUserId)),
+    send: async (body) => (await runSend(() => sendDm(otherUserId, body))).ok,
+    sendInvite: async () => (await runSend(() => sendDmRoomInvite(otherUserId))).ok,
+    // Fotoğraf (+ isteğe bağlı metin); { ok, errorCode } döner.
+    sendImage: (body, imageId) => runSend(() => sendDmImage(otherUserId, body, imageId)),
     clearSendError: () => setSendError(''),
     retry: () => {
       setStatus('loading')

@@ -26,6 +26,7 @@ Bu dosya, StudyCircle üzerinde çalışan Claude Code (ve diğer geliştiricile
 - **Lobi SQL'inde kilit kuralı:** Kullanıcı durumunu değiştiren her RPC önce `private.lock_user` alır ve `private.expire_user_if_stale` çalıştırır. Kilit sırası: kullanıcı → lobi satırı → oturum satırı. Başkası adına temizlik kilit beklemez (try-lock / `SKIP LOCKED`). Yeni lobi RPC'leri bu kalıba uymalı. Sohbet: `send_room_message` de bu kalıbı izler ve INSERT'ten önce lobi başına sohbet kilidini (7303) alır; istemci "son alınan mesaj numarasını" yalnızca sunucu sorgusundan ilerletir.
 - **Profil ve arkadaşlık:** `profiles` genişletildi (avatar, fotoğraf yolu, ülke, biyografi); profil yalnızca RPC'lerle güncellenir. Profil fotoğrafları özel `avatars` Storage bucket'ında; imzalı URL'ler `src/lib/avatarUrls.js` önbelleğinden alınır (render içinde URL üretme). Lobi/sohbet avatarları `src/lib/profileCache.js` ile toplu okunur; avatar için her yerde `UserAvatar` kullanılır. Arkadaşlıklar `friendships` (çift başına tek satır), tüm işlemler RPC ile (`src/lib/friendsApi.js`). Profil penceresi uygulama kabuğunda tek yerde; başka ekranlar `useProfileViewer().openProfile(userId)` çağırır. Başka kullanıcılara e-posta, son görülme zamanı veya çalışma geçmişi gösterilmez.
 - **Özel mesajlar (DM):** `dm_conversations`, `dm_messages`, `user_blocks`, `private.reports`; erişim yalnızca RPC (`src/lib/dmApi.js`). Kullanıcı başına tek Realtime kanalı `user:<id>` uygulama kabuğundaki `useDirectMessages` içinde açılır (tekrar çağrılmamalı; `dm` nesnesi prop olarak iletilir). Sinyaller içerik taşımaz. DM yazma RPC'leri arkadaşlık çift kilidini (7304) kullanır; kilit sırası gönderen (7306/7307) → çift (7304). Lobi daveti kartı yalnızca sunucunun ürettiği `room_invite` mesajında çizilir.
+- **Sohbet fotoğrafları:** `chat_images` (yalnızca Storage yolu + metadata) ve özel `chat-images` bucket'ı. Yükleme: sunucu yolu üretir (`create_chat_image_upload`) → Storage'a yükle → gönderim RPC'si doğrulayıp bağlar (`send_room_image_message`, `send_dm_image`). İstemcide ortak parçalar: `useImageAttachment`, `features/chat-images/*`, `chatImagesApi.js`; imzalı URL'ler `signedUrlCache` fabrikasıyla (avatar ve sohbet fotoğrafı ayrı önbellek). Storage nesneleri SQL ile silinmez; silme yalnızca Storage API ile.
 - **Lobi durumu uygulama genelindedir:** `useStudyRoom` uygulama kabuğunda bir kez çalışır (Realtime kanalı + 30 sn bağlantı sinyali). Yeni bir yerde tekrar çağrılmamalı; `studyRoom` nesnesi prop olarak iletilir. Şema `supabase/migrations/` içindeki SQL dosyalarıyla yönetilir; kullanıcı bunları SQL Editor'da uygular. Vercel planlanıyor, kurulmadı.
 - **Veri erişimi:** Bileşenler Supabase'i doğrudan çağırmaz; `src/lib/*Api.js` fonksiyonları ve `src/hooks/` içindeki hook'lar üzerinden erişir.
 - **Oturum:** `src/features/auth/AuthProvider.jsx` (`main.jsx` içinde uygulamayı sarar). Bileşenler oturuma `useAuth()` ile erişir. `App.jsx` oturum durumuna göre yükleme ekranı, giriş/kayıt ekranı veya uygulama kabuğunu gösterir. Kabuk `key={user.id}` ile render edilir; kullanıcı değişince geçici state sıfırlanır.
@@ -65,9 +66,13 @@ studycircle/
 │   │   ├── chatApi.js      → Lobi sohbeti RPC çağrıları
 │   │   ├── avatarTone.js   → Kullanıcıya göre kararlı avatar tonu
 │   │   ├── avatars.js      → Hazır avatar listesi (anahtarlar migration ile aynı)
-│   │   ├── avatarUrls.js   → Profil fotoğrafı imzalı URL önbelleği (toplu istek)
+│   │   ├── signedUrlCache.js → Özel bucket'lar için imzalı URL önbelleği fabrikası
+│   │   ├── avatarUrls.js   → Profil fotoğrafı imzalı URL önbelleği (1 saat)
+│   │   ├── chatImageUrls.js → Sohbet fotoğrafı imzalı URL önbelleği (10 dk)
+│   │   ├── chatImagesApi.js → Sohbet fotoğrafı yükleme hakkı, yükleme, temizlik
+│   │   ├── chatImageErrors.js → Sohbet fotoğrafı hata mesajları
 │   │   ├── profileCache.js → Lobi/sohbet için toplu profil önbelleği (5 dk)
-│   │   ├── imageResize.js  → Fotoğrafı 512px'e küçültme ve WebP/JPEG sıkıştırma
+│   │   ├── imageResize.js  → Profil (512px kare) ve sohbet (1600px, 500 KB) fotoğrafı hazırlama
 │   │   ├── countries.js    → Ülke kodları, Türkçe adlar, bayrak
 │   │   ├── friendsApi.js   → Arama, profil, arkadaşlık ve çevrim içi RPC çağrıları
 │   │   ├── socialErrors.js → Profil, arkadaşlık, DM, engelleme ve şikâyet hata mesajları
@@ -84,6 +89,8 @@ studycircle/
 │   │   ├── usePresencePing.js → Lobi dışında yaklaşık çevrim içi sinyali
 │   │   ├── useDirectMessages.js → DM bildirim kanalı, okunmamış toplamı, kurtarma (uygulama genelinde bir kez)
 │   │   ├── useDmOverview.js, useDmConversation.js → Konuşma listesi ve tek konuşma
+│   │   ├── useImageAttachment.js → Yazma alanındaki fotoğraf (seç, hazırla, yükle, kaldır)
+│   │   ├── useChatImageUrl.js → Sohbet fotoğrafı imzalı URL'si (görünür olunca)
 │   │   ├── useAvatarUrl.js, useUserProfile.js → Önbellek hook'ları
 │   │   ├── usePublicRooms.js → Açık lobi listesi ve arama
 │   │   └── useNow.js       → Ekran sayaçları için saniyelik zaman
@@ -105,7 +112,8 @@ studycircle/
 │   │   ├── friends/        → UserRow, FriendActionButtons, PresenceBadge, FriendRoomJoin, friends.css
 │   │   ├── profile/        → ProfileDialog, ProfileForm, AvatarPicker, profileViewer (context)
 │   │   ├── messages/       → ConversationList, ConversationView, RoomInviteCard, messages.css
-│   │   └── safety/         → ReportDialog, BlockedUsersCard, safety.css
+│   │   ├── safety/         → ReportDialog, BlockedUsersCard, safety.css
+│   │   └── chat-images/    → ImageAttachControls, ChatImage, ImageViewerDialog, chatImages.css
 │   └── pages/
 │       ├── HomePage        → Ana sayfa (CSS Grid bento düzeni)
 │       ├── RoomsPage       → Çalışma Odaları: lobi listesi/oluşturma veya canlı lobi ekranı

@@ -13,6 +13,7 @@ function previewText(lastMessage) {
   if (!lastMessage) return ''
   const prefix = lastMessage.fromMe ? 'Sen: ' : ''
   if (lastMessage.kind === 'room_invite') return `${prefix}Lobi daveti`
+  if (lastMessage.hasImage) return `${prefix}Fotoğraf${lastMessage.preview ? ` · ${lastMessage.preview}` : ''}`
   return `${prefix}${lastMessage.preview ?? ''}`
 }
 
