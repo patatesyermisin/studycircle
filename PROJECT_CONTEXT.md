@@ -56,9 +56,10 @@ Geliştirme ortamında Node.js v24.20.0 kullanılıyor.
   - `20261129120000_chat_images.sql`: `chat_images` (yalnızca Storage yolu + metadata), `room_messages` / `dm_messages` + `has_image`, özel `chat-images` bucket'ı (500 KB, WebP/JPEG) ve Storage politikaları, yükleme hakkı / fotoğraflı gönderim / istemci temizliği RPC'leri, günlük süresi dolanları işaretleme (`pg_cron`). `get_room_messages`, `dm_message_json`, `get_dm_overview`, `report_user` yeniden tanımlandı.
 - **Henüz yok:** Şikâyet inceleme/moderasyon aracı; sohbet fotoğrafları için fiziksel Storage temizliği (Edge Function) ve içerik moderasyonu; lobi sohbeti mesaj şikâyeti; şifre sıfırlama.
 
-### Planlanan (henüz kurulmadı)
+### Yayın (2026-12-03)
 
-- **Vercel:** Yayınlama (deploy) için planlanıyor.
+- **Vercel:** uygulama yayında — https://studycircle-bice.vercel.app/ (kullanıcı tarafından kuruldu; ortam değişkenleri yalnızca `VITE_SUPABASE_URL` ve publishable anahtar). Canlı site testleri 10/10 başarılı (kullanıcı bildirimi).
+- **Repolar:** geliştirme reposu https://github.com/patatesyermisin/studycircle (`origin`, `main`); hackathon teslim reposu https://github.com/ODTU-KALTEV/batuhan-mutlu (`hackathon` remote'u, yerel `hackathon-release` branch'inden `main`'e normal push; organizasyonun başlangıç commit'i korunur, force push yapılmaz).
 
 ## Planlanan Temel Özellikler
 
@@ -199,8 +200,8 @@ Küçük yaştaki kullanıcılar için gizlilik ilkesi (DESIGN.md §10) geçerli
 5. Global lobi arama ve filtreleme sistemi (Aşama 2) — kodlandı, inceleme/test bekliyor (2026-11-30).
 6. Nihai arayüz tasarımı.
 7. Güvenlik, moderasyon, fiziksel Storage temizliği ve performans optimizasyonu.
-8. Yayınlama ve canlı site testleri.
-9. Hackathon sunumu ve tanıtım videosu.
+8. Yayınlama ve canlı site testleri — tamamlandı (2026-12-03; Vercel, canlı testler 10/10).
+9. Hackathon sunumu ve tanıtım videosu — teslim reposu ve README hazır (2026-12-03).
 
 **Amaç:** uluslararası akran öğrenimi; üniversiteler arası akademik dayanışma; farklı dillerde öğrenme; öğrenciler ve öğretmenler arasında bilgi paylaşımı; öğrenciler ile profesyoneller arasında etkileşim; birlikte çalışma motivasyonu; kullanıcının kendisine uygun çalışma ortamını bulabilmesi.
 

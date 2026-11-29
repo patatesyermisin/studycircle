@@ -4,6 +4,15 @@ Son güncelleme: 2026-12-03
 
 ## Mevcut Durum
 
+**FİNAL TESLİM (2026-12-03):** proje tamamlandı ve yayında.
+- Canlı uygulama: https://studycircle-bice.vercel.app/ (Vercel; kullanıcı kurdu). Canlı site testleri **10/10 başarılı** (kullanıcı bildirimi).
+- Geliştirme reposu: https://github.com/patatesyermisin/studycircle (`origin/main`). Hackathon reposu: https://github.com/ODTU-KALTEV/batuhan-mutlu (`hackathon` remote'u; yerel `hackathon-release` branch'inden `main`'e normal push).
+- Son geliştirme commit'i `7f4706b`; hackathon reposuna ilk aktarım `da3e6b1` (organizasyonun `cae2d63` başlangıç commit'iyle birleştirme). Final teslim commit'i: "Finalize hackathon submission and documentation" (hash rapordadır).
+- README jüriye yönelik yeniden yazıldı (canlı demo, problem, özellikler, teknolojiler, kurulum, sınırlamalar). Son güvenlik kontrolü: tüm tablolarda RLS, `anon` izni yok, frontend yalnızca publishable anahtar, `npm audit` 0 açık, geçmişte gerçek gizli bilgi yok.
+- Bilinen prototip sınırlamaları README'de ve aşağıdaki "Eksiklikler ve Bilinen Sorunlar" bölümünde.
+
+Aşağıdaki maddeler geliştirme sürecinin tarihsel kaydıdır.
+
 Ana sayfa (dashboard) ve temel navigasyon kodlandı. Tasarım kaynağı `DESIGN.md` ve onaylı referans `docs/design/dashboard-reference.png`. Tüm veriler örnek (demo) veridir. Ana sayfa dışındaki menü bölümleri henüz geliştirilmedi, "önizleme" ekranı gösteriyor.
 
 Supabase bağlantı altyapısı hazırlandı ve gerçek projeye bağlantı test edildi (Auth servisine erişim başarılı).
@@ -40,7 +49,9 @@ Kullanıcı profilleri (`profiles`) ve kalıcı hedefler (`goals`) tamamlandı. 
 
 **Güncelleme (2026-12-03, devam):** kullanıcı arayüzü onayladı; üç grup tek commit olarak kaydedilip `origin/main`'e push edildi ("Commit ve push" bölümü). Yeni tasarım/özellik değişikliği planlanmadı.
 
-**Sıradaki görev:** kullanıcı kararı bekleniyor (yayınlama ve hackathon sunumu planda; kurulmadı).
+**Güncelleme (2026-12-03, final):** commit `7f4706b` `origin/main`'e push edildi; hackathon reposuna `da3e6b1` ile aktarıldı (README çakışmasında StudyCircle README'si korundu; yazarlar ve organizasyonun başlangıç commit'i korundu). Uygulama Vercel'de yayında, canlı testler 10/10. Final dokümantasyon commit'i yapıldı ve iki repoya push edildi.
+
+**Sıradaki görev:** yok — final teslim tamamlandı. Yeni geliştirme planlanmadı.
 
 **İleride değerlendirilecek (karar verilmedi):** sohbette PDF paylaşımı (fotoğraf paylaşımı kodlandı).
 
@@ -48,7 +59,7 @@ Kullanıcı profilleri (`profiles`) ve kalıcı hedefler (`goals`) tamamlandı. 
 
 Güncel geliştirme sırası (2026-11-29; 2026-11-30'da çalışma süresi hatası ve istatistik ertelendi, gelişmiş profil ve global lobi öne alındı): çalışma süresi hatası → istatistik/gelişim/ustalık/seri → gelişmiş profil → global lobi arama ve filtreleme → nihai arayüz → güvenlik/moderasyon/Storage temizliği/performans → yayınlama → hackathon sunumu (ayrıntılar "Sonraki Görevler"). Rozet şimdilik kapsam dışı.
 
-Son başarılı commit: `b964d59` (Implement image sharing in room chat and direct messages).
+Son geliştirme commit'i: `7f4706b` (Implement profiles, filters, statistics and UI polish); öncesi `b964d59`.
 
 ## Tamamlanan İşler
 
@@ -92,8 +103,11 @@ Son başarılı commit: `b964d59` (Implement image sharing in room chat and dire
 | 2026-12-02 | Kurucu profili migration'ı kullanıcı tarafından uygulandı; manuel testler 5/5 başarılı | — |
 | 2026-12-02 | Final geliştirme: gerçek istatistikler, günlük seri, Hedefler/Gelişim/Takvim sayfaları, profil istatistikleri (paylaşım ayarı), demo verilerin kaldırılması, arayüz toparlama: 1 SQL migration + arayüz | — |
 | 2026-12-03 | İstatistik migration'ı kullanıcı tarafından uygulandı; kontrol 8/8; final geliştirme manuel testleri 11/11 başarılı | — |
-| 2026-12-03 | Final UI/UX polish: metin sadeleştirme, `InfoTooltip`, görsel hiyerarşi, hafif gölge/hareket, tehlikeli işlem stili, aktif menü şeridi, mobil düzen (kullanıcı arayüzü onayladı) | tek commit (rapor) |
-| 2026-12-03 | Gelişmiş profil, global filtreler, kataloglar, kurucu profili, istatistikler/seri/Hedefler/Gelişim/Takvim ve UI polish tek commit olarak kaydedildi ve push edildi | `Implement profiles, filters, statistics and UI polish` |
+| 2026-12-03 | Final UI/UX polish: metin sadeleştirme, `InfoTooltip`, görsel hiyerarşi, hafif gölge/hareket, tehlikeli işlem stili, aktif menü şeridi, mobil düzen (kullanıcı arayüzü onayladı) | `7f4706b` |
+| 2026-12-03 | Gelişmiş profil, global filtreler, kataloglar, kurucu profili, istatistikler/seri/Hedefler/Gelişim/Takvim ve UI polish tek commit olarak kaydedildi ve `origin/main`'e push edildi | `7f4706b` |
+| 2026-12-03 | Hackathon reposuna aktarım: `hackathon-release` branch'inde organizasyonun başlangıç commit'iyle (`cae2d63`) birleştirme, normal push | `da3e6b1` |
+| 2026-12-03 | Vercel yayını (kullanıcı); canlı site testleri 10/10 başarılı | — |
+| 2026-12-03 | Final teslim: README (jüri için), PROGRESS/PROJECT_CONTEXT yayın bilgileri, son güvenlik kontrolü; iki repoya push | rapor |
 
 ### Commit ve push (2026-12-03, kullanıcı onayıyla)
 
