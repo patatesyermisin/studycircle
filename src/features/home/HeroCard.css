@@ -30,3 +30,39 @@
   font-weight: 700;
   line-height: 1.25;
 }
+
+.hero-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 0;
+}
+
+.hero-card-stat {
+  min-width: 130px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-cream) 35%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-text) 45%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.hero-card-stat dt {
+  color: var(--color-cream);
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.hero-card-stat dd {
+  margin: 2px 0 0;
+  color: var(--color-cream);
+  font-size: 1.125rem;
+  font-weight: 750;
+}
+
+.hero-card-live {
+  margin: 10px 0 0;
+  color: var(--color-cream);
+  font-size: 0.875rem;
+}

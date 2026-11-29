@@ -14,6 +14,16 @@ const SOCIAL_MESSAGES = {
   avatar_invalid: 'Geçersiz avatar seçimi.',
   avatar_file_missing: 'Fotoğraf yüklenemedi. Lütfen tekrar dene.',
   profile_not_found: 'Profil bulunamadı.',
+  // Gelişmiş profil
+  profile_details_invalid: 'Profil bilgileri kaydedilemedi. Sayfayı yenileyip tekrar dene.',
+  too_many_roles: 'En fazla 3 rol seçebilirsin.',
+  roles_invalid: 'Geçersiz rol seçimi.',
+  languages_invalid: 'Geçersiz dil seçimi (en fazla 10 dil).',
+  education_invalid: 'Geçersiz eğitim seviyesi.',
+  visibility_invalid: 'Geçersiz paylaşım ayarı.',
+  university_invalid: 'Seçilen üniversite katalogda bulunamadı. Listeden yeniden seç veya elle ekle.',
+  department_invalid: 'Seçilen bölüm katalogda bulunamadı. Listeden yeniden seç veya elle ekle.',
+  profile_text_invalid: 'Üniversite, şirket, bölüm ve uzmanlık alanları 2–80 karakter olmalı.',
   // Fotoğraf hazırlama ve yükleme
   image_type: 'Yalnızca JPEG, PNG veya WebP fotoğraf yükleyebilirsin.',
   image_too_large: 'Fotoğraf en fazla 5 MB olabilir.',

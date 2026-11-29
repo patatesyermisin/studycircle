@@ -1,0 +1,198 @@
+/* Hedefler ve Takvim sayfalarının ortak hedef satırları. */
+
+.goal-list-plain {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.goal-row:hover {
+  border-color: var(--color-border-strong);
+}
+
+.goal-row.is-done {
+  background: var(--color-surface);
+}
+
+.goal-row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.goal-row-check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--color-primary-strong);
+  cursor: pointer;
+}
+
+.goal-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.goal-row-title {
+  overflow-wrap: anywhere;
+}
+
+.goal-row.is-done .goal-row-title {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.goal-row-date {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.goal-row-actions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.goal-row-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.goal-row-icon:hover:not(:disabled) {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* Silme: tehlikeli işlem — ahşap koyu ton (paletteki uyarı rengi). */
+.goal-row-icon--danger:hover:not(:disabled) {
+  color: var(--color-wood-dark);
+}
+
+.goal-row-icon:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.goal-row--editing {
+  padding: 10px;
+}
+
+.goal-edit-form {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.goal-edit-form input {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.goal-edit-form input[type='date'] {
+  flex: 0 1 170px;
+}
+
+.goal-edit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Yeni hedef formu */
+.goal-create-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.goal-create-form input {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.goal-create-form input[type='text'] {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.goal-create-form input[type='date'] {
+  flex: 0 1 170px;
+}
+
+.card--green .goal-create-form input,
+.card--green .goal-edit-form input {
+  background: var(--color-cream);
+}
+
+/* Tamamlama ilerlemesi */
+.goal-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.goal-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9375rem;
+}
+
+.goal-progress-bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-cream);
+}
+
+.card--green .goal-progress-bar {
+  background: var(--color-cream);
+}
+
+.goal-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  transition: width 0.4s ease;
+}
+
+.goal-progress-fill.is-complete {
+  background: var(--color-wood);
+}

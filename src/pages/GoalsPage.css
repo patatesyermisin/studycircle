@@ -1,0 +1,76 @@
+/* Yeni hedef formu ve bugünkü ilerleme tek kartta. */
+.goals-create-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.goals-create-row .goal-create-form {
+  margin-top: 0;
+}
+
+.goals-today {
+  min-width: 0;
+}
+
+.goals-list-card .card-header {
+  align-items: flex-start;
+}
+
+.goals-group {
+  margin-top: 18px;
+}
+
+.goals-group:first-of-type {
+  margin-top: 4px;
+}
+
+.goals-group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.goals-group.is-past .goals-group-title {
+  color: var(--color-text-muted);
+}
+
+.goals-group-tag {
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: none;
+}
+
+.goals-group-count {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.goals-skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goals-skeletons .skeleton {
+  height: 52px;
+}
+
+@media (max-width: 760px) {
+  .goals-create-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

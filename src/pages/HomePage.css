@@ -5,8 +5,7 @@
     'greeting greeting room'
     'hero focus room'
     'actions actions friends'
-    'progress streak friends'
-    'note note note';
+    'progress streak friends';
   gap: 20px;
 }
 
@@ -55,11 +54,6 @@
   align-self: start;
 }
 
-.home-demo-note {
-  grid-area: note;
-  margin: 0;
-  font-size: 0.875rem;
-}
 
 @media (max-width: 1200px) {
   .home {
@@ -70,8 +64,7 @@
       'actions actions'
       'focus room'
       'progress streak'
-      'friends friends'
-      'note note';
+      'friends friends';
   }
 }
 
@@ -86,8 +79,7 @@
       'room'
       'progress'
       'streak'
-      'friends'
-      'note';
+      'friends';
     gap: 16px;
   }
 }

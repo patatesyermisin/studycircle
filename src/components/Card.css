@@ -27,11 +27,42 @@
   gap: 10px;
   max-width: 100%;
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 16px;
+    border-radius: var(--radius-md);
+  }
 }
 
 .card-title svg {
   flex-shrink: 0;
   color: var(--color-primary-strong);
+}
+
+/* Kart başlığındaki küçük bağlantı butonu ("Tümünü gör" vb.). */
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-primary-strong);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.card-link:hover {
+  background: var(--color-cream);
+}
+
+.card--green .card-link:hover {
+  background: var(--color-cream);
 }

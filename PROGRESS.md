@@ -1,6 +1,6 @@
 # StudyCircle — İlerleme
 
-Son güncelleme: 2026-11-28
+Son güncelleme: 2026-12-03
 
 ## Mevcut Durum
 
@@ -20,21 +20,35 @@ Kullanıcı profilleri (`profiles`) ve kalıcı hedefler (`goals`) tamamlandı. 
 
 **Özel mesajlaşma (DM), engelleme ve şikâyet çalışıyor** (2026-11-29): yalnızca karşılıklı arkadaşlar arasında bire bir mesaj, anlık iletim, kalıcı geçmiş, okunmamış sayısı, herkese açık lobi daveti, engelleme ve şikâyet. Kullanıcı SQL migration'ı Supabase'de uyguladı; kontrol sorgusu 9/9. Kullanıcı testleri (2026-11-29): DM mesajlaşma 10/10, masaüstü kaydırma başarılı, engelleme ve şikâyet 12/12, lobi daveti 6/6. Doğrudan API güvenliği, eşzamanlılık, bağlantı kesintisi ve mobil testleri doğrulanmadı.
 
-**Bilinen hata — 2026-11-30'da ÖNCELİKLİ araştırılacak:** Kullanıcı çalışma oturumunu kapatmadan lobiden veya siteden ayrıldığında çalışma süresi kaydedilmiyor gibi görünüyor. Kesin nedeni belirlenmedi; henüz düzeltilmedi (ayrıntılar "Eksiklikler ve Bilinen Sorunlar" bölümünde).
+**Çalışma süresi hatası — KONTROL EDİLDİ (2026-12-02):** Kodda veri kaybı bulunamadı; kod düzeltmesi gerekmedi (ayrıntılar "Final geliştirme" bölümünde). Yeni istatistikler kesilen oturumların odak aralıklarını da sayar. Gerçek veritabanı kayıtlarıyla doğrulama "Final geliştirme" manuel testlerinde yapılacak. (Önceki durum: 2026-11-30'da ertelenmişti.)
 
 **Sohbet fotoğrafları çalışıyor** (2026-11-29; lobi sohbeti ve DM): soru fotoğrafı göndererek yardım isteme. Kullanıcı `20261129120000_chat_images.sql` dosyasını inceledi ve Supabase'de uyguladı; kontrol sorgusu 14/14. Manuel testler 20/20 başarılı (lobi 7/7, DM 8/8, genel 5/5). İleri API güvenliği, eşzamanlılık, yükleme hız sınırını atlatma, gerçek Storage temizliği, EXIF doğrulaması, fotoğraf şikâyet kanıtları ve mobil testleri doğrulanmadı.
 
 **Yayın öncesi eksiklikler (korunuyor):** fiziksel Storage temizliği (Edge Function), içerik moderasyonu, lobi sohbeti mesaj şikâyeti, gerçek dosya içeriği doğrulaması.
 
-**Sıradaki öncelikli görev:** oturum kapatılmadan lobiden/siteden ayrılınca çalışma süresinin kaydedilmemesi hatası (Eksiklikler ve Bilinen Sorunlar).
+**Gelişmiş profil ve global lobi filtreleme KODLANDI (2026-11-30) — inceleme ve test bekliyor.** İki yeni SQL migration hazır, Supabase'de HENÜZ UYGULANMADI; manuel testler yapılmadı. Ayrıntılar: "Gelişmiş profil ve global lobi filtreleme" bölümü.
+
+**Ertelenenler (kullanıcı kararı, 2026-11-30; silinmedi):** çalışma süresi hatası (kod incelemesi yapıldı, veritabanı teşhisi bekliyor) ve gerçek istatistik/gelişim/ustalık/seri sistemi.
+
+**Güncelleme (2026-12-01):** iki migration kullanıcı tarafından uygulandı (kontrol 12/12; genel işlevsel testler çalışıyor). Ardından seçim bileşenleri, üniversite/bölüm katalogları ve lobi konu etiketleri kodlandı; yeni migration `20261201100000_catalogs_and_topic_tags.sql` HENÜZ UYGULANMADI.
+
+**Güncelleme (2026-12-01, devam):** katalog migration'ı uygulandı (kontrol 11/11), manuel testler 14/14 başarılı. Lobi kartında kurucu profili kodlandı; `20261201110000_room_owner_profile.sql` HENÜZ UYGULANMADI.
+
+**Güncelleme (2026-12-02):** kurucu profili migration'ı uygulandı, testler 5/5 başarılı. Final geliştirme (gerçek istatistikler, günlük seri, Hedefler, Gelişim, Takvim, profil istatistikleri, arayüz toparlama, demo verilerin kaldırılması) kodlandı; `20261202100000_study_stats.sql` HENÜZ UYGULANMADI. Çalışma süresi hatası kontrol edildi: kodda veri kaybı bulunamadı (ayrıntı "Final geliştirme" bölümünde). Profil/filtre/katalog/kurucu işleri ve final geliştirme commit edilmedi ("Git durumu" bölümü).
+
+**Güncelleme (2026-12-03):** istatistik migration'ı uygulandı (kontrol 8/8), final geliştirme manuel testleri 11/11 başarılı. Final UI/UX polish kodlandı (yalnızca arayüz; tarayıcıda incelenmedi). Commit bekleyen gruplar: A) profil/filtre/katalog/kurucu, B) final geliştirme, C) UI polish.
+
+**Güncelleme (2026-12-03, devam):** kullanıcı arayüzü onayladı; üç grup tek commit olarak kaydedilip `origin/main`'e push edildi ("Commit ve push" bölümü). Yeni tasarım/özellik değişikliği planlanmadı.
+
+**Sıradaki görev:** kullanıcı kararı bekleniyor (yayınlama ve hackathon sunumu planda; kurulmadı).
 
 **İleride değerlendirilecek (karar verilmedi):** sohbette PDF paylaşımı (fotoğraf paylaşımı kodlandı).
 
 **Ürün kararı değişikliği (2026-11-28):** Türkiye Çalışma Ormanı haritası iptal edildi. Arkadaşlık aşamasında profil görüntüleme, profil özelleştirme, avatar, biyografi ve isteğe bağlı ülke seçimi geliştirilecek (henüz kodlanmadı).
 
-Kapsam dışı (sonraki aşamalar): arkadaşlık ve profil özelleştirme (sohbetten sonra), ustalık, rozet, Vercel.
+Güncel geliştirme sırası (2026-11-29; 2026-11-30'da çalışma süresi hatası ve istatistik ertelendi, gelişmiş profil ve global lobi öne alındı): çalışma süresi hatası → istatistik/gelişim/ustalık/seri → gelişmiş profil → global lobi arama ve filtreleme → nihai arayüz → güvenlik/moderasyon/Storage temizliği/performans → yayınlama → hackathon sunumu (ayrıntılar "Sonraki Görevler"). Rozet şimdilik kapsam dışı.
 
-Son başarılı commit: `0285eb9` (Implement direct messaging, blocking and reporting).
+Son başarılı commit: `b964d59` (Implement image sharing in room chat and direct messages).
 
 ## Tamamlanan İşler
 
@@ -68,8 +82,413 @@ Son başarılı commit: `0285eb9` (Implement direct messaging, blocking and repo
 | 2026-11-29 | Özel mesajlaşma (DM), engelleme, şikâyet: SQL migration + Mesajlar sayfası + entegrasyonlar (ayrıntılar aşağıda) | `0285eb9` |
 | 2026-11-29 | DM migration'ı kullanıcı tarafından uygulandı; kontrol sorgusu 9/9; DM mesajlaşma 10/10, masaüstü kaydırma, engelleme ve şikâyet 12/12, lobi daveti 6/6 başarılı | — |
 | 2026-11-29 | DM konuşma düzeni: ekran yüksekliğine sabit panel, yalnızca mesaj ve konuşma listesi kayar (WhatsApp tarzı) | `0285eb9` |
-| 2026-11-29 | Sohbet fotoğrafları (lobi + DM): SQL migration + Storage + ortak bileşenler + inceleme düzeltmeleri (ayrıntılar aşağıda) | (commit edilmedi) |
+| 2026-11-29 | Sohbet fotoğrafları (lobi + DM): SQL migration + Storage + ortak bileşenler + inceleme düzeltmeleri (ayrıntılar aşağıda) | `b964d59` |
 | 2026-11-29 | Fotoğraf migration'ı kullanıcı tarafından uygulandı; kontrol sorgusu 14/14; manuel testler 20/20 (lobi 7/7, DM 8/8, genel 5/5) | — |
+| 2026-11-30 | Gelişmiş profil (roller, eğitim, iş, diller, görünürlük) + lobi çalışma dili + global arama, filtreler ve katılımcı dağılımları: 2 SQL migration + arayüz (ayrıntılar aşağıda) | — |
+| 2026-12-01 | Gelişmiş profil ve global lobi migration'ları kullanıcı tarafından uygulandı; kontrol 12/12; genel işlevsel testler çalışıyor | — |
+| 2026-12-01 | Ortak aranabilir seçim bileşeni, üniversite (300) / bölüm (81) katalogları, lobi konu etiketleri (60): 1 SQL migration + arayüz | — |
+| 2026-12-01 | Katalog migration'ı kullanıcı tarafından uygulandı; kontrol 11/11; manuel testler 14/14 başarılı | — |
+| 2026-12-01 | Lobi kartında ve lobi ekranında tıklanabilir kurucu (avatar + ad → ortak profil penceresi): 1 küçük SQL migration + arayüz | — |
+| 2026-12-02 | Kurucu profili migration'ı kullanıcı tarafından uygulandı; manuel testler 5/5 başarılı | — |
+| 2026-12-02 | Final geliştirme: gerçek istatistikler, günlük seri, Hedefler/Gelişim/Takvim sayfaları, profil istatistikleri (paylaşım ayarı), demo verilerin kaldırılması, arayüz toparlama: 1 SQL migration + arayüz | — |
+| 2026-12-03 | İstatistik migration'ı kullanıcı tarafından uygulandı; kontrol 8/8; final geliştirme manuel testleri 11/11 başarılı | — |
+| 2026-12-03 | Final UI/UX polish: metin sadeleştirme, `InfoTooltip`, görsel hiyerarşi, hafif gölge/hareket, tehlikeli işlem stili, aktif menü şeridi, mobil düzen (kullanıcı arayüzü onayladı) | tek commit (rapor) |
+| 2026-12-03 | Gelişmiş profil, global filtreler, kataloglar, kurucu profili, istatistikler/seri/Hedefler/Gelişim/Takvim ve UI polish tek commit olarak kaydedildi ve push edildi | `Implement profiles, filters, statistics and UI polish` |
+
+### Commit ve push (2026-12-03, kullanıcı onayıyla)
+
+Bekleyen üç grup (A: gelişmiş profil, global filtreler, kataloglar, kurucu profili; B: istatistikler, seri, Hedefler/Gelişim/Takvim; C: UI/UX polish) **tek commit** olarak kaydedildi: `Implement profiles, filters, statistics and UI polish`. Ayrı commit yapılmadı çünkü üç grup aynı dosyaları birlikte değiştiriyor (ör. `PROGRESS.md`, `CLAUDE.md`, `ProfileDialog.jsx`, `rooms.css`, `roomsApi.js`, `friendsApi.js`, `ProfileDetailsForm.jsx`, `CreateRoomForm.jsx`, `RoomFilters.jsx`) ve kısmi staging ile güvenli ayrım yapılamazdı; commit gövdesinde üç grup ayrı başlıklarla yazılı. Commit öncesi `npm run lint` hatasız, `npm run build` başarılı; `.env.local`, `node_modules`, `dist` commit dışı (`.gitignore`); hazırlanan dosyalarda gizli bilgi taraması değer yazdırılmadan yapıldı. Push: `origin` (`main`), force push yok. Commit hash'i bu dosyaya kendisi yazılamadığı için rapordadır; bir sonraki güncellemede eklenecek.
+
+**Kullanıcı bildirimi (2026-12-03):** mevcut arayüz onaylandı; şimdilik başka tasarım/özellik değişikliği yapılmayacak. "Final UI/UX polish" tarayıcı kontrol listesinin maddeleri ayrıca raporlanmadığı için işaretlenmedi.
+
+### Final UI/UX polish (2026-12-03)
+
+**Durum:** kodlandı; `npm run lint` hatasız, `npm run build` başarılı (yalnızca önceki 500 kB parça uyarısı). **Gerçek tarayıcıda incelenmedi** — görsel değişiklikler test edilmiş sayılmaz. Veritabanı, migration, RPC/API mantığı değişmedi; yeni paket, polling veya kanal yok. Commit yok. (Önceki görev ECONNRESET ile yarıda kalmıştı; tamamlanan kısımlar korunarak sürdürüldü.)
+
+Önceki adım: istatistik migration'ı uygulandı, veritabanı kontrolü 8/8, manuel testler 11/11 başarılı (kullanıcı bildirimi).
+
+**Yeni ortak bileşen — `InfoTooltip`** (`src/components/InfoTooltip.jsx` + `.css`): daire içinde "?"; fareyle üzerine gelince açılır, tıklama/dokunma açık tutar; Enter/Space ile açılır, Escape ve dışarı tıklama kapatır (açık `<dialog>` içinde Escape yalnızca balonu kapatır); içerik `role="status"` ile bildirilir, buton `aria-expanded` taşır; balon `position: fixed` ile ekrana göre konumlanır ve ekran içinde kalır (kart taşması kesmez, dialog içinde de çalışır); dokunmatik için genişletilmiş dokunma alanı. Ortak metinler `src/lib/statsCopy.js`.
+
+**Kaldırılan gereksiz açıklamalar:**
+- Sayfa alt başlıkları: Ana sayfa ("Bugün de hedeflerine bir adım daha yaklaşalım."), Çalışma Odaları, Hedefler, Gelişim, Takvim, Arkadaşlar, Mesajlar, Profilim; giriş/kayıt alt başlıkları ("Çalışma arkadaşların seni bekliyor.", "Birlikte çalışmaya başlamak için birkaç bilgi yeterli."). Giriş başlığı "Giriş yap" oldu; marka sloganı korundu.
+- Grafik altyazıları (haftalık/aylık), "En çok çalıştığın gün" cümlesi kısaltıldı, boş durum metinleri kısaltıldı (ana sayfa, Hedefler, Gelişim, arkadaşlar), Hedefler sayfasında filtre sayılarını tekrar eden özet kartı (Bekleyen/Yaklaşan/Tamamlanan), lobi oluşturmada konu etiketi ve çalışma dili ipuçları (sınır etiket metnine "en fazla 3" olarak taşındı), dil seçimi ipucu, kullanıcı adı ipucundaki "Arkadaşların seni bu adla bulur.", katalog alanı ipucu kısaltıldı, "Sınıf / dönem bilgisi:" ve "Eğitim seviyesi ve bölüm için geçerlidir." satırları (yerine "Seviye ve bölümü / Okulu / Sınıfı kimler görebilir" etiketleri), PlaceholderPage'deki eski demo cümlesi.
+- Seri mesajları sadeleşti: "Bugünkü seri günü tamam!" → "Bugün seriye eklendi."; "Bugün için n dk kaldı."; ünlem kaldırıldı.
+
+**Bilgi ikonuna taşınan açıklamalar:** günlük seri (ana sayfa, Gelişim, istatistik kartları), çalışılan gün, günlük ortalama, "yalnızca odak süresi; molalar dahil değil" (Gelişim başlığı, ana sayfa "Bu hafta", lobi sayacındaki "Bugün toplam"), takvim renkleri ve alev işareti, lobi filtrelerinin eşleşme ve gizlilik kuralları, arkadaş durumlarının yaklaşık olması, Hedefler listesinin kapsamı (son 90 gün + gelecek), rollerin kullanıcı beyanı olması (profil formu ve profil penceresi), sınıf görünürlük kuralı.
+
+**Korunan bilgiler (bilerek kaldırılmadı):** hata ve yükleme mesajları, form doğrulamaları, ülke/biyografinin herkese görünür olduğu (kısaltıldı), istatistik paylaşımında "çalışma geçmişin gösterilmez" (kısaltıldı), ortaokul/lise gizlilik uyarısı (kısaltıldı), yeni profil bilgilerinin varsayılan gizli olduğu (kısaltıldı), davet kodu paylaşım uyarısı, şikâyet gizliliği, engelleme onayı, lobiden ayrılma onayı, avatar/fotoğraf ipuçları.
+
+**Sayfa bazında görsel değişiklikler:**
+- **Genel:** kart gölgesi hafifletildi (`--shadow-card`); kart başlığı 1,0625rem; dar ekranda kart iç boşluğu 16px ve köşe küçük; sayfa aralıkları dar ekranda 14px, içerik kenar boşluğu 12px; istatistik sayıları eşit genişlikli rakam; istatistik kartlarında hover hareketi ve gölge kaldırıldı, kart içinde çerçevesiz düz zemin (iç içe kart hissi azaldı); hızlı işlemler, menü bağlantıları ve takvim hücrelerindeki kayma/yükselme kaldırıldı; lobi butonlarındaki hover gölgesi kaldırıldı (yalnızca zemin rengi).
+- **Menü:** aktif öğede ahşap şerit (masaüstünde solda, mobil yatay menüde altta).
+- **Tehlikeli işlemler:** "Lobiden ayrıl" ahşap koyu çerçeveli/yazılı buton (hover'da dolu); hedef silme ikonu hover'da ahşap koyu; profil penceresinde "Engelle" ahşap koyu bağlantı.
+- **Ana sayfa:** karşılama "Günaydın, Ad" (virgüllü), alt başlık yok; karşılama kartında "Şu an çalışıyorsun"; "Bu hafta" ve "Günlük seri" kart başlıkları + bilgi ikonu; arkadaş kartında "Tümü ›" kart bağlantısı.
+- **Gelişim:** başlık + bilgi ikonu; özet kart etiketleri kısaldı (Toplam, Bu hafta, Bu ay…); grafik altyazısı yok; seri kartındaki açıklama bilgi ikonuna; "Son oturumlar"; hedef toplamı "Tüm zamanlar: x/y".
+- **Hedefler:** tek üst kart (yeni hedef formu + bugünkü ilerleme, dar ekranda alt alta); liste başlığında bilgi ikonu; geçmiş grup başlıkları sakin renkte; grup sayaçları eşit genişlikli.
+- **Takvim:** alt başlık yok; gösterge tek satır (Az → Çok + bilgi ikonu) ve aylık seri günü sayısı yan yana; seçilen günün çalışma süresi büyük sayı; dar ekranda kare hücreler (min 40px), hedef sayısı küçük noktaya dönüşür (ayrıntı panelde ve ekran okuyucu etiketinde), alev köşede küçük.
+- **Çalışma Odaları / lobi:** alt başlık yok; filtre açıklaması "Filtreler" butonunun yanındaki bilgi ikonunda; lobi sayacında "Bugün toplam" + bilgi ikonu; "Konu açıklaması (etiket yoksa zorunlu)".
+- **Arkadaşlar, Mesajlar:** alt başlıklar ve alt not kaldırıldı (not bilgi ikonuna). Mesajlar düzeni ekran yüksekliğine göre hesaplandığı için kaydırma davranışı değişmedi.
+- **Profilim ve profil penceresi:** alt başlık yok; form ipuçları kısaldı; roller başlığında "(en fazla 3)" + bilgi ikonu; profil penceresinde rol etiketlerinin yanında bilgi ikonu; istatistik paylaşmayan kullanıcıda "Paylaşılmıyor."
+- **Giriş/kayıt:** başlık altı boşluğu düzenlendi.
+
+**Değiştirilen dosyalar:** yeni — `src/components/InfoTooltip.jsx`, `src/components/InfoTooltip.css`, `src/lib/statsCopy.js`; değişen — `src/App.css`, `src/index.css`, `src/styles/tokens.css` (yalnızca gölge), `src/components/Card.css`, `src/components/Sidebar.css`, `src/features/auth/AuthPage.jsx` + `.css`, `src/features/home/{HeroCard,WeeklyProgressCard,StreakCard,TodayFocusCard,FriendsSummaryCard}.jsx`, `src/features/home/QuickActions.css`, `src/features/stats/{StatTile,StreakMeter,ProfileStatsGrid}.jsx` + `stats.css`, `src/features/goals/GoalItem.jsx` + `goals.css`, `src/features/rooms/{CreateRoomForm,RoomFilters,RoomView,StudyControls}.jsx`, `src/features/rooms/{rooms.css,RoomView.css}`, `src/features/profile/{ProfileForm,ProfileDetailsForm,ProfileDetailsView,ProfileDialog,ProfileStatsCard}.jsx` + `ProfileDialog.css`, `src/pages/{HomePage,GoalsPage,ProgressPage,CalendarPage,RoomsPage,FriendsPage,MessagesPage,ProfilePage,PlaceholderPage}.jsx`, `src/pages/{GoalsPage,CalendarPage,ProfilePage}.css`.
+
+**Manuel kontrol listesi (tarayıcıda; hiçbiri yapılmadı):**
+- [ ] Bilgi ikonları: fareyle açılıp kapanıyor; tıklayınca açık kalıyor; Escape ve dışarı tıklama kapatıyor; Tab ile odaklanıp Enter ile açılıyor; ekran kenarındaki ikonlarda balon ekran içinde
+- [ ] Profil penceresinde (dialog) rol bilgi ikonu açılıyor; Escape yalnızca balonu kapatıyor, ikinci Escape pencereyi kapatıyor
+- [ ] Mobil (320–480px): yatay taşma yok; takvim hücreleri dokunulabilir; menüde aktif şerit altta; bilgi balonları ekran içinde; mesaj yazma alanı görünür
+- [ ] Lobi sohbeti ve DM kaydırma davranışı eskisi gibi
+- [ ] "Lobiden ayrıl", hedef silme ve "Engelle" diğer işlemlerden ayırt edilebiliyor
+- [ ] Hareket azaltma tercihinde animasyon yok
+
+**Bilinen eksikler:** tarayıcıda görsel inceleme yapılmadı; kaldırılan metinlere ait birkaç CSS kuralı (`*-subtitle`, `friends-note`, `room-filters-note`) dosyalarda kullanılmadan duruyor (zararsız); bilgi balonu kaydırma sırasında konumunu günceller ancak çok hızlı kaydırmada kısa gecikme olabilir; JS paketi ~688 kB (kod bölme yok).
+
+### Git durumu ve commit bekleyen işler (2026-12-02 incelemesi)
+
+Son commit hâlâ `b964d59` (fotoğraf paylaşımı). Aşağıdaki iki grup commit EDİLMEDİ (kullanıcı onayı bekleniyor):
+
+**A) Tamamlanmış ve test edilmiş (gelişmiş profil, global lobi filtreleme, kataloglar, kurucu profili):**
+- Migration'lar (dördü de kullanıcı tarafından Supabase'de UYGULANDI): `20261130100000_profile_details.sql`, `20261130100100_global_lobby_search.sql` (kontrol 12/12), `20261201100000_catalogs_and_topic_tags.sql` (kontrol 11/11), `20261201110000_room_owner_profile.sql`.
+- Testler: gelişmiş profil ve filtreleme genel testleri başarılı; profil/katalog/filtre 14/14; kurucu profili 5/5.
+- Dosyalar: `SearchableSelect`, `lib/catalog/*`, `profileOptions.js`, `roomFilters.js`, `selectOptions.js`, `textSearch.js`, `useRoomSearch.js`, `features/profile/ProfileDetails*`, `features/rooms/Room{Filters,Distributions,Owner,Topic}.jsx` ve değişen profil/lobi dosyaları (ayrıntılar aşağıdaki bölümlerde).
+
+**B) Bu görev — final geliştirme (2026-12-02; kodlandı, SQL UYGULANMADI, test edilmedi):** aşağıdaki "Final geliştirme" bölümü.
+
+### Final geliştirme: istatistikler, seri, Hedefler, Gelişim, Takvim ve arayüz (2026-12-02)
+
+**Durum:** kodlandı; `npm run lint` hatasız, `npm run build` başarılı (yalnızca önceki 500 kB parça uyarısı). Tarih yardımcıları node testi 7/7 başarılı. Yeni migration `20261202100000_study_stats.sql` Supabase'de UYGULANMADI; manuel testler yapılmadı; commit/deploy yok.
+
+**SQL kurulumu:** `supabase/migrations/20261202100000_study_stats.sql` (önceki tüm migration'lardan SONRA). Yeni tablo yok; uygulanmış migration'lar değiştirilmedi.
+
+**Çalışma süresi hatası (ertelenen) — kontrol sonucu:** kodda veri kaybı bulunamadı. `leave_room` ve "Oturumu bitir" aynı `finalize_session` ile açık aralığı ayrılma anında kapatıyor; bağlantısı kopan oturum son sinyal anında kapanıyor ve o ana kadarki odak aralıkları kalıyor; sekme görünür olunca bağlantı sinyali zaten hemen gönderiliyor. İstatistikler oturum toplamlarını değil `study_intervals` odak aralıklarını saydığı için kesilen (interrupted) oturumların süresi de istatistiklere girer. Bu yüzden kod düzeltmesi YAPILMADI. Tek gerçek kayıp, onaylı kuralın sonucudur: 150 sn'den uzun bağlantı kesintisinde (uyku, dondurulmuş sekme) kopukluk süresi sayılmaz. Veritabanı teşhis sorguları önceki "Araştırma" bölümünde duruyor.
+
+**İstatistiklerin veri kaynağı ve hesap:**
+- Kaynak: `public.study_intervals` (yalnızca `kind = 'focus'`; molalar hiç sayılmaz) ve `public.goals`. Her aralık bir kez sayılır (oturum toplamları kullanılmaz → aktif/tamamlanmış çift sayım yok). Aktif oturumun açık aralığı bağlantı sinyali tazeyse (150 sn) şimdiye kadar, değilse son sinyale kadar sayılır.
+- Gün sınırları: tarayıcının IANA saat dilimi (`Intl…timeZone`) sunucuya gönderilir; geçersizse UTC. Gece yarısını aşan aralık iki güne bölünür. Hafta pazartesi başlar.
+- Tek RPC `get_my_study_stats(p_time_zone)`: bugün, bu hafta, bu ay, toplam, çalışılan gün (≥ 60 sn), günlük ortalama (toplam / çalışılan gün), tamamlanan ve toplam hedef, mevcut ve en uzun seri, son 30 gün günlük süreler, son 30 gün hedef tamamlama, son 10 oturum (tarih, saat, odak/mola, lobi adı, durum), istatistik paylaşım ayarı. Kart başına sorgu yok. Takvim: `get_my_study_days(from, to, tz)` (≤ 62 gün, ay başına tek istek).
+- Yenileme: sayfa açılışında, sekmeye dönüşte ve lobi/oturum durumu değişince (ana sayfa, Gelişim). Polling/kanal yok.
+
+**Günlük seri:** seri günü = o gün ≥ 10 dk (600 sn) odak (aynı gündeki tüm oturumlar toplanır, gün bir kez sayılır, mola hariç). Mevcut seri: bugün eşik dolduysa bugünden, dolmadıysa dünden geriye ardışık seri günleri — bugün henüz çalışılabildiği için dünkü seri sıfırlanmaz; bir tam gün atlanınca biter. En uzun seri tüm geçmişten (ardışık gün adaları). Ayrı tabloda saklanmaz; her istekte kayıtlardan hesaplanır (F5/çıkış sonrası kaybolmaz, eski gerçek geçmiş dahil). Arayüz: alev, "n günlük seri", "En uzun seri", "Bugünkü seri ilerlemesi x/10 dk" çubuğu; eşik dolunca tek seferlik küçük kutlama animasyonu.
+
+**Ana sayfa:** demo veriler kaldırıldı (`src/lib/demoData.js` ve `DemoBadge` silindi). Karşılama kartında bugünkü gerçek odak süresi ve bugünkü hedef ilerlemesi; Bugünkü Odak (+ "Tüm hedefler"); öne çıkan lobi; hızlı işlemler; bu haftanın (Pzt–Paz) gerçek çalışma grafiği (+ "Gelişim"); gerçek seri kartı; arkadaş durumları. Veri yoksa 0 / boş durum.
+
+**Gelişim sayfası:** 6 özet kartı (toplam, bu hafta, bu ay, günlük ortalama, mevcut seri, en uzun seri); Haftalık/Aylık geçişli grafik (son 7 / son 30 gün); seri kartı; hedef tamamlama (seçili aralık + son 7 gün kutucukları + tüm zamanlar); son 10 çalışma oturumu. Yalnızca kendi geçmişin.
+
+**Hedefler sayfası:** mevcut `goals` tablosu ve RLS (yeni tablo yok). Tarihli yeni hedef, tamamla/geri aç, düzenle (başlık + tarih), sil (onaylı); filtreler Tümü/Bugün/Yaklaşan/Bekleyen/Tamamlanan (sayılarıyla); tarihe göre gruplar (Bugün, Yarın, tarih; geçmiş günler "Geçmiş" etiketiyle yeniden eskiye); bugünkü tamamlama yüzdesi çubuğu. Son 90 gün + gelecek (en fazla 500 kayıt). Değişiklikten sonra ana sayfadaki Bugünkü Odak sessizce yenilenir; ana sayfadaki değişiklikler sayfa açılınca görünür.
+
+**Takvim sayfası:** pazartesiyle başlayan aylık ızgara; önceki/sonraki ay, "Bugün"; bugün ahşap çerçeveli; gün seçimi (tıklama veya ok tuşları); çalışma yoğunluğu yeşil tonlarla (0, < 10 dk, < 30 dk, < 60 dk, ≥ 60 dk) ve seri günlerinde küçük alev; günde hedef sayısı (tamamlanan/toplam). Seçilen gün paneli: çalışma süresi, seri günü etiketi, hedefler (tamamla/düzenle/sil), o güne hedef ekleme. Aynı `goals` ve `study_intervals` verileri.
+
+**Profil istatistikleri:** Profilim'de "Çalışma istatistiklerim" (toplam, çalışılan gün, mevcut ve en uzun seri, tamamlanan hedef) ve "İstatistiklerimi kimler görebilir" (Yalnızca ben — varsayılan / Arkadaşlarım / Herkes; `set_my_stats_visibility`). Ortak profil penceresinde (arkadaşlar, lobi katılımcıları, kurucu, sohbet, DM, arama) aynı kart tasarımı. Gizliyse veya iki yönlü engel varsa `get_user_profile` → `stats` sunucuda null döner (veri gönderilmez); başkalarına günlük geçmiş, oturum veya saat bilgisi hiç gönderilmez. Başkasının serisi o kişinin son kullandığı saat dilimiyle hesaplanır (`profile_details.time_zone`).
+
+**Arayüz toparlama (Sage & Wood korunarak):** butonlarda yumuşak geçiş ve basma hissi; lobi butonlarında hover gölgesi; hızlı işlemler ve menü bağlantılarında hafif hareket; sayfa geçişinde 0,22 sn belirme; ortak yükleniyor iskeletleri (shimmer), boş ve hata panelleri; kart başlığı bağlantıları; ince yeşil kaydırma çubukları; form alanı hover kenarlığı; yeni sayfa başlık sistemi (`.page-*`), bölümlü seçim (`.segmented`), istatistik kartları. Hareket azaltma tercihinde animasyonlar kapanır. Mevcut çalışan bileşenler baştan yazılmadı.
+
+**Yeni / değişen SQL (`20261202100000_study_stats.sql`):** `private.profile_details` + `stats_visibility` (varsayılan `only_me`), `time_zone`; yeni `private.valid_time_zone`, `private.daily_focus`, `private.study_summary`, `private.profile_stats_json`; yeni RPC'ler `get_my_study_stats(text)`, `get_my_study_days(date, date, text)`, `set_my_stats_visibility(text)`; `get_user_profile` aynı imzayla `stats` eklendi.
+
+**Değişen dosyalar:** yeni — `src/lib/statsApi.js`, `src/lib/dates.js`, `src/lib/statsView.js`, `src/hooks/useStudyStats.js`, `src/hooks/useGoalList.js`, `src/features/stats/{StatTile,StudyBarChart,StreakMeter,ProfileStatsGrid}.jsx` + `stats.css`, `src/features/goals/{GoalItem,GoalProgress}.jsx` + `goals.css`, `src/features/profile/ProfileStatsCard.jsx`, `src/pages/{GoalsPage,ProgressPage,CalendarPage}.jsx` + `.css`, `supabase/migrations/20261202100000_study_stats.sql`; değişen — `src/App.jsx`, `src/index.css`, `src/components/{Card.css,Icon.jsx,Sidebar.css}`, `src/features/home/{HeroCard,WeeklyProgressCard,StreakCard,TodayFocusCard}.jsx` + CSS, `QuickActions.css`, `src/pages/HomePage.jsx` + `.css`, `src/pages/ProfilePage.jsx` + `.css`, `src/features/profile/ProfileDialog.jsx`, `src/features/rooms/rooms.css`, `src/lib/{goalsApi,friendsApi}.js`, `src/hooks/useGoals.js`; silinen — `src/lib/demoData.js`, `src/components/DemoBadge.jsx` + `.css`.
+
+**İnceleme düzeltmesi — DST (yaz/kış saati) güvenliği (2026-12-02; SQL hâlâ uygulanmadı):** `private.daily_focus` önceki taslakta başlangıç/bitişi yerel `timestamp`'e çevirip farkı oradan alıyordu; DST geçiş gününde bu ±1 saat hatalı süre üretir. Düzeltme (yalnızca uygulanmamış `20261202100000_study_stats.sql` değişti, başka özellik eklenmedi): yerel saat yalnızca aralığın değdiği günleri ve gün sınırlarını bulmak için kullanılır; her yerel gün `[D 00:00, D+1 00:00)` kullanıcının saat diliminde `timestamptz`'ye çevrilir (DST günü 23/25 saat olabilir) ve süre `timestamptz` farkıyla (gerçek geçen süre) hesaplanır. Gece yarısını aşan çalışma doğru günlere bölünür; parçaların toplamı gerçek süreye eşittir.
+
+- **Doğrulama (Postgres çalıştırılmadı; aynı algoritma gerçek IANA saat dilimleriyle node'da simüle edildi, 6/6):** İstanbul normal gün 10:00–11:30 → 5400 sn; İstanbul 23:30–00:45 → 1800 + 2700 sn; Berlin yaz saati (29.03.2026) 01:30–03:30 yerel → 3600 sn (eski yöntem 7200); Berlin kış saati (25.10.2026) 01:30 CEST–02:30 CET → 7200 sn (eski 3600); Berlin 24.10 23:00 → 25.10 23:30 → 3600 + 88200 sn (25 saatlik gün; eski 84600); New York yaz saati (08.03.2026) 01:00–04:00 yerel → 7200 sn (eski 10800).
+- **Ad uyumu kontrol edildi:** `public.study_intervals` (`user_id`, `kind`, `started_at`, `ended_at`), `private.heartbeats.last_seen_at`, `public.study_sessions` (`id`, `room_id`, `status`, `started_at`, `ended_at`, `focus_seconds`, `break_seconds`), `public.rooms.name`, `public.goals` (`user_id`, `is_completed`, `goal_date`), `public.user_blocks` (`blocker_id`, `blocked_id`), `private.profile_details` (`user_id`, `updated_at`), yardımcılar `require_uid`, `friend_relation`, `is_blocked_between`, `detail_visible`, `visibility_codes`, `profile_json`, `presence_status`, `public_room_of`, `profile_details_json` önceki migration'larla aynı adlarda.
+
+**Salt okunur kontrol sorgusu (migration uygulandıktan sonra):**
+
+DST bölünmesi (veri gerektirmez; `daily_focus` ile aynı gün sınırı ifadesi): `select extract(epoch from ((date '2026-03-30')::timestamp at time zone 'Europe/Berlin') - ((date '2026-03-29')::timestamp at time zone 'Europe/Berlin')) as yaz_gunu_sn, extract(epoch from ((date '2026-10-26')::timestamp at time zone 'Europe/Berlin') - ((date '2026-10-25')::timestamp at time zone 'Europe/Berlin')) as kis_gunu_sn;` → `82800, 90000` (23 ve 25 saatlik günler).
+
+```sql
+select
+  (select count(*) from information_schema.columns where table_schema = 'private'
+     and table_name = 'profile_details' and column_name in ('stats_visibility', 'time_zone')) as yeni_kolonlar,      -- 2
+  (select count(*) from private.profile_details where stats_visibility <> 'only_me') as paylasan,                 -- 0
+  has_function_privilege('anon', 'public.get_my_study_stats(text)', 'execute') as anon_istatistik,                -- false
+  has_function_privilege('authenticated', 'public.get_my_study_stats(text)', 'execute') as auth_istatistik,       -- true
+  has_function_privilege('authenticated', 'private.study_summary(uuid, text)', 'execute') as ozel_fonksiyon,      -- false
+  private.valid_time_zone('Europe/Istanbul') as tz_gecerli,                                                       -- Europe/Istanbul
+  private.valid_time_zone('Mars/Olympus') as tz_gecersiz,                                                         -- UTC
+  (select count(*) from public.study_intervals where kind = 'break') >= 0 as mola_tablosu;                       -- true
+```
+
+Beklenen: `2, 0, false, true, false, Europe/Istanbul, UTC, true`. Kendi hesabınla karşılaştırma (bilgi amaçlı; SQL Editor'da `auth.uid()` yoktur, kullanıcı kimliğini elle yazın): `select private.study_summary('<KULLANICI_ID>', 'Europe/Istanbul');`
+
+### Manuel kontrol listesi — Final geliştirme (SQL uygulandıktan sonra)
+
+**Kullanıcı bildirimi (2026-12-03): 11/11 başarılı; veritabanı kontrolü 8/8.** (Aşağıdaki 11 madde bu bildirimle yapılmış sayılır.)
+
+- [ ] Ana sayfada demo etiketi/örnek veri yok; karşılama kartında bugünkü odak süresi ve hedef ilerlemesi gerçek
+- [ ] Lobide 3 dk çalış, 2 dk mola ver, lobiden ayrıl → ana sayfa/Gelişim'de bugünkü süre ≈ 3 dk (mola eklenmemiş); haftalık grafikte bugün
+- [ ] 10 dk çalış → seri 1 gün, "10/10 dk", kutlama animasyonu bir kez; F5 ve çıkış/giriş sonrası aynı değerler
+- [ ] Ertesi gün (çalışmadan) seri hâlâ görünür ("Seriyi sürdürmek için …"); bir gün tamamen atlanınca 0
+- [ ] Gelişim: Haftalık/Aylık geçişi, 6 özet kartı, son oturumlarda tarih/saat/lobi adı/durum
+- [ ] Hedefler: tarihli hedef ekle, düzenle (başlık + tarih), tamamla/geri aç, sil; filtre sayıları; Bugün/Yarın/Geçmiş grupları; ana sayfaya dönünce Bugünkü Odak güncel
+- [ ] Takvim: ay geçişleri, Bugün butonu, ok tuşlarıyla gezinme, seçilen güne hedef ekleme ve tamamlama, çalışılan günler yeşil tonlu, 10 dk+ günlerde alev
+- [ ] Profilim: istatistik kartları; paylaşım ayarı "Yalnızca ben" iken başka hesap profil penceresinde "paylaşmıyor" görür; "Arkadaşlarım" → yalnızca arkadaş görür; "Herkes" → herkes görür; engellenen kişi görmez
+- [ ] Doğrudan API (başka hesapla): `supabase.rpc('get_my_study_stats', …)` yalnızca kendi verisini döner; `get_user_profile('<gizli kullanıcı>')` → `stats: null`
+- [ ] Mobil (320–480px): grafikler, takvim ızgarası ve hedef satırları taşmıyor
+- [ ] Gerileme: lobi sayacı, sohbet, DM, fotoğraf, arkadaşlık, profil, katalog ve filtreler çalışıyor
+
+**Bilinen eksiklikler (final geliştirme):**
+- İstatistikler her istekte tüm geçmişten hesaplanır (kullanıcı başına aralık sayısı küçük olduğu için prototipte yeterli); çok büyük geçmişte özet tablo gerekebilir.
+- Başkasına gösterilen seri, o kişinin en son kendi istatistiklerini açtığı saat dilimiyle hesaplanır; hiç açmadıysa UTC.
+- "Günlük ortalama" çalışılan günlerin ortalamasıdır (takvim günü ortalaması değil).
+- Hedefler sayfası son 90 günü ve geleceği (en fazla 500 kayıt) gösterir; tamamlanma zamanı saklanmadığı için hedef istatistikleri hedefin tarihine göredir.
+- Ana sayfadaki Bugünkü Odak, Hedefler/Takvim'de yapılan değişikliği sessiz yenilemeyle alır; iki sekme arasında anlık senkron yok.
+- 150 sn'yi aşan bağlantı kesintisi süresi sayılmaz (onaylı kural).
+- JS paketi ~690 kB (gzip ~195 kB); kod bölme yapılmadı.
+
+### Lobi kartında kurucu profili (2026-12-01)
+
+**Durum:** kodlandı; `npm run lint` hatasız, `npm run build` başarılı (yalnızca önceki 500 kB uyarısı). Yeni migration Supabase'de UYGULANMADI; manuel test yapılmadı; commit yok.
+
+Önceki adım: katalog migration'ı uygulandı, veritabanı kontrolü 11/11; profil, katalog ve global lobi filtreleme manuel testleri 14/14 başarılı (kullanıcı bildirimi).
+
+- Lobi kartında ve lobi ekranının üst bilgisinde kurucu **avatar + ad** olarak gösterilir; tıklayınca mevcut ortak profil penceresi açılır (`useProfileViewer().openProfile`). Lobiye katılmadan görüntülenebilir; tıklama "Katıl" işlemini tetiklemez (ayrı buton, `stopPropagation`).
+- Profil penceresi değişmedi: gizlilik (`get_user_profile` görünürlük süzmesi), arkadaşlık, mesaj, engelleme ve şikâyet kuralları aynı.
+- Avatar ve güncel ad mevcut profil önbelleğinden (`UserAvatar lookup`, `useUserProfile`): ekrandaki tüm kurucular tek toplu `profiles` sorgusuyla alınır; yeni zamanlayıcı veya kanal yok.
+- **SQL:** `supabase/migrations/20261201110000_room_owner_profile.sql` (katalog migration'ından SONRA). `search_public_rooms` önceki sürümle birebir aynıdır (betikle kopyalandı), yalnızca her lobiye `owner_id` eklendi. Bu kimlik herkese açık lobilerde `rooms.created_by` olarak zaten okunabiliyordu; yeni bilgi açılmaz, özel lobiler yine dahil değil. Lobi ekranı mevcut `room_json.created_by` alanını kullanır (SQL gerekmedi). Migration uygulanmadan önce kartta kurucu adı düz metin olarak kalır.
+- **Dosyalar:** yeni `src/features/rooms/RoomOwner.jsx`; değişen `RoomList.jsx`, `RoomView.jsx`, `rooms.css`, `src/lib/roomsApi.js`.
+
+**Kontrol sorgusu (salt okunur):** `select position('''owner_id''' in pg_get_functiondef('public.search_public_rooms(text, jsonb)'::regprocedure)) > 0 as owner_id_var;` → `true`.
+
+**Manuel kontrol listesi (hiçbiri henüz yapılmadı):**
+- [ ] Açık lobiler kartında kurucunun avatarı ve adı görünüyor; tıklayınca profil penceresi açılıyor, lobiye katılınmıyor
+- [ ] Kurucu arkadaş değilse yalnızca "Herkes" bilgileri; arkadaşsa "Arkadaşlarım" bilgileri ve "Mesaj gönder" görünüyor; engellenen kurucuda ayrıntı yok
+- [ ] Lobi içinde üst bilgideki kurucu adı/avatarı tıklanınca profil açılıyor
+- [ ] Kurucu avatarını/adını değiştirince kartta ~3 dk içinde (veya liste yenilenince) güncelleniyor
+- [ ] Klavye: Tab ile kurucu butonuna gelinip Enter ile açılıyor; mobilde kart taşmıyor
+
+### Seçim bileşenleri, kataloglar ve konu etiketleri (2026-12-01)
+
+**Durum:** kodlandı; `npm run lint` hatasız, `npm run build` başarılı (yalnızca önceki 500 kB parça uyarısı). Katalog arama testi (node, gerçek kataloglarla) 15/15 başarılı. Yeni SQL migration Supabase'de UYGULANMADI; manuel testler yapılmadı; commit yok.
+
+Önceki adım (gelişmiş profil + global lobi): kullanıcı iki migration'ı uyguladı, kontrol sorgusu 12/12, genel işlevsel testler çalışıyor (kullanıcı bildirimi). Bu görev kullanılabilirlik düzeltmeleridir.
+
+**SQL kurulumu:** `supabase/migrations/20261201100000_catalogs_and_topic_tags.sql` (önceki iki migration'dan SONRA). Uygulanmış migration'lar değiştirilmedi. Katalog INSERT listeleri `src/lib/catalog/*.js` dosyalarından üretildi (anahtar çakışması kontrolüyle); katalog değişirse yeni migration gerekir.
+
+**Geliştirilenler:**
+
+- **Ortak seçim bileşeni `SearchableSelect`** (`src/components/`): tekli/çoklu seçim; liste en fazla ~280px ve kendi içinde kayar; 8'den uzun listelerde arama kutusu (Türkçe karakter ve büyük/küçük harf duyarsız, alternatif adlar dahil, `src/lib/textSearch.js`); seçili değer işaretli (✓); çoklu seçimde kaldırılabilir etiketler ve "n/3 seçildi"; dışarı tıklama, Escape ve Tab kapatır; ok tuşları, Home/End, Enter/Space; liste body'ye çizilir ve ekrana göre konumlanır (kartta kesilmez, yer yoksa yukarı açılır, mobilde ekran genişliğine sığar); grup başlıkları; "Listede yok: … olarak ekle".
+- **Uygulandığı alanlar:** Profil — ülke, eğitim seviyesi, sınıf/dönem, bölüm, üniversite, diller (çoklu). Lobi oluşturma — konu etiketleri (çoklu, en fazla 3), kapasite, çalışma dili. Filtreler — konu, dil, ülke, üniversite, şirket, rol, eğitim seviyesi, sınıf, boş kapasite. Kısa ve düzgün çalışan kontroller değiştirilmedi: profildeki rol seçim etiketleri (10 seçenek, zaten görünür) ve "Kimler görebilir" seçicileri (3 seçenek) yerel `<select>` olarak kaldı.
+- **Üniversite kataloğu** (`src/lib/catalog/universities.js` + `private.university_catalog`): **300 kurum — 189 Türkiye, 111 diğer ülkeler**; sabit anahtar, standart ad, ülke kodu, kısaltma ve alternatif adlar (ör. ODTÜ = METU = Orta Doğu Teknik Üniversitesi = Middle East Technical University). Eksiksiz veya resmî liste değildir; listede olmayan kurum elle eklenir.
+- **Bölüm kataloğu** (`src/lib/catalog/departments.js` + `private.department_codes()`): **81 bölüm — 31 mühendislik, 50 diğer**; kurumdan kuruma değişen kısaltmalar alternatif ad (Bilgisayar Mühendisliği: CNG, CENG, CSE, CMPE…). Elle giriş mümkün.
+- **Konu etiketleri** (`src/lib/catalog/topicTags.js` + `private.topic_tags`): **60 etiket, 5 kategori** (Temel dersler 11, Mühendislik bölümleri 13, Yazılım ve teknoloji 15, Mühendislik dersleri 11, Genel çalışma 10). Lobiye en fazla 3 etiket; etiketler lobi kartında ve lobi ekranında görünür. Serbest konu alanı "Özel konu açıklaması" olarak korundu (etiket seçilmediyse zorunlu); boşsa zorunlu konu metni etiket adlarından üretilir ve kartta tekrar gösterilmez. Eski lobiler etiketsizdir ve konu metniyle görünür.
+
+**Arama ve eşleşme mantığı:**
+
+- İstemci (seçim listeleri): ad + alternatif adlar normalleştirilir (küçük harf, ç/ğ/ı/ö/ş/ü ve aksanlar sadeleşir, noktalama boşluğa); sıralama: tam eşleşme → baştan → kelime başı → içerir (2+ karakter).
+- Sunucu (ana arama kutusu, `search_public_rooms`): lobi adı ve konu metni (içerir); konu etiketleri ve alternatif adları (`private.normalize_search`; 3+ karakterde kelime başından, kısa terimlerde birebir — ör. "CNG", "EEE", "calc", "Matematik"); GÖSTERİLEN üniversite/şirket adları ve katalogdaki üniversite kısaltmaları (ODTÜ/METU).
+- Üniversite profilde katalogdan seçilirse `university_id` saklanır, dağılım/filtre anahtarı `cat:<anahtar>` olur. Elle yazılan ad katalogdaki bir adla/kısaltmayla birebir eşleşirse sunucu otomatik bağlar; eşleşmezse serbest metin kalır. **Mevcut kayıtlar:** migration birebir eşleşen eski serbest metinleri katalog kaydına bağlar (standart ada çevirir); eşleşmeyenler aynen korunur, hiçbir kayıt silinmez.
+- Konu filtresi: seçilen etiket lobinin etiketlerinden biriyse eşleşir. Üniversite filtresi katalog anahtarıyla. Şirketler: mevcut dinamik seçenekler (artık aranabilir liste).
+- Değişmeyen kurallar: yalnızca "Herkes" bilgiler; ortaokul/lise okul ve sınıfı hiç; engel ilişkisi; küçük grup kuralı (kurum/sınıf: lobide ≥ 3 üye VE değerde ≥ 2 kişi; tam anonimlik değildir); özel lobiler hiçbir sonuçta yok. Konu etiketleri lobiye aittir, katılımcı profillerinden türetilmez.
+
+**Yeni / değişen SQL:** yeni tablolar `private.university_catalog`, `private.topic_tags` (RLS açık, API rollerine izin yok); yeni fonksiyonlar `private.normalize_search`, `private.terms_match`, `private.match_university`, `private.department_codes`; `private.profile_details` + `university_id`, `department_id`; `public.rooms` + `topic_tags` (≤ 3); yeni `create_room(…, p_language, p_topic_tags text[])` (eski 5 ve 6 parametreli sürümler duruyor); aynı imzayla güncellenen `get_my_profile_details`, `update_my_profile_details` (yeni hata kodları `university_invalid`, `department_invalid`), `private.profile_details_json`, `private.room_json`, `search_public_rooms` (`topic_tag` filtresi, alias araması, `topic_tags` ve `topic_tag` seçenekleri). Yeni Realtime kanalı, polling veya lobi başına sorgu yok; kataloglar küçüktür (arama başına en fazla 300 + 60 satır taranır).
+
+**Değişen dosyalar:** yeni — `src/components/SearchableSelect.jsx` + `.css`, `src/lib/textSearch.js`, `src/lib/selectOptions.js`, `src/lib/catalog/universities.js`, `src/lib/catalog/departments.js`, `src/lib/catalog/topicTags.js`, `src/features/rooms/RoomTopic.jsx`, `supabase/migrations/20261201100000_catalogs_and_topic_tags.sql`; değişen — `src/features/profile/ProfileForm.jsx`, `ProfileDetailsForm.jsx`, `ProfileDetailsView.jsx`, `src/features/rooms/CreateRoomForm.jsx`, `RoomFilters.jsx`, `RoomList.jsx`, `RoomView.jsx`, `rooms.css`, `src/lib/profilesApi.js`, `roomsApi.js`, `roomFilters.js`, `socialErrors.js`.
+
+**Salt okunur kontrol sorgusu (migration uygulandıktan sonra):**
+
+```sql
+select
+  (select count(*) from private.university_catalog) as universite,                                    -- 300
+  (select count(*) from private.university_catalog where country_code = 'TR') as turkiye,             -- 189
+  (select count(*) from private.topic_tags) as konu_etiketi,                                          -- 60
+  cardinality(private.department_codes()) as bolum,                                                   -- 81
+  private.match_university('ODTÜ') as odtu,                                                           -- tr-metu
+  private.match_university('Middle East Technical University') as metu,                               -- tr-metu
+  has_table_privilege('authenticated', 'private.university_catalog', 'select') as katalog_okuma,      -- false
+  has_table_privilege('authenticated', 'private.topic_tags', 'select') as etiket_okuma,               -- false
+  (select count(*) from information_schema.columns
+     where table_schema = 'public' and table_name = 'rooms' and column_name = 'topic_tags') as etiket_kolonu, -- 1
+  (select count(*) from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = 'create_room') as create_room_surumleri,               -- 3
+  has_function_privilege('anon', 'public.create_room(text, text, text, integer, text, text, text[])', 'execute') as anon_olusturma; -- false
+```
+
+Beklenen: `300, 189, 60, 81, tr-metu, tr-metu, false, false, 1, 3, false`. Bilgi amaçlı: `select count(*) from private.profile_details where university is not null and university_id is null;` → katalogla eşleşmeyen (korunan) eski üniversite kayıtları.
+
+### Manuel kontrol listesi — Seçim bileşenleri ve kataloglar (SQL uygulandıktan sonra)
+
+Hiçbiri henüz yapılmadı.
+
+- [ ] Ülke listesi açılınca ~280px yükseklikte, kendi içinde kayıyor; "turkiye", "ALMANYA" araması çalışıyor
+- [ ] Escape ve dışarı tıklama kapatıyor; klavyeyle (Tab → Enter/↓ → ok tuşları → Enter) seçim yapılabiliyor
+- [ ] Sayfanın altındaki seçimde liste yukarı açılıyor; kart kenarında kesilmiyor; 320–480px genişlikte ekran dışına taşmıyor
+- [ ] Profil: "odtü" / "METU" aramasında Orta Doğu Teknik Üniversitesi çıkıyor; seç → Kaydet → F5 → korunuyor
+- [ ] Profil: listede olmayan üniversite/bölüm yazıp "Listede yok … ekle" → kaydediliyor, "Elle eklendi" notu görünüyor
+- [ ] Profil: elle "Orta Doğu Teknik Üniversitesi" yazıp ekle → kaydedince katalog kaydına bağlanıyor (not değişiyor)
+- [ ] Bölüm: "CNG", "EEE", "ASE" aramaları ilgili bölümü buluyor; profil penceresinde bölüm adı görünüyor
+- [ ] Diller: çoklu seçim, etiketlerdeki × ile kaldırma, 10 sınırı
+- [ ] Lobi oluşturma: 3 konu etiketi seçilebiliyor, 4. seçilemiyor; özel açıklama boşken lobi oluşuyor ve kartta etiketler görünüyor; etiket ve açıklama yoksa uyarı
+- [ ] Ana arama: "calc", "CNG", "eee", "matematik" (büyük/küçük, Türkçe karakter farkıyla) etiketli lobiyi buluyor; eski lobiler konu metniyle bulunuyor
+- [ ] Konu filtresi: seçilen etiket lobinin etiketlerinden biriyse lobi çıkıyor; diğer filtrelerle birlikte çalışıyor
+- [ ] Üniversite filtresi: ODTÜ ve METU yazan iki kullanıcı (3+ kişilik lobide, "Herkes") aynı değer olarak sayılıyor; tek kişiyse görünmüyor
+- [ ] Gizlilik: "Arkadaşlarım" yapılan üniversite filtre seçeneklerinden ve sonuçlardan kalkıyor; özel lobi hiçbir aramada yok
+- [ ] Gerileme: mevcut profil kayıtları duruyor; profil fotoğrafı, sohbet, DM, arkadaşlık ve çalışma sayaçları çalışıyor
+
+**Bilinen sınırlamalar:**
+
+- Kataloglar başlangıç listesidir; birçok kurum, bölüm ve ders eksiktir. Katalog güncellemesi yeni migration gerektirir (istemci ve sunucu listesi aynı tutulmalı).
+- Elle girilen ad yalnızca katalogdaki bir adla/kısaltmayla **birebir** (normalleştirilmiş) eşleşirse bağlanır; yazım hatası veya kısmi ad eşleşmez.
+- Kısaltmalar kurumlar arasında çakışabileceği için bazı iki harfli kısaltmalar eklenmedi veya yalnızca tek kuruma verildi (ör. "KU" yalnızca Koç Üniversitesi).
+- Seçim listesi body'ye çizildiği için `<dialog>` içinde kullanılmamalıdır (şu an kullanılmıyor).
+- Eski lobilerin serbest konu metni etiketlere dönüştürülmedi; konu filtresinde görünmezler (ana aramada konu metniyle bulunurlar).
+- Migration uygulanmadan önce: yeni etiketli lobi oluşturulamaz (dil/etiket seçilmediyse eski RPC kullanılır), konu filtresi sunucuda yok sayılır.
+- JS paketi büyüdü (~655 kB, gzip ~187 kB; kataloglar dahil); kod bölme yapılmadı.
+
+### Gelişmiş profil ve global lobi filtreleme (2026-11-30)
+
+**Durum:** kodlandı; `npm run lint` hatasız, `npm run build` başarılı (yalnızca önceki 500 kB parça uyarısı). SQL Supabase'de çalıştırılmadı, commit yapılmadı, manuel testler yapılmadı.
+
+**İnceleme düzeltmeleri (kullanıcı incelemesi sonrası, 2026-11-30; SQL hâlâ uygulanmadı):** (1) üniversite, şirket ve sınıf değerleri için "lobide ≥ 3 üye" şartına ek olarak "değerde ≥ 2 kişi" şartı; dağılım, arama, filtre ve seçenekler aynı görünür kümeyi kullanır; tam anonimlik sağlamadığı belgelendi. (2) `search_public_rooms` içindeki `cleanup_stale_users(null)` kaldırıldı: pg_cron (`cleanup_stale_all`) dakikada bir aynı temizliği yapıyor; arama artık veritabanına yazmıyor. (3) Ülkenin herkese açık olduğu ve yaş doğrulaması olmadığı migration başlıklarında ve dokümanlarda açıkça yazıldı.
+
+**SQL kurulum sırası (Supabase SQL Editor):**
+
+1. `supabase/migrations/20261130100000_profile_details.sql` — `private.profile_details`, seçenek/normalleştirme yardımcıları, `get_my_profile_details`, `update_my_profile_details`, `get_user_profile` (yanıta `details` eklendi).
+2. `supabase/migrations/20261130100100_global_lobby_search.sql` — `rooms.language`, `room_json` (dil), 6 parametreli `create_room`, `search_public_rooms`.
+
+Önceden uygulanmış migration dosyaları değiştirilmedi. İkinci dosya birincinin fonksiyonlarını kullanır; sıra önemlidir. Migration uygulanmadan önce arayüz çökmez: profil ayrıntıları kartı hata mesajı gösterir, lobi listesi eski `list_public_rooms`'a düşer ("Filtreler için veritabanı kurulumu henüz tamamlanmadı"), dil seçilmeden lobi oluşturma eski RPC ile çalışır.
+
+**Geliştirilenler:**
+
+- **Profil verisi:** roller (en fazla 3; Öğrenci, Öğretmen, Akademisyen, Araştırmacı, Girişimci, Çalışan, CEO / Kurucu, Freelancer, Mezun, Diğer), eğitim seviyesi, seviyeye bağlı sınıf/dönem, bölüm, üniversite/okul, şirket, uzmanlık alanı, konuşulan diller (en fazla 10). Hepsi isteğe bağlı; Data API'ye kapalı `private.profile_details` tablosunda. Ülke ve biyografi mevcut `profiles`'ta kaldı.
+- **Görünürlük:** bölüm başına Yalnızca ben (varsayılan) / Arkadaşlarım / Herkes — roller, eğitim (seviye + bölüm), okul, sınıf, iş (şirket + uzmanlık), diller. Sunucu süzer; görünmeyen alan yanıtta yoktur.
+- **Profilim:** "Profil bilgileri" kartı Temel profil bilgileri ve Hakkımda bölümlerine ayrıldı (alanlar ve davranış aynı). Yeni "Eğitim, iş ve diller" kartı: Roller, Eğitim bilgileri, Mesleki bilgiler, Diller; ekleme, düzenleme, kaldırma ve paylaşım ayarı.
+- **Profil penceresi:** paylaşılmasına izin verilen roller (ikonlu), eğitim · sınıf, üniversite, bölüm, şirket, uzmanlık, diller; boş alanlar gösterilmez (başkasının boş biyografisi artık "Henüz biyografi eklenmemiş" göstermez). Arkadaşlık, mesaj, engelleme, şikâyet butonları aynı.
+- **Lobi oluşturma:** isteğe bağlı çalışma dili. Lobi ekranında ve kartlarda "Dil: …" (eski lobiler "Belirtilmemiş").
+- **Global arama:** lobi adı, konu, paylaşılan üniversite ve şirket adları. Filtreler: çalışma dili, katılımcı ülkesi, üniversite, şirket, rol, eğitim seviyesi, sınıf/dönem, konu, boş kapasite; birlikte kullanılabilir; "Filtreleri temizle", "n lobi bulundu", boş durum. Üniversite, şirket ve konu aranabilir (datalist).
+- **Lobi kartları:** ülke (bayrak), rol, eğitim seviyesi, sınıf, üniversite ve şirket dağılımları; kişi sayısına göre sıralı; ilk 3 + "Daha fazlasını göster"; bilgisi olmayan bölüm gösterilmez.
+
+**Yeni / değiştirilen RPC'ler:** yeni `get_my_profile_details()`, `update_my_profile_details(jsonb)`, `create_room(text, text, text, integer, text, text)`, `search_public_rooms(text, jsonb)`; değişen `get_user_profile(uuid)` (+`details`), `private.room_json(uuid)` (+`language`). Yeni hata kodları: `profile_details_invalid`, `too_many_roles`, `roles_invalid`, `languages_invalid`, `education_invalid`, `visibility_invalid`, `profile_text_invalid`.
+
+**Veritabanı yükü:** arama başına tek RPC; en yeni 200 açık lobi × en fazla 20 üye birleştirilir, `profile_details` birincil anahtarla okunur; mevcut `rooms_public_open_idx` ve `room_members_room_active_idx` indeksleri kullanılır; en fazla 50 lobi ve boyut başına 100 seçenek döner. Yenileme: sayfa açık ve sekme görünürken 60 sn'de bir + sekmeye dönüş + arama/filtre değişimi (300 ms). Yeni Realtime kanalı, heartbeat veya lobi başına sorgu yok. 200 açık lobiyi aşan ölçekte sayfalama/özet tablo gerekir.
+
+**Değişen dosyalar:** `src/lib/profileOptions.js` (yeni), `src/lib/roomFilters.js` (yeni), `src/hooks/useRoomSearch.js` (yeni), `src/features/profile/ProfileDetailsForm.jsx` (yeni), `src/features/profile/ProfileDetailsView.jsx` (yeni), `src/features/rooms/RoomFilters.jsx` (yeni), `src/features/rooms/RoomDistributions.jsx` (yeni), `src/lib/profilesApi.js`, `src/lib/friendsApi.js`, `src/lib/roomsApi.js`, `src/lib/socialErrors.js`, `src/components/Icon.jsx` (rol/bilgi ikonları), `src/features/profile/ProfileForm.jsx`, `src/features/profile/ProfileDialog.jsx` + `.css`, `src/pages/ProfilePage.jsx` + `.css`, `src/features/rooms/CreateRoomForm.jsx`, `src/features/rooms/RoomList.jsx`, `src/features/rooms/RoomView.jsx`, `src/features/rooms/rooms.css`, `src/pages/RoomsPage.jsx` + `.css`.
+
+**Salt okunur kontrol sorgusu (iki migration da uygulandıktan sonra; veri değiştirmez):**
+
+```sql
+select
+  (select count(*) from information_schema.tables
+     where table_schema = 'private' and table_name = 'profile_details') as tablo,                     -- 1
+  (select relrowsecurity from pg_class where oid = 'private.profile_details'::regclass) as rls,        -- true
+  has_table_privilege('authenticated', 'private.profile_details', 'select') as auth_okuma,            -- false
+  has_table_privilege('anon', 'private.profile_details', 'select') as anon_okuma,                     -- false
+  has_function_privilege('anon', 'public.update_my_profile_details(jsonb)', 'execute') as anon_yazma, -- false
+  has_function_privilege('authenticated', 'public.get_my_profile_details()', 'execute') as auth_rpc,  -- true
+  private.normalize_institution('Orta Doğu Teknik Üniversitesi')
+    = private.normalize_institution('  orta  dogu teknik universitesi ') as normallestirme,           -- true
+  (select count(*) from information_schema.columns
+     where table_schema = 'public' and table_name = 'rooms' and column_name = 'language') as dil_kolonu, -- 1
+  -- Migration'dan hemen sonra (yeni lobi oluşturmadan) 0: eski lobilere dil atanmadı.
+  (select count(*) from public.rooms where language is not null) as dilli_lobi,                      -- 0
+  (select count(*) from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = 'create_room') as create_room_surumleri,               -- 2
+  has_function_privilege('anon', 'public.search_public_rooms(text, jsonb)', 'execute') as anon_arama,   -- false
+  has_function_privilege('authenticated', 'public.search_public_rooms(text, jsonb)', 'execute') as auth_arama; -- true
+```
+
+Beklenen: `1, true, false, false, false, true, true, 1, 0, 2, false, true`.
+
+### Manuel kontrol listesi — Gelişmiş profil ve global lobi (2–3 hesapla, SQL uygulandıktan sonra)
+
+Hiçbiri henüz yapılmadı. A, B, C hesapları; A ile B arkadaş, C değil.
+
+**Profil**
+- [ ] A: Profilim → roller (3 tane), eğitim seviyesi Lisans, sınıf 2. sınıf, bölüm, üniversite, şirket, uzmanlık, 2 dil → Kaydet → "kaydedildi"
+- [ ] 4. rol seçilemiyor (diğer etiketler soluk)
+- [ ] F5 → tüm bilgiler ve paylaşım ayarları korunuyor
+- [ ] Bir dili ve bir rolü kaldır, üniversiteyi boşalt → Kaydet → F5 → kaldırılmış
+- [ ] Seviyeyi Lisans → Yüksek lisans yap: sınıf seçenekleri değişir, eski sınıf temizlenir; Mezun/Diğer'de sınıf alanı görünmez
+- [ ] Seviye Lise: okul ve sınıf seçicilerinde "Herkes" yok; açıklama kutusu görünür
+- [ ] Mevcut ad, kullanıcı adı, ülke, biyografi kaydı ve avatar/fotoğraf değiştirme bozulmadı
+
+**Görünürlük (başka hesaptan profil penceresi)**
+- [ ] Varsayılan (hepsi "Yalnızca ben"): B ve C, A'nın profilinde yeni bilgilerin hiçbirini görmez; boş bölüm/başlık yok
+- [ ] A rolleri "Arkadaşlarım" yapar: B görür, C görmez
+- [ ] A iş bilgisini "Herkes" yapar: B ve C şirket ve uzmanlığı görür
+- [ ] Sınıf "Herkes" ama eğitim "Yalnızca ben": başkaları sınıfı da görmez
+- [ ] Profil penceresi arkadaş listesi, lobi katılımcısı, lobi sohbeti, DM ve kullanıcı aramasından açılınca aynı bilgiler
+- [ ] A, C'yi engeller: C, A'nın "Herkes" bilgilerini de görmez
+- [ ] Doğrudan API (tarayıcı konsolunda oturum açıkken, yalnızca publishable anahtar): `supabase.from('profile_details').select()` ve `supabase.schema('private').from('profile_details').select()` hata/erişim yok; C olarak `supabase.rpc('get_user_profile', { p_user_id: '<A>' })` yanıtında `details` içinde gizli alan yok
+- [ ] Geçersiz değer: `supabase.rpc('update_my_profile_details', { p_details: { roles: ['ceo','x'] } })` → hata; 4 rol → `too_many_roles`; lise + okul görünürlüğü `everyone` → kaydedilen değer `friends`
+
+**Lobi oluşturma**
+- [ ] Çalışma dili İngilizce ile herkese açık lobi → lobi ekranında ve listede "Dil: İngilizce"
+- [ ] Dil seçmeden lobi → "Belirtilmemiş"; eski lobiler "Belirtilmemiş"
+- [ ] Kapasite, açıklama, konu, davetli lobi ve davet kodu eskisi gibi
+
+**Arama ve filtreler** (A, B, C farklı lobilerde/aynı lobide; ilgili bilgiler "Herkes")
+- [ ] Arama: lobi adı, konu, paylaşılan üniversite adı ("odtu" ↔ "ODTÜ"), paylaşılan şirket adı
+- [ ] Her filtre tek başına: dil, ülke, üniversite, şirket, rol, eğitim seviyesi, sınıf, konu, boş kapasite
+- [ ] Birden fazla filtre birlikte (ör. İngilizce + Almanya + Öğretmen) — farklı kişilerde olsa da lobi eşleşir
+- [ ] "n lobi bulundu" doğru; sonuç yoksa boş durum ve "Filtreleri temizle"; temizleyince tüm liste
+- [ ] Davetli (özel) lobi hiçbir aramada, filtrede veya seçenekte görünmez
+
+**Dağılımlar ve gizlilik**
+- [ ] Lobi kartında ülke (bayrak), rol, eğitim seviyesi dağılımları; büyükten küçüğe; 3'ten fazlaysa "Daha fazlasını göster"
+- [ ] 1–2 kişilik lobide üniversite, şirket ve sınıf dağılımı görünmez ve bu değerlerle filtreleyince/arayınca lobi çıkmaz, filtre seçeneklerinde de yoktur
+- [ ] 3+ kişilik lobide bir üniversite/şirket/sınıf değerini tek kişi paylaşıyorsa gösterilmez (filtre, arama ve seçeneklerde de yok); 2. kişi aynı değeri paylaşınca görünür
+- [ ] Bilgiyi "Arkadaşlarım"/"Yalnızca ben" yapınca (en geç ~60 sn veya "Listeyi yenile" sonrası) dağılımdan ve filtre sonuçlarından kalkar
+- [ ] Lise/ortaokul kullanıcısının okul ve sınıfı hiçbir dağılımda/filtrede yok
+- [ ] Katılma/ayrılma sonrası üye sayısı ve dağılımlar yenileniyor (sekmeye dönünce hemen)
+- [ ] Mobil (320–480px): filtre paneli tek sütun, kartlar taşmıyor
+
+**Gerileme**
+- [ ] Profil fotoğrafı, lobi sohbeti, DM, arkadaşlık istekleri, çalışma/mola sayaçları ve ana sayfadaki öne çıkan lobi kartı çalışıyor
+
+### Araştırma — oturum kapatılmadan ayrılınca çalışma süresi (2026-11-30)
+
+**Durum:** kod incelemesi yapıldı; kesin neden veritabanı kayıtları görülmeden belirlenemedi. Tahmine dayalı kod değişikliği YAPILMADI (kod ve SQL değişmedi).
+
+**Kod incelemesi bulguları:**
+
+- `leave_room` → `expire_user_if_stale` → `remove_member(now(), 'completed')` → `finalize_session`: açık aralık ayrılma anında kapanır; `focus_seconds` yalnızca `focus`, `break_seconds` yalnızca `break` aralıklarından hesaplanır (mola çalışmaya eklenmez). "Oturumu bitir" (`end_session`) ile aynı `finalize_session` kullanılır; kayıt açısından iki yol aynıdır.
+- Yeni lobideki "Bugünkü toplam çalışman" `get_room_state` → `today_focus_seconds`: kullanıcının bugün kapanmış TÜM `focus` aralıkları, lobi ayrımı olmadan. Önceki lobinin süresi yeni lobide de sayılmalıdır. İstemci (`RoomView` → `getMemberTiming`) buna yalnızca açık aralığı ekler.
+- Kodda süreyi kaybettiren bir hata bulunamadı.
+
+**Süre "kaydedilmemiş gibi" görünebileceği gerçek durumlar:**
+
+1. **Bağlantı sinyali kesintisi:** sekme uzun süre arka planda kalırsa, bilgisayar uyku moduna geçerse veya mobil tarayıcı sekmeyi dondurursa 30 sn'lik sinyal 150 sn'den uzun gelmeyebilir. Bu durumda oturum (ayrılırken, sonraki bir işlemde veya `pg_cron` ile) SON SİNYAL ANINDA `interrupted` olarak kapanır ve sonrası çalışmaya eklenmez. Bu, onaylı 150 sn kuralının sonucudur; gerçek veri kaybı gibi yaşanabilir.
+2. **Görünürlük:** "Bugünkü toplam" dakikaya aşağı yuvarlanır (1 dk altı "0 dk"). Lobi dışında gerçek süreyi gösteren ekran yoktur (ana sayfadaki haftalık gelişim ve seri demo verisidir).
+
+**Teşhis (kullanıcı SQL Editor'da çalıştıracak; veri değiştirmez).** Sorunu yeniden üretin: çalışmaya başlayın, en az 2–3 dk çalışın, "Oturumu bitir"e basmadan "Lobiden ayrıl". Ardından kendi kullanıcı kimliğinizle (`select id, username from public.profiles where username = '<kullanıcı-adı>';`):
+
+```sql
+-- 1) Son oturumlar: durum, başlangıç/bitiş, toplanan süreler
+select s.status, s.started_at, s.ended_at, s.focus_seconds, s.break_seconds, r.name as lobi
+from public.study_sessions as s
+join public.rooms as r on r.id = s.room_id
+where s.user_id = '<KULLANICI_ID>'
+order by s.started_at desc
+limit 10;
+
+-- 2) Son aralıklar: tür ve süre
+select i.kind, i.started_at, i.ended_at,
+       floor(extract(epoch from (i.ended_at - i.started_at)))::integer as saniye
+from public.study_intervals as i
+where i.user_id = '<KULLANICI_ID>'
+order by i.started_at desc
+limit 20;
+
+-- 3) Son bağlantı sinyali
+select last_seen_at from private.heartbeats where user_id = '<KULLANICI_ID>';
+```
+
+**Sonuçların yorumu ve en küçük düzeltme seçenekleri:**
+
+| 1. sorgudaki son oturum | Anlamı | Önerilen en küçük düzeltme |
+| --- | --- | --- |
+| `completed`, `ended_at` ≈ ayrılma anı, `focus_seconds` beklenen | Kayıt doğru; sorun gösterimde | Bugünkü toplamı (1 saatin altında) dakika + saniye göstermek ve/veya lobi dışında bugünkü toplamı gösteren küçük bir alan (yalnızca arayüz) |
+| `interrupted`, `ended_at` ayrılma anından belirgin şekilde önce | Sinyal kesintisi (arka plan/uyku) | Kullanıcı kararı gerekir: 150 sn eşiğini büyütmek veya sekme görünür olunca sinyali beklemeden göndermek; mevcut kural onaylı olduğu için kendiliğinden değiştirilmedi |
+| `active` kalmış | Ayrılma oturumu kapatmamış (gerçek hata) | Ayrılma akışında hata; SQL ile düzeltme gerekir (yeni migration) |
+| Oturum yok / `focus_seconds` 0 ama 2. sorguda `focus` aralıkları var | Toplama hatası | SQL düzeltmesi (yeni migration) |
+
+**Kısa test listesi (teşhisten sonra):**
+
+- [ ] Çalış 3 dk → "Lobiden ayrıl" (oturumu bitirmeden) → 1. sorguda `completed`, `focus_seconds` ≈ 180
+- [ ] Çalış 2 dk → mola 1 dk → "Lobiden ayrıl" → `focus_seconds` ≈ 120, `break_seconds` ≈ 60 (mola çalışmaya eklenmemiş)
+- [ ] Ardından yeni lobi oluştur → "Bugünkü toplam çalışman" önceki süreyi içeriyor
+- [ ] Çalışırken sekmeyi 5 dk arka planda bırak → dön → "Lobiden ayrıl" → 1. ve 3. sorgu (sinyal kesintisi var mı)
+- [ ] Çalışırken sekmeyi kapat → 3 dk sonra SQL'de oturum `interrupted`, `ended_at` ≈ sekme kapanma anı
 
 ### Sohbet fotoğrafları (lobi sohbeti ve DM)
 
@@ -1218,7 +1637,7 @@ Bugünkü Odak tasarımı:
 - Tarayıcı kapatılınca üyelik hemen değil, 10 dk sonra sonlanır; bu süre içinde kapasitede yer tutar.
 - JS paketi 501 kB (Vite 500 kB uyarısı); kod bölme yapılmadı.
 - Arkadaşlık ve profil sisteminde eşzamanlılık, doğrudan API/Storage yetki denemeleri ve Storage temizliği testleri yapılmadı.
-- **[ÖNCELİKLİ — 2026-11-30'da araştırılacak] Çalışma süresi kaydedilmiyor gibi görünüyor:** kullanıcı çalışma oturumunu "Oturumu bitir" ile kapatmadan lobiden ayrıldığında veya siteyi kapattığında çalışma süresi kaydedilmiyor gibi görünüyor (kullanıcı bildirimi, 2026-11-29). Kesin nedeni belirlenmedi; düzeltilmedi. Araştırmada bakılacak yerler (doğrulanmadı, yalnızca başlangıç noktası): `leave_room` → `remove_member` → `finalize_session` akışı; bağlantısı kopan oturumun `expire_user_if_stale` ile son sinyal anında kapatılması ve `pg_cron` temizliği; `get_room_state` içindeki `today_focus_seconds` hesabının yalnızca kapanmış aralıkları sayması; istemcide gösterim (`getMemberTiming`, gün başlangıcı) ile veritabanındaki `study_sessions.focus_seconds` / `study_intervals` değerlerinin karşılaştırılması. Önce SQL Editor'da ilgili oturum ve aralık satırlarına bakılmalı.
+- **[ÖNCELİKLİ — araştırma 2026-11-30 başladı; kod incelemesi tamamlandı, veritabanı teşhisi bekleniyor]** Ayrıntılar ve teşhis sorguları: "Araştırma — oturum kapatılmadan ayrılınca çalışma süresi" bölümü. Önceki not: **Çalışma süresi kaydedilmiyor gibi görünüyor:** kullanıcı çalışma oturumunu "Oturumu bitir" ile kapatmadan lobiden ayrıldığında veya siteyi kapattığında çalışma süresi kaydedilmiyor gibi görünüyor (kullanıcı bildirimi, 2026-11-29). Kesin nedeni belirlenmedi; düzeltilmedi. Araştırmada bakılacak yerler (doğrulanmadı, yalnızca başlangıç noktası): `leave_room` → `remove_member` → `finalize_session` akışı; bağlantısı kopan oturumun `expire_user_if_stale` ile son sinyal anında kapatılması ve `pg_cron` temizliği; `get_room_state` içindeki `today_focus_seconds` hesabının yalnızca kapanmış aralıkları sayması; istemcide gösterim (`getMemberTiming`, gün başlangıcı) ile veritabanındaki `study_sessions.focus_seconds` / `study_intervals` değerlerinin karşılaştırılması. Önce SQL Editor'da ilgili oturum ve aralık satırlarına bakılmalı.
 - DM'de eşzamanlılık, doğrudan API/Realtime yetki denemeleri, bağlantı kesintisi ve mobil testleri yapılmadı.
 - **Sohbet fotoğrafları** (uygulandı; temel testler 20/20; aşağıdakiler yayın öncesi eksiklikler ve doğrulanmamış riskler):
   - **İçerik moderasyonu yok:** fotoğraflar otomatik veya insan denetiminden geçmez. Sistem bu hâliyle çocuklar için güvenli kabul edilemez; gerçek kullanıcılardan önce moderasyon gereklidir.
@@ -1240,7 +1659,18 @@ Bugünkü Odak tasarımı:
 - Yükleme sırasında sekme kapanırsa Storage'da kullanılmayan bir dosya kalabilir; bir sonraki yüklemede temizlenir.
 - Avatar kotası (klasörde 3 dosya) "en iyi çaba"dır: Storage API'nin nesne satırını tek transaction'da eklediği varsayımına dayanır, doğrulanmadı.
 - Kalan dar yarış: kullanıcının kendisi, bir dosyayı profile bağlarken aynı dosyayı eşzamanlı olarak Storage API'den silerse (silme bağlanma commit edilmeden başladıysa) kendi avatarı bozulabilir. Uygulama bunu yapmaz; arayüz baş harflere/hazır avatara düşer.
-- Profiller tablosu giriş yapmış herkese doğrudan okunabilir (arama RPC'sindeki 20 sınırı doğrudan SELECT'i kapsamaz). E-posta yok; prototip için kabul edildi.
+- Profiller tablosu giriş yapmış herkese doğrudan okunabilir (arama RPC'sindeki 20 sınırı doğrudan SELECT'i kapsamaz). E-posta yok; prototip için kabul edildi. Gelişmiş profil bilgileri bu yüzden ayrı, API'ye kapalı `private.profile_details` tablosunda.
+- **Gelişmiş profil / global lobi (2026-11-30) — bilinen eksikler ve yayın öncesi gerekenler:**
+  - **Yaş doğrulaması yok** (yaş bilgisi toplanmıyor). Ortaokul/lise koruması kullanıcının beyan ettiği eğitim seviyesine dayanır; seviyesini boş bırakan veya farklı beyan eden reşit olmayan kullanıcıyı korumaz. Yayın öncesi yaş ve görünürlük politikası (ör. yaş beyanı, ebeveyn onayı, reşit olmayanlarda kurum bilgisinin tamamen kapatılması) gerekir.
+  - **Küçük grup kuralı tam anonimlik sağlamaz.** Üniversite, şirket ve sınıf değerleri yalnızca lobide en az 3 aktif üye VE o değerde en az 2 kişi varsa gösterilir (dağılım, arama, filtre ve seçeneklerde aynı küme). Bu bir prototip eşiğidir: lobiye girip çıkan biri veya katılımcıları tanıyan biri dağılım değişimlerinden çıkarım yapabilir (yalnızca "Herkes" seçilmiş bilgiler; bunlar profilde de açıktır). Rol, eğitim seviyesi ve ülke her lobi boyutunda gösterilir.
+  - **Ülke bilgisi herkese açıktır:** `public.profiles.country_code` giriş yapmış herkesçe doğrudan okunabilir; görünürlük ayarı yoktur ve lobi ülke dağılımında her lobi boyutunda kullanılır. Kullanıcı ülkeyi "Gösterme" seçerek kaldırabilir.
+  - Arama RPC'si kopmuş kullanıcı temizliği yapmaz (pg_cron dakikada bir yapar); üye sayıları ve dağılımlar en fazla ~1 dk gecikmeli olabilir. Kapasite katılma RPC'lerinde sunucuda doğrulanır.
+  - Kurum adı eşleştirmesi yalnızca yazım farklarını (büyük/küçük harf, Türkçe karakter, boşluk, noktalama, "Üniversitesi/Inc/Ltd" ekleri) giderir; kısaltmalar ("ODTÜ" ↔ "Orta Doğu Teknik Üniversitesi") ve farklı diller eşleşmez. Kurum listesi/doğrulaması yok.
+  - Kurum ve rol bilgileri kullanıcı beyanıdır; içerik moderasyonu yok (uygunsuz kurum/uzmanlık metni şikâyet dışında denetlenmiyor).
+  - Arama en yeni 200 açık lobiyi değerlendirir ve en fazla 50 sonuç döner; sayfalama yok. Dağılımlar anlık değil (en geç ~60 sn veya "Listeyi yenile").
+  - Konuşulan diller profilde gösterilir ama lobi filtresinde kullanılmaz (filtre lobi çalışma dilidir — ürün kararı).
+  - Mevcut lobinin dili sonradan değiştirilemez (lobi düzenleme yok).
+  - Profilim sayfasında "Hakkımda" temel bilgilerle aynı kartta (aynı RPC ile kaydediliyor); planlanan bölüm sırasından küçük sapma (DESIGN.md §16.4).
 - Aynı tarayıcıda çıkış anında başka bir sekme çıkış olayını almadan sinyal gönderirse kullanıcı ≤5 dk "Çevrim içi" görünebilir.
 - Kullanıcı adı sınırsız değiştirilebilir; eski kullanıcı adı hemen başkası tarafından alınabilir.
 - Çevrim içi durumu yaklaşıktır: arka planda bırakılan sekme ~5 dk sonra "Çevrim dışı" görünür; ağ kesilince sinyal gecikir.
@@ -1286,11 +1716,11 @@ Supabase için:
 
 **Gelecekte değerlendirilecek ürün kararları (kullanıcı kararı, 2026-11-28; henüz kodlanmayacak):**
 
-- [ ] Global lobi keşfi: lobi oluştururken dil ve isteğe bağlı ülke seçimi; lobi ararken dil, ülke ve konu filtreleri
+- [x] ~~Global lobi keşfi (2026-11-28 planı)~~ → aşağıdaki "Güncel geliştirme sırası" 5. görevle değiştirildi (lobiye ülke seçilmez; ülke katılımcı filtresidir)
 - [x] Sade DM sistemi, kullanıcı engelleme ve şikâyet (2026-11-29)
 - [x] Kullanıcı DM migration'ını uyguladı; kontrol sorgusu 9/9; mesajlaşma 10/10, masaüstü kaydırma, engelleme/şikâyet 12/12, lobi daveti 6/6
 - [ ] DM mobil görünüm; DM eşzamanlılık, doğrudan API/Realtime yetki ve bağlantı kesintisi testleri
-- [ ] **ÖNCELİKLİ (2026-11-30):** oturum kapatılmadan lobiden/siteden ayrılınca çalışma süresinin kaydedilmemesi hatasını araştır
+- [x] Oturum kapatılmadan lobiden/siteden ayrılınca çalışma süresinin kaydedilmemesi hatası kod düzeyinde kontrol edildi (2026-12-02; kayıp bulunamadı, düzeltme gerekmedi; gerçek veriyle doğrulama manuel testte)
 - [x] Sohbet fotoğrafları (lobi + DM) (2026-11-29)
 - [x] Kullanıcı fotoğraf migration'ını inceledi ve uyguladı; kontrol sorgusu 14/14; manuel testler 20/20
 - [ ] Fotoğraf: ileri API güvenliği, eşzamanlılık, hız sınırı, Storage temizliği, EXIF, şikâyet kanıtı ve mobil testleri
@@ -1298,9 +1728,21 @@ Supabase için:
 - [ ] Lobi sohbeti mesajları için şikâyet desteği
 - [ ] Gerçek kullanıcılardan önce: şikâyet inceleme/moderasyon süreci ve yönetici aracı
 - [ ] DM mesaj saklama süresi kararı
-- [ ] İleride değerlendirilecek: sohbette resim ve PDF paylaşımı (karar verilmedi)
+- [ ] İleride değerlendirilecek: sohbette PDF paylaşımı (karar verilmedi; fotoğraf paylaşımı tamamlandı)
 
-**Sonraki aşamalara bırakılanlar:** günlük seri, ustalık sistemi. (Türkiye Çalışma Ormanı haritası iptal edildi.)
+**Güncel geliştirme sırası (kesinleşmiş ürün planı, kullanıcı kararı 2026-11-29; ayrıntılar PROJECT_CONTEXT.md → "Kesinleşmiş Ürün Planı", tasarım DESIGN.md §16):**
+
+1. [x] Fotoğraf paylaşımı — tamamlandı (`b964d59`)
+2. [x] Çalışma süresi hatası kontrolü (2026-12-02; kodda kayıp yok, düzeltme gerekmedi)
+3. [ ] (Kodlandı 2026-12-02; SQL ve testler bekliyor) Gerçek çalışma istatistikleri, gelişim ve günlük seri. Ustalık/XP/rozet bu aşamada kapsam dışı (kullanıcı kararı)
+4. [ ] (Kodlandı 2026-11-30; SQL uygulanması ve testler bekliyor) Gelişmiş profil sistemi: en fazla 3 akademik/mesleki rol; üniversite, bölüm, eğitim seviyesi ve seviyeye bağlı sınıf/dönem; şirket ve uzmanlık alanı; birden fazla dil; bölümlü profil düzenleme/görüntüleme; tüm yeni alanlar isteğe bağlı ve gizlenebilir (API düzeyinde); reşit olmayanlar için kimlik tespitini önleyen kurallar
+5. [ ] (Kodlandı 2026-11-30; SQL uygulanması ve testler bekliyor) Global lobi arama ve filtreleme: lobinin çalışma dili; ad/konu/üniversite/şirket araması; dil, katılımcı ülkesi, üniversite, şirket, rol, eğitim seviyesi, sınıf, konu ve boş kapasite filtreleri (varsayılan lobi geneli eşleşme); katılmadan görülen dağılımlı lobi kartları; özel lobiler hariç; N+1 yok, dağılımlar sunucuda güncel profillerden
+6. [ ] Nihai arayüz tasarımı
+7. [ ] Güvenlik, moderasyon, fiziksel Storage temizliği ve performans optimizasyonu
+8. [ ] Yayınlama ve canlı site testleri
+9. [ ] Hackathon sunumu ve tanıtım videosu
+
+**Önceki "sonraki aşamalara bırakılanlar" (günlük seri, ustalık) artık 3. görev.** Türkiye Çalışma Ormanı haritası iptal. Rozet ve ödüller şimdilik kapsam dışı.
 
 Frontend için:
 

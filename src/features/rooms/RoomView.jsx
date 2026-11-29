@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import Card from '../../components/Card'
 import useNow from '../../hooks/useNow'
+import { getLanguageName } from '../../lib/profileOptions'
 import { getMemberTiming, isMemberOnline, secondsBetween, startOfLocalDay } from '../../lib/studyTime'
 import InviteCodePanel from './InviteCodePanel'
 import ParticipantCard from './ParticipantCard'
 import RoomChat from './RoomChat'
+import RoomOwner from './RoomOwner'
+import RoomTopic from './RoomTopic'
 import StudyControls from './StudyControls'
 import './RoomView.css'
 
@@ -49,6 +52,7 @@ function RoomView({ userId, studyRoom }) {
           <p className="room-view-kicker">
             {room.visibility === 'private' ? 'Davetli lobi' : 'Herkese açık lobi'} · {room.topic}
           </p>
+          {room.topicTags?.length > 0 && <RoomTopic topic="" topicTags={room.topicTags} />}
           <h1 id="room-view-title" className="room-view-title">
             {room.name}
           </h1>
@@ -58,9 +62,9 @@ function RoomView({ userId, studyRoom }) {
               {members.length}/{room.capacity} kişi
             </span>
             <span aria-hidden="true">·</span>
-            <span>
-              Kurucu: {room.ownerDisplayName} (@{room.ownerUsername})
-            </span>
+            <span>Dil: {getLanguageName(room.language)}</span>
+            <span aria-hidden="true">·</span>
+            <RoomOwner ownerId={room.createdBy} ownerName={room.ownerDisplayName} username={room.ownerUsername} />
           </p>
           <p className={`room-live room-live--${liveStatus}`} role="status">
             <span className="room-live-dot" aria-hidden="true" />
@@ -79,7 +83,7 @@ function RoomView({ userId, studyRoom }) {
           >
             {chatOpen ? 'Sohbeti gizle' : 'Sohbeti aç'}
           </button>
-          <button type="button" className="room-button" disabled={busy} onClick={handleLeave}>
+          <button type="button" className="room-button room-button--danger" disabled={busy} onClick={handleLeave}>
             Lobiden ayrıl
           </button>
         </div>

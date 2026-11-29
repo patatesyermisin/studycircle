@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Card from '../components/Card'
 import Icon from '../components/Icon'
+import InfoTooltip from '../components/InfoTooltip'
 import FriendActionButtons from '../features/friends/FriendActionButtons'
 import FriendRoomJoin from '../features/friends/FriendRoomJoin'
 import PresenceBadge from '../features/friends/PresenceBadge'
@@ -158,9 +159,6 @@ function FriendsPage({ studyRoom, onNavigate, initialSearch = '' }) {
     <div className="friends-page">
       <header>
         <h1 className="friends-page-title">Arkadaşlar</h1>
-        <p className="friends-page-subtitle">
-          Arkadaşlarının ne yaptığını gör, herkese açık lobilerine katıl ve birlikte çalış.
-        </p>
       </header>
 
       {friendsState.actionError && (
@@ -177,6 +175,9 @@ function FriendsPage({ studyRoom, onNavigate, initialSearch = '' }) {
           <h2 id="friend-list-title" className="card-title">
             <Icon name="friends" size={22} />
             Arkadaşların{friendsState.status === 'ready' ? ` (${friends.length})` : ''}
+            <InfoTooltip label="Arkadaş durumları">
+              Durumlar yaklaşıktır ve dakikada bir yenilenir. Yalnızca arkadaşlarının herkese açık lobileri görünür.
+            </InfoTooltip>
           </h2>
 
           {friendsState.status === 'loading' && <p className="room-list-status">Arkadaşların yükleniyor…</p>}
@@ -191,9 +192,7 @@ function FriendsPage({ studyRoom, onNavigate, initialSearch = '' }) {
           )}
 
           {friendsState.status === 'ready' && friends.length === 0 && (
-            <p className="room-list-status">
-              Henüz arkadaşın yok. Kullanıcı adıyla arama yaparak arkadaşlık isteği gönderebilirsin.
-            </p>
+            <p className="room-list-status">Henüz arkadaşın yok. Kullanıcı adıyla arayıp istek gönderebilirsin.</p>
           )}
 
           {friends.length > 0 && (
@@ -226,10 +225,6 @@ function FriendsPage({ studyRoom, onNavigate, initialSearch = '' }) {
             </ul>
           )}
 
-          <p className="friends-note">
-            Durumlar yaklaşıktır ve dakikada bir yenilenir. Arkadaşların yalnızca herkese açık lobileri
-            gösterilir.
-          </p>
         </Card>
 
         <div className="friends-page-side">

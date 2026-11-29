@@ -25,13 +25,16 @@ Bu dosya, StudyCircle üzerinde çalışan Claude Code (ve diğer geliştiricile
 - **Lobi kuralları sunucudadır:** Lobi/oturum tablolarına istemci yalnızca SELECT yapar; tüm yazma işlemleri `security definer` RPC'lerle (`create_room`, `join_*`, `leave_room`, `start_focus`, `start_break`, `end_session`, `heartbeat`). Süreler yalnızca sunucu zaman damgalarından hesaplanır; istemciden süre gönderilmez.
 - **Lobi SQL'inde kilit kuralı:** Kullanıcı durumunu değiştiren her RPC önce `private.lock_user` alır ve `private.expire_user_if_stale` çalıştırır. Kilit sırası: kullanıcı → lobi satırı → oturum satırı. Başkası adına temizlik kilit beklemez (try-lock / `SKIP LOCKED`). Yeni lobi RPC'leri bu kalıba uymalı. Sohbet: `send_room_message` de bu kalıbı izler ve INSERT'ten önce lobi başına sohbet kilidini (7303) alır; istemci "son alınan mesaj numarasını" yalnızca sunucu sorgusundan ilerletir.
 - **Profil ve arkadaşlık:** `profiles` genişletildi (avatar, fotoğraf yolu, ülke, biyografi); profil yalnızca RPC'lerle güncellenir. Profil fotoğrafları özel `avatars` Storage bucket'ında; imzalı URL'ler `src/lib/avatarUrls.js` önbelleğinden alınır (render içinde URL üretme). Lobi/sohbet avatarları `src/lib/profileCache.js` ile toplu okunur; avatar için her yerde `UserAvatar` kullanılır. Arkadaşlıklar `friendships` (çift başına tek satır), tüm işlemler RPC ile (`src/lib/friendsApi.js`). Profil penceresi uygulama kabuğunda tek yerde; başka ekranlar `useProfileViewer().openProfile(userId)` çağırır. Başka kullanıcılara e-posta, son görülme zamanı veya çalışma geçmişi gösterilmez.
+- **Gelişmiş profil:** roller, eğitim, iş ve diller `public.profiles`'a EKLENMEZ (tablo herkese okunabilir); Data API'ye kapalı `private.profile_details` tablosundadır ve yalnızca `get_my_profile_details` / `update_my_profile_details` / `get_user_profile` (`details`, görünürlüğe göre sunucuda süzülür) ile erişilir. Varsayılan görünürlük "Yalnızca ben". Seçenek kodları `src/lib/profileOptions.js` ile migration'daki listeler aynı olmalı. Ortaokul/lise okul ve sınıf bilgisi herkese açılamaz ve lobi aramasına girmez. Bu bilgiler `profileCache`'e konmaz.
+- **Global lobi araması:** `search_public_rooms(p_search, p_filters)` tek RPC'de lobiler, dağılımlar ve filtre seçeneklerini döndürür (`useRoomSearch`); yalnızca "Herkes" bilgiler, küçük grup kuralı (kurum/sınıf: lobi ≥ 3 üye ve değer ≥ 2 kişi; tam anonimlik değildir) ve filtrelerin yalnızca gösterilen dağılımlarla eşleşmesi sunucudadır. Özel lobiler hiçbir zaman dahil edilmez. Lobi dili `rooms.language` (null = belirtilmemiş).
+- **Seçim listeleri ve kataloglar:** uzun seçimler için ortak `components/SearchableSelect` kullanılır (body'ye çizilir; `<dialog>` içinde kullanma). Üniversite/bölüm/konu etiketi katalogları `src/lib/catalog/*.js` içindedir ve sunucuda aynı anahtarlarla durur (`private.university_catalog`, `private.department_codes()`, `private.topic_tags`); katalog değişirse yeni migration yaz, anahtarları değiştirme/silme. Arama normalleştirmesi `src/lib/textSearch.js` ↔ `private.normalize_search`.
 - **Özel mesajlar (DM):** `dm_conversations`, `dm_messages`, `user_blocks`, `private.reports`; erişim yalnızca RPC (`src/lib/dmApi.js`). Kullanıcı başına tek Realtime kanalı `user:<id>` uygulama kabuğundaki `useDirectMessages` içinde açılır (tekrar çağrılmamalı; `dm` nesnesi prop olarak iletilir). Sinyaller içerik taşımaz. DM yazma RPC'leri arkadaşlık çift kilidini (7304) kullanır; kilit sırası gönderen (7306/7307) → çift (7304). Lobi daveti kartı yalnızca sunucunun ürettiği `room_invite` mesajında çizilir.
 - **Sohbet fotoğrafları:** `chat_images` (yalnızca Storage yolu + metadata) ve özel `chat-images` bucket'ı. Yükleme: sunucu yolu üretir (`create_chat_image_upload`) → Storage'a yükle → gönderim RPC'si doğrulayıp bağlar (`send_room_image_message`, `send_dm_image`). İstemcide ortak parçalar: `useImageAttachment`, `features/chat-images/*`, `chatImagesApi.js`; imzalı URL'ler `signedUrlCache` fabrikasıyla (avatar ve sohbet fotoğrafı ayrı önbellek). Storage nesneleri SQL ile silinmez; silme yalnızca Storage API ile.
 - **Lobi durumu uygulama genelindedir:** `useStudyRoom` uygulama kabuğunda bir kez çalışır (Realtime kanalı + 30 sn bağlantı sinyali). Yeni bir yerde tekrar çağrılmamalı; `studyRoom` nesnesi prop olarak iletilir. Şema `supabase/migrations/` içindeki SQL dosyalarıyla yönetilir; kullanıcı bunları SQL Editor'da uygular. Vercel planlanıyor, kurulmadı.
 - **Veri erişimi:** Bileşenler Supabase'i doğrudan çağırmaz; `src/lib/*Api.js` fonksiyonları ve `src/hooks/` içindeki hook'lar üzerinden erişir.
 - **Oturum:** `src/features/auth/AuthProvider.jsx` (`main.jsx` içinde uygulamayı sarar). Bileşenler oturuma `useAuth()` ile erişir. `App.jsx` oturum durumuna göre yükleme ekranı, giriş/kayıt ekranı veya uygulama kabuğunu gösterir. Kabuk `key={user.id}` ile render edilir; kullanıcı değişince geçici state sıfırlanır.
 - **Yönlendirme (routing):** Router kütüphanesi yok. Görünüm geçişi `App.jsx` içinde React state (`activeView`) ile yapılır; URL değişmez. Bu geçici bir prototip kararıdır.
-- **Veri:** Kullanıcı, profil, hedef, lobi, sohbet, arkadaşlık ve özel mesaj verileri Supabase'ten gelir. Yalnızca haftalık gelişim ve seri `src/lib/demoData.js` içindeki demo verilerdir. Bileşenler veriyi bu dosyadaki fonksiyonlarla alır; gerçek veri kaynağı bağlandığında yalnızca bu katman değişmelidir.
+- **Veri:** Tüm veriler Supabase'ten gelir; demo veri katmanı kaldırıldı (2026-12-02). Çalışma istatistikleri ve günlük seri ayrı tabloda saklanmaz: `get_my_study_stats(tz)` tek RPC ile `study_intervals` (yalnızca odak) ve `goals`'tan hesaplar (`src/lib/statsApi.js`, `useStudyStats`); kart başına sorgu açma. Hedefler/Takvim sayfaları `useGoalList` ile aynı `goals` kayıtlarını kullanır ve değişiklikten sonra kabuktaki `goalsState.refresh()` çağrılır. Başkalarının istatistikleri yalnızca `get_user_profile` → `stats` (paylaşım ayarına göre sunucuda süzülür).
 - **Tasarım kaynağı:** `DESIGN.md` ve onaylı ana sayfa referansı `docs/design/dashboard-reference.png`.
 
 ### Klasör Yapısı
@@ -55,7 +58,9 @@ studycircle/
 │   ├── styles/
 │   │   └── tokens.css      → Renk, köşe, gölge ve font değişkenleri
 │   ├── lib/
-│   │   ├── demoData.js     → Demo veriler ve veri erişim fonksiyonları
+│   │   ├── statsApi.js     → Çalışma istatistikleri, takvim günleri, istatistik paylaşım ayarı
+│   │   ├── statsView.js    → İstatistiklerden haftalık / son n gün serileri
+│   │   ├── dates.js        → Yerel gün anahtarları, ay ızgarası, Türkçe tarih ve süre biçimleri
 │   │   ├── supabaseClient.js → Supabase istemcisi (bilgiler eksikse null)
 │   │   ├── goalsApi.js     → goals tablosu işlemleri
 │   │   ├── profilesApi.js  → profiles tablosu işlemleri
@@ -74,6 +79,11 @@ studycircle/
 │   │   ├── profileCache.js → Lobi/sohbet için toplu profil önbelleği (5 dk)
 │   │   ├── imageResize.js  → Profil (512px kare) ve sohbet (1600px, 500 KB) fotoğrafı hazırlama
 │   │   ├── countries.js    → Ülke kodları, Türkçe adlar, bayrak
+│   │   ├── profileOptions.js → Roller, eğitim seviyesi/sınıf, diller, görünürlük seçenekleri
+│   │   ├── catalog/        → universities.js, departments.js, topicTags.js (yerel kataloglar)
+│   │   ├── selectOptions.js → SearchableSelect seçenek listeleri
+│   │   ├── textSearch.js   → Türkçe duyarsız arama normalleştirmesi ve sıralama
+│   │   ├── roomFilters.js  → Global lobi filtre anahtarları (boş filtre, sunucuya gönderilecek hâl)
 │   │   ├── friendsApi.js   → Arama, profil, arkadaşlık ve çevrim içi RPC çağrıları
 │   │   ├── socialErrors.js → Profil, arkadaşlık, DM, engelleme ve şikâyet hata mesajları
 │   │   ├── dmApi.js        → Özel mesaj, okundu, engelleme ve şikâyet RPC çağrıları
@@ -92,11 +102,15 @@ studycircle/
 │   │   ├── useImageAttachment.js → Yazma alanındaki fotoğraf (seç, hazırla, yükle, kaldır)
 │   │   ├── useChatImageUrl.js → Sohbet fotoğrafı imzalı URL'si (görünür olunca)
 │   │   ├── useAvatarUrl.js, useUserProfile.js → Önbellek hook'ları
-│   │   ├── usePublicRooms.js → Açık lobi listesi ve arama
+│   │   ├── usePublicRooms.js → Açık lobi listesi (ana sayfa kartı)
+│   │   ├── useRoomSearch.js → Global lobi araması, filtreler, dağılımlar (60 sn / sekmeye dönüşte yenileme)
+│   │   ├── useStudyStats.js → Kendi çalışma istatistiklerin (tek RPC; sekmeye dönüşte yenilenir)
+│   │   ├── useGoalList.js  → Tarih aralığındaki hedefler (Hedefler, Takvim): ekle, tamamla, düzenle, sil
 │   │   └── useNow.js       → Ekran sayaçları için saniyelik zaman
 │   ├── components/         → Ortak bileşenler
-│   │   ├── Sidebar, Header, ProfileMenu, Card, Avatar, DemoBadge (.jsx + .css)
+│   │   ├── Sidebar, Header, ProfileMenu, Card, Avatar (.jsx + .css)
 │   │   ├── UserAvatar      → Fotoğraf → hazır avatar → baş harfler
+│   │   ├── SearchableSelect → Aranabilir tekli/çoklu seçim listesi
 │   │   ├── PresetAvatar    → 10 özgün SVG hayvan avatarı
 │   │   ├── CountryFlag     → Ülke adı ve bayrağı (emoji yoksa kod rozeti)
 │   │   ├── Icon.jsx        → Özgün çizgisel SVG ikon seti
@@ -107,20 +121,25 @@ studycircle/
 │   │   │                     FormField, PasswordField, AuthLoading
 │   │   ├── home/           → Ana sayfa kartları: HeroCard, TodayFocusCard, FeaturedRoomCard,
 │   │   │                     QuickActions, WeeklyProgressCard, StreakCard, FriendsSummaryCard
-│   │   ├── rooms/          → Lobi arayüzü: RoomList, CreateRoomForm, JoinByCodeForm, RoomView,
+│   │   ├── rooms/          → Lobi arayüzü: RoomList, RoomFilters, RoomDistributions, RoomTopic, CreateRoomForm, JoinByCodeForm, RoomView,
 │   │   │                     StudyControls, ParticipantCard, InviteCodePanel, RoomChat, rooms.css
 │   │   ├── friends/        → UserRow, FriendActionButtons, PresenceBadge, FriendRoomJoin, friends.css
-│   │   ├── profile/        → ProfileDialog, ProfileForm, AvatarPicker, profileViewer (context)
+│   │   ├── profile/        → ProfileDialog, ProfileForm, ProfileDetailsForm, ProfileDetailsView, AvatarPicker, profileViewer (context)
 │   │   ├── messages/       → ConversationList, ConversationView, RoomInviteCard, messages.css
 │   │   ├── safety/         → ReportDialog, BlockedUsersCard, safety.css
-│   │   └── chat-images/    → ImageAttachControls, ChatImage, ImageViewerDialog, chatImages.css
+│   │   ├── chat-images/    → ImageAttachControls, ChatImage, ImageViewerDialog, chatImages.css
+│   │   ├── stats/          → StatTile, StudyBarChart, StreakMeter, ProfileStatsGrid, stats.css
+│   │   └── goals/          → GoalItem, GoalProgress, goals.css (Hedefler ve Takvim ortak)
 │   └── pages/
 │       ├── HomePage        → Ana sayfa (CSS Grid bento düzeni)
 │       ├── RoomsPage       → Çalışma Odaları: lobi listesi/oluşturma veya canlı lobi ekranı
 │       ├── FriendsPage     → Arkadaşlar: liste, durumlar, arama, istekler
-│       ├── ProfilePage     → Profilim: bilgiler, avatar, fotoğraf, engellenenler
+│       ├── ProfilePage     → Profilim: bilgiler, avatar, fotoğraf, istatistikler (paylaşım ayarı), engellenenler
 │       ├── MessagesPage    → Mesajlar: konuşma listesi ve konuşma
-│       └── PlaceholderPage → Henüz geliştirilmemiş menü bölümleri için önizleme ekranı
+│       ├── GoalsPage       → Hedefler: tarihli hedefler, filtreler, gruplar, tamamlama yüzdesi
+│       ├── ProgressPage    → Gelişim: özet kartları, haftalık/aylık grafik, seri, son oturumlar
+│       ├── CalendarPage    → Takvim: aylık ızgara, çalışma yoğunluğu, seri günleri, güne hedef
+│       └── PlaceholderPage → Tanımsız görünüm için yedek önizleme ekranı
 ├── eslint.config.js
 ├── vite.config.js
 └── package.json
@@ -151,8 +170,8 @@ Mevcut koddan çıkarılan kurallar:
 - CSS sınıf adları kebab-case ve bileşen ön ekli yazılır (ör. `.room-card`, `.room-card-title`); varyantlar `--` ile (ör. `.card--green`).
 - Renkler, köşeler, gölgeler ve yazı tipleri `src/styles/tokens.css` içindeki CSS değişkenleriyle (`--color-*`, `--radius-*`, `--shadow-*`, `--font-*`) kullanılır; bileşen CSS'ine yeni sabit renk kodu yazılmaz.
 - SVG illüstrasyonlarda renkler `style={{ fill: 'var(--color-...)' }}` ile token'lardan alınır.
-- Ekran bileşenleri ortak bileşenleri ve verileri dışarıdan prop olarak alır; demo veri JSX içine yazılmaz, `src/lib/demoData.js` içinde tutulur.
-- Demo veri gösteren arayüzler `DemoBadge` veya açık metinle işaretlenir; geliştirilmemiş özellikler çalışıyormuş gibi gösterilmez.
+- Ekran bileşenleri ortak bileşenleri ve verileri dışarıdan prop olarak alır; arayüzde sahte/örnek istatistik gösterilmez (veri yoksa 0 veya boş durum).
+- Geliştirilmemiş özellikler çalışıyormuş gibi gösterilmez.
 - Erişilebilirlik: semantik HTML, ikon butonlarında `aria-label`, görünür odak, form alanlarında `label`, dekoratif SVG'lerde `aria-hidden`.
 - Responsive yaklaşım: sabit genişlik yerine `max-width`, `clamp()` ve esnek düzen; en dar hedef 320px.
 - Kod tırnak stili: tek tırnak, noktalı virgül yok (mevcut dosyalardaki gibi).

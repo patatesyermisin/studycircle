@@ -122,7 +122,7 @@ Lobi sisteminde doğrudan API güvenlik testleri (RLS/RPC yetki denemeleri) ve e
 5. Çalışma ve mola durumları
 6. Arkadaş ekleme
 
-**Sonraki aşamalara bırakıldı:** Günlük seri, ustalık sistemi.
+**Sonraki aşamalara bırakıldı:** Günlük seri, ustalık sistemi. (2026-11-29: güncel geliştirme sırasında 3. görev; bkz. "Kesinleşmiş Ürün Planı".)
 
 İlk beş madde tamamlandı: SQL kullanıcı tarafından uygulandı, iki hesaplı manuel testler başarılı. Doğrudan API güvenlik testleri ve eşzamanlı kapasite testleri henüz yapılmadı.
 
@@ -178,15 +178,72 @@ Küçük yaştaki kullanıcılar için gizlilik ilkesi (DESIGN.md §10) geçerli
 
 **Bakım görevi:** hesap silindiğinde `avatars/<id>/` klasöründeki fotoğrafların Storage API ile temizlenmesi (SQL ile `storage.objects` silinmez). Hesap silme akışı henüz yok.
 
-### Gelecekte Değerlendirilecek Ürün Kararları (kullanıcı kararı, 2026-11-28; henüz kodlanmayacak)
+### Gelecekte Değerlendirilecek Ürün Kararları
 
-- **Global lobi keşfi:** lobi oluştururken dil ve isteğe bağlı ülke seçimi; lobi ararken dil, ülke ve konu filtreleri.
+- ~~Global lobi keşfi (2026-11-28: lobi oluştururken dil ve isteğe bağlı ülke; dil, ülke, konu filtreleri)~~ → yerine "Kesinleşmiş Ürün Planı (2026-11-29)" → Aşama 2. Lobiye ülke seçilmez; ülke katılımcı profillerinden gelen bir filtredir.
 - ~~Sade DM sistemi~~ → kodlandı (2026-11-29; bkz. "Kesinleşmiş DM Kararları").
 - DM mesaj saklama süresi; şikâyet inceleme ve moderasyon süreci; lobi sohbetinde engelleme etkisi.
 
 **Lobi sohbetinde bu aşamada yapılmayanlar (kullanıcı kararı):** okunmamış mesaj sayacı, yazıyor göstergesi, okundu bilgisi, mesaj düzenleme/silme, özel mesajlaşma, sesli sohbet, dosya gönderme.
 
-**Kapsam dışı (sonraki aşamalar):** Ustalık seviyeleri, rozet ve ödüller, Vercel deployment.
+**Kapsam dışı (şimdilik):** rozet ve ödüller. (Ustalık ve günlük seri artık geliştirme sırasında 3. görev; yayınlama 8. görev — aşağıdaki plan.)
+
+### Kesinleşmiş Ürün Planı (kullanıcı kararı, 2026-11-29; gelişmiş profil ve global lobi 2026-11-30'da KODLANDI, SQL henüz uygulanmadı)
+
+**Güncel geliştirme sırası:**
+
+1. Fotoğraf paylaşımı — tamamlandı (`b964d59`).
+2. Lobiden veya siteden oturumu kapatmadan ayrılınca çalışma süresinin kaydedilmemesi sorunu — kontrol edildi (2026-12-02): kodda veri kaybı yok, düzeltme gerekmedi (2026-11-30'da ertelenmişti).
+3. Gerçek çalışma verilerine dayalı istatistikler, gelişim ve günlük seri — kodlandı (2026-12-02, final geliştirme; SQL ve testler bekliyor). Ustalık/XP/rozet bu aşamada yapılmayacak.
+4. Gelişmiş profil sistemi (Aşama 1) — kodlandı, inceleme/test bekliyor (2026-11-30).
+5. Global lobi arama ve filtreleme sistemi (Aşama 2) — kodlandı, inceleme/test bekliyor (2026-11-30).
+6. Nihai arayüz tasarımı.
+7. Güvenlik, moderasyon, fiziksel Storage temizliği ve performans optimizasyonu.
+8. Yayınlama ve canlı site testleri.
+9. Hackathon sunumu ve tanıtım videosu.
+
+**Amaç:** uluslararası akran öğrenimi; üniversiteler arası akademik dayanışma; farklı dillerde öğrenme; öğrenciler ve öğretmenler arasında bilgi paylaşımı; öğrenciler ile profesyoneller arasında etkileşim; birlikte çalışma motivasyonu; kullanıcının kendisine uygun çalışma ortamını bulabilmesi.
+
+#### Aşama 1 — Gelişmiş profil sistemi (global lobi filtrelemeden ÖNCE)
+
+- **Korunan mevcut alanlar:** kullanıcı adı, görünen ad, hazır avatarlar, profil fotoğrafı, biyografi, ülke ve bayrak.
+- **Akademik ve mesleki roller:** en fazla üç rol, birden fazla aynı anda seçilebilir. Seçenekler: Öğrenci, Öğretmen, Akademisyen, Araştırmacı, Girişimci, Çalışan, CEO / Kurucu, Freelancer, Mezun, Diğer. İkon + küçük etiketle gösterilir. Kullanıcı beyanıdır: doğrulanmış unvan olarak gösterilmez, yönetim yetkisi veya ayrıcalık vermez.
+- **Akademik bilgiler:** üniversite, bölüm, eğitim seviyesi, sınıf / eğitim dönemi.
+  - Eğitim seviyeleri: Ortaokul, Lise, Ön lisans, Lisans, Yüksek lisans, Doktora, Mezun, Diğer.
+  - Seviyeye bağlı sınıf seçenekleri: Ortaokul 5–8. sınıf; Lise Hazırlık ve 9–12. sınıf; Ön lisans Hazırlık ve 1–2. sınıf; Lisans Hazırlık ve 1–6. sınıf; Yüksek lisans ders dönemi / tez dönemi; Doktora ders dönemi / yeterlilik dönemi / tez dönemi; Mezun için sınıf alanı gösterilmez. (Diğer için seçenekler geliştirmede belirlenecek.)
+  - Uluslararası eğitim sistemleri için esneklik sağlanır. Seviye değişince geçersiz kalan sınıf seçimi temizlenir. Öğrenci olmayanlar eğitim bilgilerini boş bırakabilir.
+- **Mesleki bilgiler:** şirket, uzmanlık alanı. Üniversite ve şirket bağımsızdır (aynı anda öğrenci ve çalışan olunabilir). Kurum adlarının farklı yazımlarından doğan filtreleme sorunları mümkün olduğunca önlenir. Kurum bilgileri kullanıcı beyanıdır; üyelik doğrulanmış gibi gösterilmez.
+- **Diller:** birden fazla dil seçilebilir; ülke ve dil bağımsızdır.
+- **Profil ekranları (düzenleme ve görüntüleme) bölümleri:** Temel profil bilgileri; Akademik ve mesleki roller; Kişisel bilgiler ve diller; Eğitim bilgileri; Mesleki bilgiler; Hakkımda. Yeni alanlar arkadaş profillerinde, lobi katılımcı profillerinde ve sohbetten açılan ortak profil penceresinde tutarlı gösterilir; boş alanlar başkalarının profilinde yer kaplamaz.
+- **Gizlilik:**
+  - Yeni bilgilerin tamamı isteğe bağlı; kullanıcı düzenleyebilir, kaldırabilir ve paylaşımını kontrol edebilir.
+  - Gizlenen bilgiler yalnızca arayüzde saklanmaz; yetkisiz kullanıcılara API üzerinden de gönderilmez. Lobi dağılımlarında ve filtre sonuçlarında kullanılmaz.
+  - E-posta, gerçek konum, GPS, IP adresi ve benzeri özel bilgiler paylaşılmaz.
+  - Reşit olmayan kullanıcıların okul, sınıf ve kurum bilgilerinden kimliklerinin tespit edilmesini engelleyecek kurallar oluşturulur; küçük katılımcı gruplarındaki dağılımların kişisel bilgileri dolaylı olarak açığa çıkarabileceği dikkate alınır. Bu kurallar kesinleşmeden reşit olmayanların ayrıntılı bilgileri genel lobi aramasına açılmaz.
+  - **Not:** `profiles` tablosu şu an giriş yapmış herkese doğrudan okunabilir (2026-11-28 kararı). Gizlenebilir alanlar bu tabloya eklenirse gizlilik sağlanamaz; geliştirmede gizlenebilir alanlar için ayrı erişim kuralı/RPC planlanmalıdır. Yaş bilgisi şu an toplanmıyor; reşit olmama kuralının nasıl uygulanacağı geliştirmede kararlaştırılacak.
+
+#### Aşama 2 — Global lobi sistemi (gelişmiş profil tamamlanıp test edildikten sonra)
+
+- **Lobi oluşturma:** mevcut alanlar korunur (ad, konu, açıklama, kapasite, herkese açık / özel, davet kodu). Yeni: **lobinin çalışma dili** (oluştururken seçilir; katılımcıların ülke ve profil dillerinden bağımsız).
+- **Arama kutusu:** lobi adı, çalışma konusu, paylaşılan üniversite adları, paylaşılan şirket adları.
+- **Filtreler:** çalışma dili, katılımcı ülkesi, katılımcı üniversitesi, katılımcı şirketi, akademik / mesleki rol, eğitim seviyesi, sınıf / eğitim dönemi, ders / çalışma konusu, boş kapasite. Birden fazla filtre birlikte; "Filtreleri temizle"; bulunan lobi sayısı; anlaşılır boş durum; üniversite ve şirket gibi uzun listeler aranabilir. Örnek: İngilizce + Almanya + Öğretmen + Yazılım.
+- **Eşleşme kuralı:** farklı katılımcı filtrelerinin aynı kişide mi lobi genelinde mi eşleşeceği açıkça tanımlanacak; **varsayılan: lobi genelindeki dağılımlar** (ör. lobide Almanya'dan biri ve bir öğretmen varsa eşleşir; ikisinin aynı kişi olması gerekmez).
+- **Lobi kartı (katılmadan görülür):** ad, konu, çalışma dili, katılımcı sayısı / kapasite; katılımcıların ülke, üniversite, şirket ve rol dağılımı; paylaşımına izin verilen eğitim seviyesi ve sınıf dağılımı; "Lobiye Katıl". Kullanıcının verdiği örnek kart ("Girişimcilik ve Teknoloji Ormanı") yalnızca tasarım örneğidir; gerçek uygulamada sahte katılımcı, kurum veya istatistik kullanılmaz.
+- **Dağılım gösterimi:** ülkeler bayrakla, üniversiteler akademik ikonla, şirketler kurum ikonuyla, roller kendi ikonlarıyla; kişi sayısına göre büyükten küçüğe; uzun listelerde ilk birkaçı + "daha fazlasını göster"; bilgisi olmayan bölüm gösterilmez; kart gereksiz büyümez. Bir kişi birden fazla rol seçebildiği için rol toplamı katılımcı sayısını aşabilir.
+- **Dinamik dağılımlar:** mevcut katılımcıların GÜNCEL profil bilgilerinden; katılma, ayrılma, üyelik zaman aşımı, profil güncelleme ve bilgi gizleme durumlarında uygun yenileme mekanizmasıyla güncellenir. Filtreler yalnızca kurucunun bilgilerine göre çalışmaz. Özel lobiler genel arama ve filtre sonuçlarına dahil edilmez.
+
+#### Aşama 3 — Teknik mimari ve performans ilkeleri
+
+- Mevcut React, Vite ve Supabase altyapısı korunur. Mevcut profil sistemi genişletilir; ikinci bağımsız profil sistemi yok.
+- Profil bilgileri lobi tablolarına gereksiz kopyalanmaz; dağılımlar sunucuda güncel katılımcı profillerinden hesaplanır.
+- Lobi başına ayrı sorgu (N+1) yok; mevcut `list_public_rooms` RPC'sinin toplu dağılımlarla genişletilmesi değerlendirilecek. Arama/filtre indeksleri değerlendirilecek.
+- Gereksiz polling, heartbeat veya Realtime kanalı yok. Paylaşılmayan bilgiler RPC ve Storage erişimlerinde korunur; istemcinin bildirdiği kimlik veya yetkiye güvenilmez.
+- Arkadaşlık, profil fotoğrafı, DM, sohbet, fotoğraf paylaşımı ve çalışma oturumları bozulmaz; ücretsiz plan kaynakları verimli kullanılır.
+- Kesin şema, indeksler, RPC'ler ve güvenlik politikaları geliştirme aşamasında ayrıca planlanacak.
+
+#### Aşama 4 — Tasarım
+
+Sage & Wood korunur: orman teması, koyu yeşil ve krem tonları, sade modern kartlar, anlaşılır ikonlar, mobil uyumluluk, kolay filtreler, küçük profil etiketleri, düzenli bilgi hiyerarşisi. Nihai görsel iyileştirmeler ayrı arayüz aşamasında (geliştirme sırasında 6. görev). Ayrıntılar: DESIGN.md §16.
 
 ### Kesinleşmiş Lobi Kararları (kullanıcı kararı, 2026-11-28)
 
@@ -298,6 +355,22 @@ Menü öğeleri `DESIGN.md` ve onaylı referans görselden alınmıştır.
 | 2026-11-29 | Fotoğraf kilit sırası: yükleme hakkı 7309 (yalnızca sayım); lobi fotoğrafı 7301 → 7303 → `chat_images` satırı; DM fotoğrafı 7307 → 7304 → `chat_images` satırı. Spam: mevcut mesaj sınırları + 10 dk'da 10 yükleme, en fazla 5 bekleyen yükleme; başarısız gönderim aynı yüklemeyle tekrar denenir. |
 | 2026-11-29 | Fotoğraf temizliği: veritabanında günlük işaretleme (`expired_at`; erişim hemen kapanır). İptal: önce sunucuda `cancel_chat_images` (gönderimle aynı satır kilidi; bağlanmış kayıt iptal edilmez; kayıt SİLİNMEZ, hız sınırında sayılmaya devam eder), sonra istemci yalnızca iptal edilmiş ve bağlanmamış dosyayı Storage API ile siler (silme politikası bunu şart koşar). İptal edilen kayıt gönderilemez ve ona yüklenemez. Storage nesneleri SQL ile silinmez; süresi dolmuş/iptal edilmiş dosyaların fiziksel silinmesi için sunucu işi (Edge Function) gerekiyor — yapılmadı (2026-11-30 yapılacaklar). Gelecekteki temizlik `retained_for_report` dosyalarını ve `private.reports` kanıtlarındaki yolları korumalı. Hesap/lobi silinirse kayıtlar cascade ile gider ve Storage'da sahipsiz dosya kalabilir. |
 | 2026-11-29 | Çıkışta: DM ve lobi kanalları, zamanlayıcılar ve dinleyiciler hook temizliğinde kapanır; profil ve imzalı URL önbellekleri uygulama kabuğu kapanınca temizlenir. |
+| 2026-11-30 | Gelişmiş profil veri modeli: gizlenebilir bilgiler `public.profiles`'a EKLENMEDİ (tablo giriş yapmış herkese doğrudan okunabilir). Ayrı `private.profile_details` tablosu (kullanıcı başına bir satır, `profiles(id)`'ye bağlı; ikinci profil sistemi değil): roller (≤ 3), eğitim seviyesi, sınıf/dönem, bölüm, üniversite/okul, şirket, uzmanlık, diller (≤ 10) ve bölüm başına görünürlük. Data API'ye kapalı (RLS açık, API rollerine izin yok); okuma/yazma yalnızca `get_my_profile_details`, `update_my_profile_details` ve genişletilmiş `get_user_profile` (`details`) ile. Biyografi ve ülke `profiles`'ta kalır (zaten herkese açık). |
+| 2026-11-30 | Profil görünürlüğü: bölüm başına `only_me` (varsayılan) / `friends` (karşılıklı arkadaş) / `everyone`. Bölümler: roller; eğitim (seviye + bölüm); okul; sınıf (eğitim de görünürse gösterilir); iş (şirket + uzmanlık); diller. Sunucu görünmeyen alanları yanıta hiç koymaz; iki yönlü engel varsa hiçbir ayrıntı dönmez. Seçenek listeleri ve seviye/sınıf uyumu sunucuda (tablo kısıtları + RPC) doğrulanır; uyumsuz sınıf kaydedilirken temizlenir. Liste kodları `src/lib/profileOptions.js` ile aynıdır. |
+| 2026-11-30 | Reşit olmayanlar için korumacı kural (yaş doğrulaması YOK): eğitim seviyesi ortaokul veya lise ise okul ve sınıf görünürlüğü en fazla `friends` (sunucu `everyone`'ı indirir, tablo kısıtı da engeller) ve bu bilgiler lobi aramasına, filtrelere ve dağılımlara hiç girmez. Farklı seviye beyan eden kullanıcıyı korumaz; yayın öncesi yaş/görünürlük politikası gerekir. |
+| 2026-11-30 | Kurum adı eşleştirme: `private.normalize_institution` (Türkçe karakter sadeleştirme, küçük harf, noktalama/fazla boşluk temizliği, "üniversitesi/university/inc/ltd…" eklerinin çıkarılması) → `university_key` / `company_key`. Kısaltma ile uzun ad eşleşmez; harici kurum API'si yok. Roller ve kurumlar kullanıcı beyanıdır; yetki veya doğrulanmış unvan değildir. |
+| 2026-11-30 | Lobi çalışma dili: `rooms.language` (ISO 639-1, isteğe bağlı; eski lobilerde null → "Belirtilmemiş", sahte dil atanmaz). Yeni 6 parametreli `create_room` (aynı kilit kalıbı); eski 5 parametreli sürüm uyumluluk için duruyor. `room_json` `language` döndürür. |
+| 2026-11-30 | Global lobi araması: tek RPC `search_public_rooms(p_search, p_filters)` → lobiler (≤ 50), toplam sayı, dağılımlar ve filtre seçenekleri birlikte; lobi başına sorgu yok. Yalnızca herkese açık ve açık lobiler (en yeni 200 değerlendirilir). Filtreler aynı anda kullanılabilir; eşleşme lobi genelindeki dağılım üzerinden (farklı filtrelerin aynı kişide olması gerekmez). Profil verisi lobi tablolarına kopyalanmaz. Eski `list_public_rooms` ana sayfa kartı ve geri dönüş için duruyor. Arama salt okunurdur: kopmuş kullanıcı temizliği (`cleanup_stale_users`) her aramada çağrılmaz, mevcut pg_cron işi dakikada bir yapar (üye sayıları en fazla ~1 dk gecikmeli; kapasite katılma RPC'lerinde doğrulanır). |
+| 2026-11-30 | Dağılım/filtre gizliliği: yalnızca `everyone` bilgiler; korumalı seviyelerin okul/sınıfı hiç; çağıranla engel ilişkisi olanların bilgisi hiç. Küçük grup kuralı (2026-11-30 inceleme düzeltmesi): bir üniversite, şirket veya sınıf değeri yalnızca lobide en az 3 aktif üye VE o değerde en az 2 kişi varsa gösterilir. Dağılım kartları, metin araması, filtreler ve filtre seçenekleri aynı görünür kümeyi kullanır (gizli/saklanan bilgi filtreyle yoklanamaz). **Bu kural tam anonimlik sağlamaz** (giriş-çıkış farkı veya katılımcıları tanıma ile çıkarım mümkün); prototip eşiğidir. Ülke, rol ve eğitim seviyesi her lobi boyutunda gösterilir: **ülke bilgisi herkese açıktır** (`profiles.country_code`, giriş yapmış herkes doğrudan okuyabilir, görünürlük ayarı yok); rol/seviye kullanıcı "Herkes" seçtiyse profilde de açık. **Yaş doğrulaması yoktur** (yaş toplanmıyor). |
+| 2026-11-30 | Dağılım yenileme: yeni Realtime kanalı veya heartbeat yok. Çalışma Odaları sayfası açıkken ve sekme görünürken 60 sn'de bir, sekmeye dönünce, arama/filtre değişince (300 ms bekleme) ve "Listeyi yenile" ile tek RPC. Gelişmiş profil bilgileri `profileCache`'e konmaz (izleyiciye göre değişir); profil penceresi her açılışta güncel bilgiyi çeker. |
+| 2026-12-01 | Ortak seçim bileşeni `SearchableSelect` (yeni paket yok): uzun listeler ~280px'de kayar, Türkçe karakter/büyük-küçük harf duyarsız arama ve alternatif adlar, tekli/çoklu seçim, kaldırılabilir etiketler, Escape/dışarı tıklama, klavye. Liste `document.body`'ye çizilir ve ekrana göre konumlanır (kart taşmasında kesilmez); `<dialog>` içinde kullanılmaz. Kısa ve iyi çalışan seçimler (rol etiketleri, 3 seçenekli görünürlük) yerel kaldı. |
+| 2026-12-01 | Yerel kataloglar (harici API yok, resmî/eksiksiz değil): üniversite (300; anahtar, standart ad, ülke, kısaltmalar), bölüm (81; kurumdan kuruma değişen kısaltmalar alternatif ad), lobi konu etiketleri (60, 5 kategori). Tek kaynak `src/lib/catalog/*.js`; sunucu kopyası migration'da (`private.university_catalog`, `private.topic_tags`, `private.department_codes()`), INSERT listesi JS'den üretildi. Anahtarlar sabittir; katalog değişikliği yeni migration ister. |
+| 2026-12-01 | Üniversite eşleştirme: katalogdan seçim → `university_id`, dağılım/filtre anahtarı `cat:<anahtar>`, görünen ad standart ad. Elle yazılan ad katalog adına/kısaltmasına birebir (normalleştirilmiş) uyarsa sunucu bağlar; uymazsa serbest metin kalır. Eski kayıtlar migration'da aynı kuralla bağlandı; eşleşmeyenler korundu. Bölüm: `department_id` (kod listesi sunucuda doğrulanır) veya serbest metin. |
+| 2026-12-01 | Lobi konu etiketleri `rooms.topic_tags` (≤ 3) lobiye aittir; katılımcı profillerinden türetilmez. Kodlar `create_room` (7 parametre) içinde `private.topic_tags`'a karşı doğrulanır. Zorunlu `topic` metni korunur ("özel konu açıklaması"; boşsa etiket adlarından üretilir). Konu filtresi `topic_tag`: lobinin etiketlerinden biriyle eşleşme. Ana arama etiketlerin alternatif adlarını ve katalog üniversite kısaltmalarını sunucuda tarar. Gizlilik ve küçük grup kuralları değişmedi. |
+| 2026-12-02 | Çalışma istatistikleri ayrı tabloda saklanmaz: her istekte `study_intervals` odak aralıklarından (mola hariç, aralık başına bir kez) ve `goals`'tan sunucuda hesaplanır. Tek RPC `get_my_study_stats(tz)` tüm kartları besler; Takvim için `get_my_study_days` (≤ 62 gün). Gün sınırları tarayıcının IANA saat dilimiyle (geçersizse UTC); gece yarısını aşan aralık bölünür. Aktif açık aralık, bağlantı sinyali tazeyse şimdiye, değilse son sinyale kadar sayılır (kopma kuralıyla aynı). |
+| 2026-12-02 | Günlük seri: seri günü = günde ≥ 10 dk odak. Mevcut seri bugün eşik dolduysa bugünden, dolmadıysa dünden geriye ardışık günler (dünkü seri bugün sıfırlanmaz); bir tam gün atlanınca biter. En uzun seri tüm geçmişten. Çalışılan gün = ≥ 60 sn; günlük ortalama = toplam / çalışılan gün. |
+| 2026-12-02 | Profil istatistik paylaşımı: `profile_details.stats_visibility` (varsayılan `only_me`; `friends`/`everyone`). `get_user_profile` → `stats` yalnızca görünürse ve engel yoksa; yalnızca özet (toplam, çalışılan gün, mevcut/en uzun seri, tamamlanan hedef), günlük geçmiş hiçbir zaman. Başkasının serisi `profile_details.time_zone` (kişinin son kullandığı saat dilimi) ile hesaplanır. |
+| 2026-12-02 | Hedefler ve Takvim sayfaları mevcut `goals` tablosu/RLS ile çalışır (yeni tablo yok; başlık ve tarih düzenleme mevcut UPDATE izinleriyle). Değişiklikten sonra kabuktaki bugünkü hedefler sessizce yenilenir. Takvim yeni bir etkinlik sistemi değildir. Demo veriler (`demoData.js`, `DemoBadge`) kaldırıldı; uygulamada sahte istatistik yok. |
 | 2026-11-28 | Hesaptan bilinçli çıkış: önce `leave_room` çağrılır (çalışma oturumu bitirilir, lobiden ayrılınır; en fazla 4 sn beklenir), ardından hesaptan çıkılır. Ayrılma isteği başarısız olursa çıkış yine denenir; oturum sunucuda 150 sn / 10 dk kuralıyla kapanır. (Önceki "çıkış lobiden ayrılmaz" kararının yerine geçer.) |
 
 ### Görsel Tasarım
@@ -341,7 +414,9 @@ Ayrıntılı liste için `DESIGN.md` §13'e bakın.
 - Sohbet moderasyonu (mesaj bildirme, kurucunun mesaj silmesi, engelleme) — bu aşamada yok
 - Kullanıcı engelleme, şikâyet ve moderasyon kuralları (gerçek kullanıcılara açılmadan önce gerekli)
 - Kullanıcı adı değiştirme sıklığı ve ayrılmış adlar (şu an sınırsız değiştirilebilir)
-- Profil istatistikleri (toplam süre, seri, ustalık) nasıl hesaplanacak ve kimlere gösterilecek
+- Profil istatistikleri (toplam süre, seri, ustalık) nasıl hesaplanacak ve kimlere gösterilecek (geliştirme sırasında 3. görev)
+- Gelişmiş profil: gizlenebilir alanların erişim modeli (profiles tablosu şu an herkese okunabilir), yaş/reşit olmama bilgisinin nasıl ele alınacağı, kurum adlarının normalizasyonu, "Diğer" eğitim seviyesinin sınıf seçenekleri
+- Global lobi: filtre eşleşme kuralının nihai tanımı (varsayılan lobi geneli), küçük gruplarda dağılım gösterimi için alt eşik
 - Çalışma sayacının işleyişi (ör. Pomodoro olup olmayacağı)
 - Günlük seri ve ilerlemenin nasıl hesaplanacağı
 - Durum yönetimi yaklaşımı (şu an yalnızca React state ve bir özel hook)

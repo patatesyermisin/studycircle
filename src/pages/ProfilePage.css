@@ -79,6 +79,168 @@
   outline: none;
 }
 
+/* Form bölümleri (temel bilgiler, roller, eğitim, mesleki bilgiler, diller, hakkımda) */
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 0 0;
+  border: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.profile-section:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.profile-section legend {
+  padding: 0 0 8px;
+  font-weight: 650;
+}
+
+.profile-legend-with-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.profile-legend-with-info .room-field-optional {
+  font-size: 0.875rem;
+}
+
+.profile-hint--notice {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.profile-details-card,
+.profile-stats-card {
+  grid-column: 1 / -1;
+}
+
+.profile-stats-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile-stats-skeleton {
+  height: 80px;
+}
+
+.profile-details-form {
+  max-width: 720px;
+}
+
+.profile-visibility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.profile-visibility label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.profile-visibility select {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.profile-role-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-chip-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-chip-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.profile-chip-option--checked {
+  border-color: var(--color-primary-strong);
+  background: var(--color-primary);
+}
+
+.profile-chip-option--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.profile-chip-option:has(input:focus-visible) {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.profile-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.profile-chip-remove {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.profile-chip-remove:hover {
+  background: var(--color-cream);
+}
+
 /* Avatar seçimi */
 .avatar-picker-current {
   display: flex;

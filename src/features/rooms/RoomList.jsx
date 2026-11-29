@@ -1,7 +1,30 @@
 import Card from '../../components/Card'
 import Icon from '../../components/Icon'
+import { getLanguageName } from '../../lib/profileOptions'
+import RoomDistributions from './RoomDistributions'
+import RoomFilters from './RoomFilters'
+import RoomOwner from './RoomOwner'
+import RoomTopic from './RoomTopic'
 
-function RoomList({ rooms, status, error, search, onSearchChange, onRetry, onJoin, joinDisabled }) {
+function RoomList({
+  rooms,
+  total,
+  facets,
+  legacy,
+  status,
+  error,
+  search,
+  onSearchChange,
+  filters,
+  activeFilterCount,
+  onFiltersChange,
+  onClearFilters,
+  onRetry,
+  onJoin,
+  joinDisabled,
+}) {
+  const searching = search.trim() !== '' || activeFilterCount > 0
+
   return (
     <Card className="room-list-card" aria-labelledby="room-list-title">
       <div className="card-header">
@@ -13,17 +36,27 @@ function RoomList({ rooms, status, error, search, onSearchChange, onRetry, onJoi
 
       <div className="room-search">
         <label htmlFor="room-search-input" className="visually-hidden">
-          Lobi adına veya konuya göre ara
+          Lobi adı, konu, üniversite veya şirket ara
         </label>
         <Icon name="search" className="room-search-icon" />
         <input
           id="room-search-input"
           type="search"
-          placeholder="Lobi adı veya konu ara"
+          maxLength={60}
+          placeholder="Lobi adı, konu (ör. Calculus, CNG), üniversite veya şirket ara"
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
         />
       </div>
+
+      {legacy ? (
+        <p className="room-list-status">
+          Filtreler ve katılımcı dağılımları için veritabanı kurulumu henüz tamamlanmadı; yalnızca ad ve konu araması
+          çalışıyor.
+        </p>
+      ) : (
+        <RoomFilters filters={filters} facets={facets} onChange={onFiltersChange} onClear={onClearFilters} />
+      )}
 
       {status === 'loading' && (
         <p className="room-list-status" role="status">
@@ -40,12 +73,29 @@ function RoomList({ rooms, status, error, search, onSearchChange, onRetry, onJoi
         </div>
       )}
 
-      {status === 'ready' && rooms.length === 0 && (
-        <p className="room-list-status">
-          {search.trim()
-            ? 'Aramana uygun açık lobi bulunamadı.'
-            : 'Şu anda açık lobi yok. İlk lobiyi sen oluşturabilirsin.'}
+      {status === 'ready' && (
+        <p className="room-list-count" role="status">
+          {total === 0 ? 'Lobi bulunamadı' : `${total} lobi bulundu`}
+          {total > rooms.length && ` · ilk ${rooms.length} lobi gösteriliyor`}
         </p>
+      )}
+
+      {status === 'ready' && rooms.length === 0 && (
+        <div className="room-list-empty">
+          <Icon name="search" size={28} />
+          {searching ? (
+            <>
+              <p>Aramana veya filtrelerine uygun açık lobi bulunamadı.</p>
+              {activeFilterCount > 0 && (
+                <button type="button" className="room-button" onClick={onClearFilters}>
+                  Filtreleri temizle
+                </button>
+              )}
+            </>
+          ) : (
+            <p>Şu anda açık lobi yok. İlk lobiyi sen oluşturabilirsin.</p>
+          )}
+        </div>
       )}
 
       {status === 'ready' && rooms.length > 0 && (
@@ -56,15 +106,21 @@ function RoomList({ rooms, status, error, search, onSearchChange, onRetry, onJoi
               <li key={room.id} className="room-list-item">
                 <div className="room-list-info">
                   <h3 className="room-list-name">{room.name}</h3>
-                  <p className="room-list-topic">{room.topic}</p>
+                  <RoomTopic topic={room.topic} topicTags={room.topicTags} />
                   {room.description && <p className="room-list-description">{room.description}</p>}
                   <p className="room-list-meta">
                     <span>
                       {room.memberCount}/{room.capacity} kişi
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>Kurucu: {room.ownerDisplayName}</span>
+                    <span className="room-list-language">
+                      <Icon name="globe" size={14} />
+                      Dil: {getLanguageName(room.language)}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <RoomOwner ownerId={room.ownerId} ownerName={room.ownerDisplayName} />
                   </p>
+                  <RoomDistributions roomId={room.id} distributions={room.distributions} />
                 </div>
                 <button
                   type="button"

@@ -1,6 +1,8 @@
 import BlockedUsersCard from '../features/safety/BlockedUsersCard'
 import AvatarPicker from '../features/profile/AvatarPicker'
+import ProfileDetailsForm from '../features/profile/ProfileDetailsForm'
 import ProfileForm from '../features/profile/ProfileForm'
+import ProfileStatsCard from '../features/profile/ProfileStatsCard'
 import { useProfileViewer } from '../features/profile/profileViewer'
 import '../features/rooms/rooms.css'
 import './ProfilePage.css'
@@ -14,12 +16,7 @@ function ProfilePage({ userId, profileState }) {
   return (
     <div className="profile-page">
       <header className="profile-page-header">
-        <div>
-          <h1 className="profile-page-title">Profilim</h1>
-          <p className="profile-page-subtitle">
-            Arkadaşlarının ve lobidekilerin seni nasıl göreceğini buradan düzenleyebilirsin.
-          </p>
-        </div>
+        <h1 className="profile-page-title">Profilim</h1>
         {profile && (
           <button type="button" className="room-button" onClick={() => openProfile(userId)}>
             Profilimi önizle
@@ -42,6 +39,8 @@ function ProfilePage({ userId, profileState }) {
         <div className="profile-page-grid">
           <ProfileForm key={profile.id} profile={profile} onProfileChange={applyProfile} />
           <AvatarPicker userId={userId} profile={profile} onProfileChange={applyProfile} />
+          <ProfileStatsCard />
+          <ProfileDetailsForm />
           <BlockedUsersCard />
         </div>
       )}

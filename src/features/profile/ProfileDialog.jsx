@@ -8,6 +8,8 @@ import FriendActionButtons from '../friends/FriendActionButtons'
 import FriendRoomJoin from '../friends/FriendRoomJoin'
 import PresenceBadge from '../friends/PresenceBadge'
 import ReportDialog from '../safety/ReportDialog'
+import ProfileStatsGrid from '../stats/ProfileStatsGrid'
+import ProfileDetailsView from './ProfileDetailsView'
 import '../rooms/rooms.css'
 import './ProfileDialog.css'
 
@@ -141,7 +143,13 @@ function ProfileDialog({ userId, currentUserId, studyRoom, onClose, onEditProfil
             {profile.bio ? (
               <p className="profile-dialog-bio">{profile.bio}</p>
             ) : (
-              <p className="profile-dialog-bio profile-dialog-bio--empty">Henüz biyografi eklenmemiş.</p>
+              // Boş alanlar başkalarına gösterilmez; kendi önizlemende hatırlatma olarak kalır.
+              isMe && <p className="profile-dialog-bio profile-dialog-bio--empty">Henüz biyografi eklenmemiş.</p>
+            )}
+
+            <ProfileDetailsView details={profile.details} />
+            {isMe && (
+              <p className="profile-dialog-placeholder">Başkaları yalnızca paylaşmayı seçtiğin bilgileri görür.</p>
             )}
 
             {profile.room && !isMe && (
@@ -159,11 +167,17 @@ function ProfileDialog({ userId, currentUserId, studyRoom, onClose, onEditProfil
               </section>
             )}
 
-            <section className="profile-dialog-section" aria-label="İstatistikler">
-              <h3 className="profile-dialog-section-title">İstatistikler</h3>
-              <p className="profile-dialog-placeholder">
-                Toplam çalışma süresi, çalışma serisi ve ustalık bilgileri ileride burada gösterilecek.
-              </p>
+            <section className="profile-dialog-section" aria-label="Çalışma istatistikleri">
+              <h3 className="profile-dialog-section-title">Çalışma istatistikleri</h3>
+              {profile.stats ? (
+                <ProfileStatsGrid summary={profile.stats} />
+              ) : (
+                <p className="profile-dialog-placeholder">
+                  {isMe
+                    ? 'İstatistikler henüz hazır değil.'
+                    : 'Paylaşılmıyor.'}
+                </p>
+              )}
             </section>
 
             {actionError && (
@@ -214,7 +228,12 @@ function ProfileDialog({ userId, currentUserId, studyRoom, onClose, onEditProfil
             {!isMe && (
               <div className="profile-dialog-safety">
                 {profile.blockedByMe && <p className="profile-dialog-placeholder">Bu kişiyi engelledin.</p>}
-                <button type="button" className="room-link-button" disabled={busy} onClick={toggleBlock}>
+                <button
+                  type="button"
+                  className={`room-link-button${profile.blockedByMe ? '' : ' room-link-button--danger'}`}
+                  disabled={busy}
+                  onClick={toggleBlock}
+                >
                   {profile.blockedByMe ? 'Engeli kaldır' : 'Engelle'}
                 </button>
                 <button type="button" className="room-link-button" onClick={() => setReporting(true)}>

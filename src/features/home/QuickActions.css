@@ -23,7 +23,7 @@
   text-align: left;
   box-shadow: var(--shadow-card);
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .quick-action:hover {

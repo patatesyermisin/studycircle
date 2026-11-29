@@ -1,0 +1,52 @@
+.info-tooltip {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.info-tooltip-button {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--color-text-muted);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+
+/* Dokunmatik ekranda daha geniş dokunma alanı (görünüm aynı). */
+.info-tooltip-button::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
+.info-tooltip-button:hover,
+.info-tooltip-button[aria-expanded='true'] {
+  border-color: var(--color-primary-strong);
+  color: var(--color-primary-strong);
+}
+
+.info-tooltip-bubble {
+  position: fixed;
+  z-index: 1100;
+  display: block;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: var(--color-cream);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  box-shadow: var(--shadow-card);
+}

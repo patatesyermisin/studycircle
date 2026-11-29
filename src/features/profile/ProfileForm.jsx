@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Card from '../../components/Card'
-import { COUNTRIES } from '../../lib/countries'
+import SearchableSelect from '../../components/SearchableSelect'
+import { COUNTRY_OPTIONS } from '../../lib/selectOptions'
 import { updateMyProfile } from '../../lib/profilesApi'
 import { getSocialErrorMessage } from '../../lib/socialErrors'
 
@@ -88,6 +89,8 @@ function ProfileForm({ profile, onProfileChange }) {
       </h2>
 
       <form className="room-form" onSubmit={handleSubmit} noValidate>
+        <fieldset className="profile-section">
+        <legend>Temel profil bilgileri</legend>
         <div className="room-field">
           <label htmlFor="profile-display-name">Görünen ad</label>
           <input
@@ -126,7 +129,7 @@ function ProfileForm({ profile, onProfileChange }) {
             />
           </div>
           <p id="profile-username-hint" className="profile-hint">
-            Küçük harf (a-z), rakam ve alt çizgi; 3–30 karakter. Arkadaşların seni bu adla bulur.
+            Küçük harf (a-z), rakam ve alt çizgi; 3–30 karakter.
           </p>
           {errors.username && (
             <p className="room-field-error" role="alert">
@@ -135,6 +138,30 @@ function ProfileForm({ profile, onProfileChange }) {
           )}
         </div>
 
+        <div className="room-field">
+          <label htmlFor="profile-country">
+            Ülke <span className="room-field-optional">(isteğe bağlı)</span>
+          </label>
+          <SearchableSelect
+            id="profile-country"
+            options={COUNTRY_OPTIONS}
+            value={values.countryCode}
+            onChange={(code) => update('countryCode', code)}
+            placeholder="Gösterme"
+            searchPlaceholder="Ülke ara"
+            clearable
+            clearLabel="Ülkeyi kaldır"
+            aria-describedby="profile-country-hint"
+          />
+          <p id="profile-country-hint" className="profile-hint">
+            Herkese görünür. Konumun tespit edilmez.
+          </p>
+          {errors.countryCode && <p className="room-field-error">{errors.countryCode}</p>}
+        </div>
+        </fieldset>
+
+        <fieldset className="profile-section">
+        <legend>Hakkımda</legend>
         <div className="room-field">
           <label htmlFor="profile-bio">
             Biyografi <span className="room-field-optional">(isteğe bağlı)</span>
@@ -147,36 +174,14 @@ function ProfileForm({ profile, onProfileChange }) {
             onChange={(event) => update('bio', event.target.value)}
             aria-invalid={errors.bio ? 'true' : undefined}
             aria-describedby="profile-bio-counter"
-            placeholder="Ör. Lise 3, sayısal. Sabah çalışmayı seviyorum."
+            placeholder="Ör. Sabah çalışmayı seviyorum, matematik ve fizik çalışıyorum."
           />
           <p id="profile-bio-counter" className="profile-hint">
-            {BIO_MAX - values.bio.length} karakter kaldı
+            {BIO_MAX - values.bio.length} karakter kaldı · herkese görünür
           </p>
           {errors.bio && <p className="room-field-error">{errors.bio}</p>}
         </div>
-
-        <div className="room-field">
-          <label htmlFor="profile-country">
-            Ülke <span className="room-field-optional">(isteğe bağlı)</span>
-          </label>
-          <select
-            id="profile-country"
-            value={values.countryCode}
-            onChange={(event) => update('countryCode', event.target.value)}
-            aria-describedby="profile-country-hint"
-          >
-            <option value="">Gösterme</option>
-            {COUNTRIES.map((country) => (
-              <option key={country.code} value={country.code}>
-                {country.name}
-              </option>
-            ))}
-          </select>
-          <p id="profile-country-hint" className="profile-hint">
-            Profilinde ülke adı ve bayrağı görünür. Konumun tespit edilmez; istediğin zaman gizleyebilirsin.
-          </p>
-          {errors.countryCode && <p className="room-field-error">{errors.countryCode}</p>}
-        </div>
+        </fieldset>
 
         {formError && (
           <p className="room-alert room-alert--error" role="alert">

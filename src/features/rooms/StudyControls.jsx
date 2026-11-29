@@ -1,4 +1,6 @@
 import Card from '../../components/Card'
+import InfoTooltip from '../../components/InfoTooltip'
+import { STATS_INFO } from '../../lib/statsCopy'
 import { formatMinutes } from '../../lib/format'
 import { STUDY_STATUS_LABELS, formatClock } from '../../lib/studyTime'
 
@@ -48,9 +50,9 @@ function StudyControls({ status, currentSeconds, todaySeconds, busy, onStartFocu
       </div>
 
       <p className="study-controls-today">
-        Bugünkü toplam çalışman: <strong>{formatMinutes(Math.floor(todaySeconds / 60))}</strong>
+        Bugün toplam: <strong>{formatMinutes(Math.floor(todaySeconds / 60))}</strong>
+        <InfoTooltip label="Bugün toplam">{STATS_INFO.focusOnly}</InfoTooltip>
       </p>
-      <p className="study-controls-note">Mola süresi çalışma süresine eklenmez.</p>
     </Card>
   )
 }

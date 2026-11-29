@@ -26,8 +26,9 @@ function FriendsSummaryCard({ onShowAll, className = '' }) {
           <Icon name="friends" size={22} />
           Arkadaşların
         </h2>
-        <button type="button" className="friends-summary-all" onClick={onShowAll}>
-          Tümünü Gör
+        <button type="button" className="card-link" onClick={onShowAll}>
+          Tümü
+          <Icon name="chevronRight" size={16} />
         </button>
       </div>
 
@@ -49,7 +50,7 @@ function FriendsSummaryCard({ onShowAll, className = '' }) {
       )}
 
       {friendsState.status === 'ready' && friends.length === 0 && (
-        <p className="friends-empty">Henüz arkadaşın yok. Arkadaşlar sayfasından kullanıcı adıyla arayabilirsin.</p>
+        <p className="friends-empty">Henüz arkadaşın yok.</p>
       )}
 
       {friends.length > 0 && (

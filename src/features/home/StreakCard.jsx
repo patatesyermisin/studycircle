@@ -1,22 +1,41 @@
 import Card from '../../components/Card'
-import DemoBadge from '../../components/DemoBadge'
 import Icon from '../../components/Icon'
+import InfoTooltip from '../../components/InfoTooltip'
+import { STATS_INFO } from '../../lib/statsCopy'
 import Sprout from '../../components/illustrations/Sprout'
+import StreakMeter from '../stats/StreakMeter'
 import './StreakCard.css'
 
-function StreakCard({ days, className = '' }) {
+// Gerçek günlük seri (gün başına en az 10 dk odak). Veri yoksa sıfır gösterilir.
+function StreakCard({ stats, status, onRetry, className = '' }) {
   return (
     <Card className={`card--green streak-card ${className}`} aria-labelledby="streak-title">
       <div className="card-header">
         <h2 id="streak-title" className="card-title">
           <Icon name="flame" size={22} />
-          Çalışma Serin
+          Günlük seri
+          <InfoTooltip label="Günlük seri">{STATS_INFO.streak}</InfoTooltip>
         </h2>
-        <DemoBadge />
       </div>
       <div className="streak-card-content">
-        <p className="streak-card-days">{days} gün</p>
-        <p className="streak-card-message">Harika gidiyorsun!</p>
+        {status === 'loading' && <div className="skeleton streak-card-skeleton" aria-label="Yükleniyor" />}
+        {status === 'error' && (
+          <div className="state-panel" role="alert">
+            <p>Serin yüklenemedi.</p>
+            <button type="button" className="room-button" onClick={onRetry}>
+              Tekrar dene
+            </button>
+          </div>
+        )}
+        {status === 'ready' && stats && (
+          <StreakMeter
+            currentStreak={stats.currentStreak}
+            longestStreak={stats.longestStreak}
+            todaySeconds={stats.todaySeconds}
+            thresholdSeconds={stats.streakThresholdSeconds}
+            compact
+          />
+        )}
       </div>
       <Sprout className="streak-card-art" />
     </Card>

@@ -8,14 +8,12 @@ import './AuthPage.css'
 
 const COPY = {
   login: {
-    title: 'Tekrar hoş geldin',
-    subtitle: 'Çalışma arkadaşların seni bekliyor.',
+    title: 'Giriş yap',
     switchText: 'Hesabın yok mu?',
     switchAction: 'Kayıt ol',
   },
   signup: {
     title: 'Hesap oluştur',
-    subtitle: 'Birlikte çalışmaya başlamak için birkaç bilgi yeterli.',
     switchText: 'Zaten hesabın var mı?',
     switchAction: 'Giriş yap',
   },
@@ -57,7 +55,6 @@ function AuthPage() {
           </div>
 
           <h1 className="auth-title">{copy.title}</h1>
-          <p className="auth-subtitle">{copy.subtitle}</p>
 
           {isUnconfigured && (
             <p className="auth-alert auth-alert--error" role="alert">

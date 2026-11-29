@@ -12,10 +12,7 @@ function PlaceholderPage({ item, onNavigate }) {
       <h1 id="placeholder-title" className="placeholder-title">
         {item.label}
       </h1>
-      <p className="placeholder-text">{item.description}</p>
-      <p className="placeholder-text">
-        Bu bölüm henüz geliştirilmedi. Şimdilik ana sayfadaki demo içeriğini kullanabilirsin.
-      </p>
+      <p className="placeholder-text">Bu bölüm henüz hazır değil.</p>
       <button type="button" className="placeholder-button" onClick={() => onNavigate('home')}>
         Ana Sayfaya Dön
       </button>

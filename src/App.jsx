@@ -17,8 +17,11 @@ import { clearChatImageUrls } from './lib/chatImageUrls'
 import { clearPresence } from './lib/friendsApi'
 import { NAV_ITEMS } from './lib/navigation'
 import { clearProfileCache } from './lib/profileCache'
+import CalendarPage from './pages/CalendarPage'
 import FriendsPage from './pages/FriendsPage'
+import GoalsPage from './pages/GoalsPage'
 import HomePage from './pages/HomePage'
+import ProgressPage from './pages/ProgressPage'
 import MessagesPage from './pages/MessagesPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ProfilePage from './pages/ProfilePage'
@@ -105,7 +108,7 @@ function AppShell({ user, onSignOut }) {
     mainRef.current?.focus({ preventScroll: true })
   }
 
-  const handledViews = ['home', 'rooms', 'friends', 'profile', 'messages']
+  const handledViews = ['home', 'rooms', 'friends', 'profile', 'messages', 'goals', 'progress', 'calendar']
 
   return (
     <ProfileViewerContext.Provider value={profileViewer}>
@@ -126,6 +129,8 @@ function AppShell({ user, onSignOut }) {
           />
 
           <main className="app-content" ref={mainRef} tabIndex={-1}>
+            {/* Görünüm değişince hafif belirme animasyonu (hareket azaltma tercihine uyar). */}
+            <div key={activeView} className="page-enter">
             {activeView === 'home' && (
               <HomePage
                 displayName={profile.displayName}
@@ -156,7 +161,13 @@ function AppShell({ user, onSignOut }) {
                 initialUserId={dmUserId}
               />
             )}
+            {/* Hedefler ve Takvim, Bugünkü Odak ile aynı goals kayıtlarını kullanır; değişiklikten sonra
+                kabuktaki bugünkü hedefler sessizce yenilenir. */}
+            {activeView === 'goals' && <GoalsPage userId={user.id} onGoalsChanged={goalsState.refresh} />}
+            {activeView === 'progress' && <ProgressPage studyRoom={studyRoom} />}
+            {activeView === 'calendar' && <CalendarPage userId={user.id} onGoalsChanged={goalsState.refresh} />}
             {!handledViews.includes(activeView) && <PlaceholderPage item={activeItem} onNavigate={navigate} />}
+            </div>
           </main>
         </div>
       </div>

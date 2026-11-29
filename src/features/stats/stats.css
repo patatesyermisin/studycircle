@@ -1,0 +1,277 @@
+/* İstatistik kartları, çubuk grafik ve seri göstergesi (Sage & Wood). */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+}
+
+/* Profil penceresi dar olduğu için iki sütun. */
+.profile-dialog .stat-grid--profile {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Sade istatistik kartı: tek zemin, tek çerçeve, gölge ve hareket yok. Sayı ön planda. */
+.stat-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'icon value'
+    'icon label';
+  align-items: center;
+  column-gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+}
+
+/* Kart içindeki istatistikler: çerçevesiz, açık yeşil zemin (iç içe kart hissini azaltır). */
+.card .stat-tile {
+  border-color: transparent;
+  background: var(--color-surface);
+}
+
+.card--green .stat-tile {
+  background: var(--color-cream);
+}
+
+.stat-tile-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-primary-strong);
+}
+
+.card .stat-tile-icon {
+  background: var(--color-cream);
+}
+
+.card--green .stat-tile-icon {
+  background: var(--color-surface);
+}
+
+.stat-tile--wood .stat-tile-icon {
+  color: var(--color-wood-dark);
+}
+
+.stat-tile-value {
+  grid-area: value;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.stat-tile-label {
+  grid-area: label;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* Çubuk grafik */
+.study-chart {
+  margin: 0;
+}
+
+.study-chart-bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(3px, 1.2vw, 10px);
+}
+
+.study-chart--month .study-chart-bars {
+  gap: clamp(1px, 0.5vw, 4px);
+}
+
+.study-chart-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.study-chart-value {
+  min-height: 1.2em;
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.study-chart-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 44px;
+  height: 128px;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.study-chart--month .study-chart-track {
+  height: 110px;
+}
+
+.study-chart-bar {
+  width: 100%;
+  border-radius: 7px 7px 2px 2px;
+  background: var(--color-primary);
+  transition: height 0.35s ease;
+}
+
+.study-chart--month .study-chart-bar {
+  border-radius: 3px 3px 1px 1px;
+}
+
+.study-chart-bar.is-best {
+  background: var(--color-wood);
+}
+
+.study-chart-bar.is-today {
+  box-shadow: inset 0 0 0 2px var(--color-text);
+}
+
+.study-chart-label {
+  min-height: 1.2em;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.study-chart-label.is-today {
+  color: var(--color-text);
+  font-weight: 750;
+}
+
+.study-chart-caption {
+  margin-top: 10px;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* Seri göstergesi */
+.streak-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.streak-meter-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.streak-meter-flame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-cream);
+  color: var(--color-text-muted);
+}
+
+.streak-meter--compact .streak-meter-flame {
+  width: 52px;
+  height: 52px;
+}
+
+.streak-meter-flame.is-active {
+  color: var(--color-wood-dark);
+}
+
+.streak-meter--done .streak-meter-flame {
+  animation: streak-pop 0.6s ease-out 1;
+}
+
+.streak-meter-sparkle {
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--color-wood);
+  border-radius: 50%;
+  opacity: 0;
+  animation: streak-ring 1.2s ease-out 1;
+  pointer-events: none;
+}
+
+@keyframes streak-pop {
+  0% { transform: scale(0.85); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes streak-ring {
+  0% { opacity: 0.9; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+
+.streak-meter-days {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.streak-meter-days span {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* Krem kartlarda (Gelişim) alev dairesi ve çubuk zemini açık yeşil olur; aksi hâlde görünmez. */
+.card:not(.card--green) .streak-meter-flame,
+.card:not(.card--green) .streak-meter-bar {
+  background: var(--color-surface);
+}
+
+.streak-meter-best {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.streak-meter-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+}
+
+.streak-meter-bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-cream);
+}
+
+.streak-meter-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  transition: width 0.4s ease;
+}
+
+.streak-meter--done .streak-meter-bar-fill {
+  background: var(--color-wood);
+}
+
+.streak-meter-message {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+

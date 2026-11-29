@@ -15,6 +15,7 @@ function TodayFocusCard({
   onToggleGoal,
   onDeleteGoal,
   onRetry,
+  onOpenGoals,
   inputRef,
   className = '',
 }) {
@@ -47,6 +48,12 @@ function TodayFocusCard({
             {completedCount}/{goals.length} tamamlandı
           </span>
         )}
+        {onOpenGoals && (
+          <button type="button" className="card-link" onClick={onOpenGoals}>
+            Tüm hedefler
+            <Icon name="chevronRight" size={16} />
+          </button>
+        )}
       </div>
 
       {isReady && goals.length > 0 && (
@@ -72,9 +79,7 @@ function TodayFocusCard({
         )}
 
         {isReady && goals.length === 0 && (
-          <p className="goal-status">
-            Bugün için henüz hedefin yok. Küçük bir hedefle başlayabilirsin.
-          </p>
+          <p className="goal-status">Bugün için hedef yok.</p>
         )}
 
         {isReady && goals.length > 0 && (

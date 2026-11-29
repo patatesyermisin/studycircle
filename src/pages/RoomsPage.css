@@ -119,6 +119,133 @@
   font-size: 0.875rem;
 }
 
+.room-list-language {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.room-list-count {
+  margin: 0 0 10px;
+  font-weight: 650;
+}
+
+.room-list-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 24px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.room-list-empty p {
+  margin: 0;
+}
+
+/* Filtreler */
+.room-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.room-filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.room-filters-bar .room-link-button {
+  align-self: center;
+}
+
+.room-filters-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+}
+
+.room-filters-note {
+  grid-column: 1 / -1;
+}
+
+/* Katılımcı dağılımları */
+.room-dist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.room-dist-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.room-dist-title {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.room-dist-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room-dist-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-cream);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.room-dist-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.room-dist-count {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  text-align: center;
+}
+
+.room-dist-more {
+  padding: 2px 4px;
+  font-size: 0.8125rem;
+}
+
 @media (max-width: 1000px) {
   .rooms-page-grid {
     grid-template-columns: minmax(0, 1fr);

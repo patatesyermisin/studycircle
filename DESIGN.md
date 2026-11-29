@@ -174,7 +174,7 @@ Aşağıdakiler **ONAYLANDI** ve §8, §9 ve §10'daki ilgili açık maddelerin 
 - Arkadaşın bulunduğu herkese açık lobiye katılma.
 - **İptal:** Türkiye Çalışma Ormanı haritası.
 
-Hâlâ **AÇIK**: profil istatistikleri (toplam süre, seri, ustalık), engelleme/şikâyet/moderasyon, yaş bilgisi.
+Hâlâ **AÇIK**: profil istatistikleri (toplam süre, seri, ustalık), engelleme/şikâyet/moderasyon, yaş bilgisi. (2026-11-29: gelişmiş profil ve global lobi kararları için §16.)
 
 ## 10. Erişilebilirlik, responsive ve güvenlik
 
@@ -317,3 +317,86 @@ Bunlar hakkında yeni gereksinim uydurma. İlk frontend için geri alınabilir p
 - **Balondaki fotoğraf:** en fazla 260px genişlik ve 320px yükseklik, ince çerçeve, küçük köşe; oran önceden ayrılır (görsel yüklenirken mesaj alanı zıplamaz). Yüklenene kadar "Fotoğraf yükleniyor…", erişilemezse "Fotoğraf yüklenemedi.", kaldırılmışsa "Fotoğraf artık kullanılamıyor." Açıklama varsa fotoğrafın altında.
 - **Büyük önizleme:** fotoğrafa tıklayınca koyu yeşil zeminli pencere; ekrana sığacak kadar büyük, sağ üstte krem "×"; Escape ve arka plana tıklama kapatır. Mobilde ekranın %96'sına kadar.
 - **DM konuşma listesi:** son mesaj fotoğrafsa "Fotoğraf" (açıklama varsa "Fotoğraf · açıklama").
+
+## 16. Kesinleşmiş ürün planı: gelişmiş profil ve global lobi (kullanıcı kararı, 2026-11-29)
+
+**Durum: ONAYLANDI (ürün kararı) — İŞLEVSEL PROTOTİP KODLANDI (2026-11-30, §16.4).** Nihai görsel ayrıntılar ayrı arayüz aşamasında (geliştirme sırasında 6. görev) onaylanacak. Ayrıntılı kurallar: PROJECT_CONTEXT.md → "Kesinleşmiş Ürün Planı". Gelişmiş profil (sıra 4) global lobi filtrelemeden (sıra 5) önce yapılır.
+
+### 16.1 Gelişmiş profil — tasarım ilkeleri
+
+- Mevcut alanlar korunur: kullanıcı adı, görünen ad, hazır avatarlar, profil fotoğrafı, biyografi, ülke ve bayrak (§15.4).
+- Profil düzenleme ve görüntüleme aynı bölüm sırasını kullanır: **Temel profil bilgileri → Akademik ve mesleki roller → Kişisel bilgiler ve diller → Eğitim bilgileri → Mesleki bilgiler → Hakkımda**.
+- **Roller** (en fazla 3): Öğrenci, Öğretmen, Akademisyen, Araştırmacı, Girişimci, Çalışan, CEO / Kurucu, Freelancer, Mezun, Diğer. Her rol özgün çizgisel ikon + küçük etiket (pill). Kullanıcı beyanıdır: "doğrulanmış" rozeti, onay işareti veya yetki izlenimi verilmez.
+- **Eğitim:** üniversite, bölüm, eğitim seviyesi ve seviyeye bağlı sınıf/dönem seçici (seviye değişince geçersiz sınıf temizlenir; Mezun'da sınıf alanı gösterilmez). **Mesleki:** şirket, uzmanlık alanı. Üniversite ve şirket bağımsız alanlardır. Kurum adları kullanıcı beyanıdır; doğrulanmış gibi gösterilmez.
+- **Diller:** birden fazla dil; ülkeden bağımsız; küçük etiketlerle.
+- Ortak profil penceresi (arkadaş listesi, lobi katılımcısı, sohbet) yeni alanları tutarlı gösterir; boş veya gizlenmiş alanlar başkalarının görünümünde hiç yer kaplamaz.
+- Her yeni alan isteğe bağlıdır; düzenleme ekranında alan başına paylaşım/gizleme kontrolü bulunur. Gizlenen bilgi arayüzde de, API'de de başkalarına gitmez.
+- Reşit olmayan kullanıcıların okul, sınıf ve kurum bilgileri kimlik tespitine yol açmayacak şekilde ele alınır (§10); kurallar kesinleşmeden bu bilgiler genel lobi aramasında kullanılmaz.
+
+### 16.2 Global lobi — tasarım ilkeleri
+
+- **Lobi oluşturma formu:** mevcut alanlar (§15.2) + **Çalışma dili** seçimi. Lobiye ülke seçilmez.
+- **Arama ve filtreler:** arama kutusu (lobi adı, konu, paylaşılan üniversite ve şirket adları); filtreler: çalışma dili, katılımcı ülkesi, üniversite, şirket, rol, eğitim seviyesi, sınıf/dönem, ders/çalışma konusu, boş kapasite. Birden fazla filtre birlikte; "Filtreleri temizle"; "n lobi bulundu"; anlaşılır boş durum. Uzun listeler (üniversite, şirket) aranabilir seçici. Mobilde filtreler katlanabilir bir panelde.
+- **Eşleşme:** varsayılan olarak lobi genelindeki dağılıma göre (farklı filtrelerin aynı kişide eşleşmesi gerekmez); arayüzde bu kural kısa bir açıklamayla belirtilir.
+- **Lobi kartı (katılmadan önce):** ad, konu, çalışma dili, "katılımcı / kapasite"; ardından yalnızca bilgisi olan dağılım bölümleri: Ülkeler (bayrak), Üniversiteler (akademik ikon), Şirketler (kurum ikonu), Roller (rol ikonları), Eğitim seviyeleri, Sınıflar (yalnızca paylaşımına izin verilenler). Her bölüm kişi sayısına göre büyükten küçüğe; ilk birkaç satır + "Daha fazlasını göster"; kart gereksiz büyümez; altta "Lobiye Katıl".
+- Rol sayılarının toplamı katılımcı sayısını aşabilir (kişi başına birden fazla rol); bu durum kafa karıştırmayacak şekilde etiketlenir.
+- Dağılımlar mevcut katılımcıların güncel profillerinden gelir; özel lobiler listelenmez. Örnek kartlar (ör. "Girişimcilik ve Teknoloji Ormanı") yalnızca tasarım örneğidir; arayüzde sahte katılımcı, kurum veya istatistik gösterilmez.
+
+### 16.3 Görsel dil
+
+Sage & Wood korunur: orman teması, koyu yeşil ve krem tonları, sade modern kartlar, anlaşılır özgün ikonlar, küçük profil etiketleri, düzenli bilgi hiyerarşisi, mobil uyumluluk ve kolay kullanılabilir filtreler.
+
+### 16.4 Uygulanan işlevsel prototip (2026-11-30)
+
+**Durum: ÖNERİ / PROTOTİP.** Nihai görsel tasarım ayrı arayüz aşamasında yapılacak; mevcut kart, buton ve form dili (§15.2, §15.4) kullanıldı.
+
+- **Profilim:** "Profil bilgileri" kartı iki bölüme ayrıldı: **Temel profil bilgileri** (görünen ad, kullanıcı adı, ülke) ve **Hakkımda** (biyografi); aynı RPC ile kaydedildikleri için aynı kartta kaldı. Yeni tam genişlikte **"Eğitim, iş ve diller"** kartı: Akademik ve mesleki roller → Eğitim bilgileri → Mesleki bilgiler → Diller; ayrı "Kaydet". (Plandaki "Kişisel bilgiler ve diller" bölümü, görev metnindeki sıraya göre "Diller" olarak sona alındı.)
+- **Roller:** yuvarlak seçim etiketleri (özgün çizgisel ikon + ad); seçili olan `--color-primary` zeminli; 3 seçilince diğerleri soluklaşır.
+- **Eğitim:** seviye seçici; sınıf/dönem seçici yalnızca seviyenin sınıfları varsa görünür. Ortaokul/lise seçilince "Herkes" seçeneği okul ve sınıf için listeden çıkar ve açıklama kutusu görünür.
+- **Paylaşım:** her bölümün altında kilit ikonlu "Kimler görebilir" seçici (Yalnızca ben / Arkadaşlarım / Herkes); varsayılan "Yalnızca ben".
+- **Diller:** "Konuştuğun dil ekle" seçici + kaldırılabilir küçük etiketler (×).
+- **Profil penceresi:** biyografinin altında rol etiketleri (ikonlu, açık yeşil) ve ikonlu bilgi satırları (Eğitim, Üniversite / okul, Bölüm, Şirket, Uzmanlık, Diller). Yalnızca dolu ve görmene izin verilen alanlar; başkasının profilinde boş biyografi metni gösterilmez. Roller varsa "kullanıcının beyanıdır" notu.
+- **Lobi oluşturma:** "Çalışma dili (isteğe bağlı)" seçici (varsayılan "Belirtme").
+- **Açık lobiler:** arama kutusu (ad, konu, üniversite, şirket) altında "Filtreler (n)" butonu ve "Filtreleri temizle"; açılan krem panelde uyumlu ızgara (mobilde tek sütun) ve gizlilik notu. Üniversite, şirket ve konu aranabilir metin alanı (tarayıcı önerileri); dil, ülke ve sınıf seçicileri yalnızca açık lobilerde bulunan değerleri sayılarıyla gösterir. Sonuç satırı "n lobi bulundu"; boş durumda arama ikonu, açıklama ve "Filtreleri temizle".
+- **Seçim listeleri (2026-12-01):** ortak `SearchableSelect` — krem zeminli tetikleyici (yuvarlatılmış, aşağı ok), açılan krem panel en fazla ~280px ve kendi içinde ince yeşil kaydırma çubuğuyla kayar; uzun listelerde üstte arama kutusu; seçili satırda ✓ ve kalın yazı; etkin satır yeşil çerçeveli; grup başlıkları (ör. "Türkiye / Diğer ülkeler", konu kategorileri) küçük büyük harf; filtrelerde sağda lobi sayısı. Çoklu seçimde seçilenler tetikleyicinin altında açık yeşil, × ile kaldırılabilir etiketler; "n/3 seçildi". Katalog alanlarında "Listede yok: “…” olarak ekle" satırı.
+- **Konu etiketleri:** lobi kartında ve lobi ekranında açık yeşil küçük etiketler; özel konu açıklaması varsa altında.
+- **Lobi kartı:** meta satırına "Dil: …" (eski lobilerde "Belirtilmemiş"); altında yalnızca bilgisi olan dağılım bölümleri: Ülkeler (bayrak), Roller, Eğitim seviyesi, Sınıf / dönem, Üniversiteler, Şirketler. Her değer küçük krem etiket + yeşil sayı rozeti; ilk 3 değer + "Daha fazlasını göster (+n)". Lobi ekranının üst bilgisinde de "Dil: …" görünür.
+- **Kurucu (2026-12-01):** lobi kartı meta satırında ve lobi ekranı üst bilgisinde "Kurucu:" + küçük avatar + ad; tıklanabilir yuvarlak buton (hover'da krem zemin, ad altı çizili) → ortak profil penceresi.
+
+## 17. Final arayüz toparlaması ve yeni sayfalar (2026-12-02)
+
+**Durum: ÖNERİ / PROTOTİP (final geliştirme).** Sage & Wood paleti, kart dili, ikon seti ve mevcut düzenler korundu; yeni renk kodu eklenmedi (yarı saydam tonlar `color-mix` ile token'lardan).
+
+- **Genel:** butonlarda 0,15 sn renk/gölge geçişi ve basınca 1px iniş; lobi butonlarında hover gölgesi; menü bağlantısı ve hızlı işlemlerde hafif kayma; sayfa geçişinde 0,22 sn belirme; ince yeşil kaydırma çubukları; form alanlarında hover kenarlığı. Hareket azaltma tercihinde tüm animasyonlar kapanır. Ağır arka plan veya efekt yok.
+- **Durum ekranları:** yükleniyorken kart biçiminde iskelet (yeşil–krem shimmer); boş/hata durumunda açık yeşil panel, ikon, kısa açıklama ve gerekiyorsa "Tekrar dene".
+- **Sayfa başlıkları:** `.page-title` (clamp 1,75–2,25rem) + alt başlık; kart başlığında sağda "Tüm hedefler", "Gelişim" gibi küçük bağlantılar (`.card-link`).
+- **İstatistik kartı (`StatTile`):** krem/açık yeşil küçük kart, solda yuvarlatılmış ikon kutusu (seri kartlarında ahşap ton), kalın değer, küçük etiket; hover'da 1px yükselme.
+- **Çubuk grafik:** yeşil çubuklar, en iyi gün ahşap, bugün koyu iç çerçeve; haftalıkta gün adı ve dakika, aylıkta 5 günde bir gün numarası; ekran okuyucu için gizli tablo.
+- **Seri göstergesi:** krem daire içinde alev (seri varsa ahşap), "n günlük seri", "En uzun seri", "Bugünkü seri ilerlemesi x/10 dk" çubuğu (eşik dolunca ahşap); eşik dolunca bir kez büyüme + halka animasyonu.
+- **Ana sayfa:** karşılama kartının orman illüstrasyonu üzerinde yarı saydam koyu yeşil iki küçük kutu (Bugünkü odaklanma, Bugünkü hedefler); haftalık grafik ve seri kartı gerçek veriyle; "Demo" etiketleri ve demo notu kaldırıldı.
+- **Hedefler:** solda "Bugün" özeti (tamamlama çubuğu + Bekleyen/Yaklaşan/Tamamlanan sayıları), sağda yeni hedef (metin + tarih); altta bölümlü filtre (sayaçlı) ve tarih grupları (Bugün/Yarın/tarih; geçmiş günler "Geçmiş" etiketi). Hedef satırı: onay kutusu, başlık (tamamlanınca üstü çizili), düzenle (kalem) ve sil ikonları; düzenlemede satır içi başlık + tarih.
+- **Gelişim:** 6 istatistik kartı; Haftalık/Aylık bölümlü geçişli grafik kartı; seri kartı; hedef tamamlama (çubuk + son 7 gün kutucukları); son oturumlar listesi (tarih, saat aralığı, lobi, süre, durum).
+- **Takvim:** krem gün hücreleri, çalışma yoğunluğu 4 yeşil ton (en koyu tonda krem yazı), bugün ahşap çerçeve, seçili gün yeşil dış çizgi, 10 dk+ günlerde sağ üstte küçük alev, hedef sayısı rozeti (hepsi tamamsa koyu yeşil); altında ton açıklaması. Sağda seçilen gün paneli. Mobilde tek sütun.
+- **Profil istatistikleri:** 5 küçük istatistik kartı; Profilim'de tam genişlik kart + "İstatistiklerimi kimler görebilir" seçici; profil penceresinde iki sütun. Paylaşılmıyorsa kısa açıklama metni.
+
+## 18. Final UI/UX polish — sadelik ve metin kuralları (2026-12-03)
+
+**Durum: UYGULANDI (kod) — tarayıcıda incelenmedi.** Sage & Wood paleti ve düzenler korundu; amaç yapay zekâ şablonu hissini azaltmak.
+
+**Metin kuralları (bundan sonra da geçerli):**
+- Sayfa başlığının altına açıklama cümlesi konmaz; başlık yeterlidir. Kart başlıkları kısa ve doğal ("Bu hafta", "Günlük seri", "Son oturumlar").
+- Başlığı tekrar eden, yeni bilgi vermeyen veya motivasyon amaçlı cümle yazılmaz; ünlem ve dekoratif emoji kullanılmaz. Boş durumlar tek kısa cümle ("Bugün için hedef yok.").
+- Gerekli ama sürekli görünmesi gerekmeyen açıklamalar **bilgi ikonu** (`InfoTooltip`) ile verilir; yalnızca açıklama gerektiren kavramlarda (seri, çalışılan gün, günlük ortalama, takvim renkleri, filtre kuralları, yaklaşık durum, rol beyanı, odak/mola). Her başlığa eklenmez.
+- Hata, doğrulama, gizlilik ve güvenlik metinleri ekranda kalır, ama kısa yazılır.
+- Sınırlar ipucu cümlesi yerine etiketin yanında küçük yazıyla: "(en fazla 3)".
+
+**Bilgi ikonu:** 18px daire, 1,5px soluk çerçeve, ortada "?"; hover/açıkken koyu yeşil. Balon koyu yeşil zemin (`--color-text`), krem yazı, 0,8125rem, en fazla 260px genişlik, küçük köşe; ikonun altında (yer yoksa üstünde), ekran kenarında içeri kayar.
+
+**Görsel hiyerarşi ve yüzeyler:**
+- Sayılar ön planda: istatistik değerleri 1,375rem / 700 ve eşit genişlikli rakam; etiketler 0,8125rem soluk renk, kalın değil. Kart başlıkları 1,0625rem / 650.
+- Daha az gölge ve çerçeve: kart gölgesi hafifletildi; kart içindeki istatistik kutuları çerçevesiz düz zemin.
+- Daha az hareket: kart, hızlı işlem, menü ve takvim hücrelerinde hover kayması/yükselmesi yok; yalnızca renk değişimi. Sayfa geçişi belirmesi ve tek seferlik seri kutlaması kaldı (hareket azaltmada kapanır).
+- Butonlar: birincil = dolu koyu yeşil; ikincil = krem, çerçeveli; **tehlikeli** = ahşap koyu çerçeve ve yazı (hover'da dolu) — "Lobiden ayrıl"; silme ikonları ve "Engelle" hover/renkte ahşap koyu.
+- Aktif menü: açık zemin + ahşap şerit (masaüstünde solda, mobilde altta).
+
+**Mobil:** içerik kenar boşluğu 12px, sayfa aralığı 14px, kart iç boşluğu 16px (≤ 480px); takvim hücreleri kare ve en az 40px, hedef sayısı küçük nokta, alev köşede küçük; Hedefler üst kartı tek sütun; bilgi balonları ekran içinde.

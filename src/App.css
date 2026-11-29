@@ -30,3 +30,18 @@
     padding: 8px 16px 32px;
   }
 }
+
+/* Dar ekran: kenar boşlukları ve sayfa içi aralıklar küçülür. */
+@media (max-width: 480px) {
+  .app-content {
+    padding: 4px 12px 24px;
+  }
+
+  .page,
+  .home,
+  .rooms-page,
+  .profile-page,
+  .friends-page {
+    gap: 14px;
+  }
+}

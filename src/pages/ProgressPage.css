@@ -1,0 +1,137 @@
+.progress-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.progress-chart-card {
+  grid-row: span 1;
+}
+
+.progress-streak-card,
+.progress-goals-card,
+.progress-sessions-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.progress-chart-total {
+  margin: 0 0 12px;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 750;
+}
+
+.progress-chart-total span {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.progress-note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.progress-goal-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.progress-goal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.progress-goal-day-value {
+  font-weight: 700;
+}
+
+.progress-goal-day-label {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+.progress-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.progress-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.progress-session-main,
+.progress-session-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.progress-session-side {
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.progress-session-date {
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.progress-session-time,
+.progress-session-room {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.progress-session-status {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.progress-session-status--active {
+  color: var(--color-primary-strong);
+  font-weight: 650;
+}
+
+.progress-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+}
+
+.progress-skeleton-tile {
+  height: 72px;
+}
+
+.progress-skeleton-chart {
+  height: 260px;
+}
+
+@media (max-width: 1000px) {
+  .progress-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

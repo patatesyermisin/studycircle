@@ -17,9 +17,6 @@ function MessagesPage({ currentUserId, dm, studyRoom, onNavigate, initialUserId 
     <div className={`messages-page${selectedUserId ? ' messages-page--open' : ''}`}>
       <header className="messages-page-header">
         <h1 className="messages-page-title">Mesajlar</h1>
-        <p className="messages-page-subtitle">
-          Arkadaşlarınla birebir mesajlaş ve onları çalışma lobine davet et.
-        </p>
       </header>
 
       {dm.liveStatus === 'offline' && (

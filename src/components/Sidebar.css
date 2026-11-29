@@ -51,17 +51,30 @@
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .sidebar-link:hover {
   background: rgba(229, 220, 203, 0.12);
 }
 
+/* Aktif öğe: açık zemin + solda ahşap şerit (yalnızca renge dayanmaz; aria-current ile de bildirilir). */
 .sidebar-link[aria-current='page'] {
+  position: relative;
   background: var(--color-bg);
   color: var(--color-text);
   font-weight: 650;
+}
+
+.sidebar-link[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-wood);
 }
 
 .sidebar-badge {
@@ -119,6 +132,17 @@
 
   .sidebar-link {
     padding: 10px 12px;
+  }
+
+  /* Yatay menüde aktif şerit altta. */
+  .sidebar-link[aria-current='page']::before {
+    top: auto;
+    right: 10px;
+    bottom: 0;
+    left: 10px;
+    width: auto;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
   }
 }
 

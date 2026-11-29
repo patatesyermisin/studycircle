@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import usePublicRooms from '../hooks/usePublicRooms'
+import { useMemo, useState } from 'react'
+import useRoomSearch from '../hooks/useRoomSearch'
+import { EMPTY_FILTERS, toServerFilters } from '../lib/roomFilters'
 import CreateRoomForm from '../features/rooms/CreateRoomForm'
 import JoinByCodeForm from '../features/rooms/JoinByCodeForm'
 import RoomList from '../features/rooms/RoomList'
@@ -9,7 +10,9 @@ import './RoomsPage.css'
 
 function LobbyBrowser({ studyRoom, initialSearch }) {
   const [search, setSearch] = useState(initialSearch)
-  const publicRooms = usePublicRooms(search)
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const serverFilters = useMemo(() => toServerFilters(filters), [filters])
+  const publicRooms = useRoomSearch(search, serverFilters)
   const { busy } = studyRoom
 
   async function handleJoin(roomId) {
@@ -22,9 +25,6 @@ function LobbyBrowser({ studyRoom, initialSearch }) {
     <div className="rooms-page">
       <header className="rooms-page-header">
         <h1 className="rooms-page-title">Çalışma Odaları</h1>
-        <p className="rooms-page-subtitle">
-          Bir lobiye katıl, kendi sayacını başlat ve birlikte çalıştığın kişileri canlı gör.
-        </p>
       </header>
 
       {studyRoom.notice && (
@@ -45,10 +45,17 @@ function LobbyBrowser({ studyRoom, initialSearch }) {
       <div className="rooms-page-grid">
         <RoomList
           rooms={publicRooms.rooms}
+          total={publicRooms.total}
+          facets={publicRooms.facets}
+          legacy={publicRooms.legacy}
           status={publicRooms.status}
           error={publicRooms.error}
           search={search}
           onSearchChange={setSearch}
+          filters={filters}
+          activeFilterCount={Object.keys(serverFilters).length}
+          onFiltersChange={setFilters}
+          onClearFilters={() => setFilters(EMPTY_FILTERS)}
           onRetry={publicRooms.reload}
           onJoin={handleJoin}
           joinDisabled={busy}

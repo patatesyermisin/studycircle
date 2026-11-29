@@ -47,6 +47,63 @@ export async function updateMyProfile({ displayName, username, bio, countryCode 
   return { data: profile, error: null }
 }
 
+// Gelişmiş profil (roller, eğitim, mesleki bilgiler, diller) ve paylaşım ayarları.
+// Bu bilgiler profiles tablosunda DEĞİL, Data API'ye kapalı private.profile_details tablosundadır;
+// yalnızca RPC ile okunur/yazılır. Başkalarının bilgileri get_user_profile → details ile,
+// görünürlüğe göre sunucuda süzülmüş olarak gelir. Bu bilgiler profileCache'e konmaz (izleyiciye göre değişir).
+export function toProfileDetails(row) {
+  return {
+    roles: row?.roles ?? [],
+    rolesVisibility: row?.roles_visibility ?? 'only_me',
+    educationLevel: row?.education_level ?? '',
+    educationStage: row?.education_stage ?? '',
+    // Katalog bölümü/üniversitesi seçildiyse kimliği; elle girildiyse yalnızca metin.
+    departmentId: row?.department_id ?? '',
+    department: row?.department ?? '',
+    educationVisibility: row?.education_visibility ?? 'only_me',
+    universityId: row?.university_id ?? '',
+    university: row?.university ?? '',
+    schoolVisibility: row?.school_visibility ?? 'only_me',
+    gradeVisibility: row?.grade_visibility ?? 'only_me',
+    company: row?.company ?? '',
+    expertise: row?.expertise ?? '',
+    workVisibility: row?.work_visibility ?? 'only_me',
+    languages: row?.languages ?? [],
+    languagesVisibility: row?.languages_visibility ?? 'only_me',
+  }
+}
+
+export async function fetchMyProfileDetails() {
+  const { data, error } = await rpc('get_my_profile_details')
+  if (error) return { data: null, error }
+  return { data: toProfileDetails(data), error: null }
+}
+
+export async function updateMyProfileDetails(details) {
+  const { data, error } = await rpc('update_my_profile_details', {
+    p_details: {
+      roles: details.roles,
+      roles_visibility: details.rolesVisibility,
+      education_level: details.educationLevel || null,
+      education_stage: details.educationStage || null,
+      department_id: details.departmentId || null,
+      department: details.departmentId ? null : details.department.trim() || null,
+      education_visibility: details.educationVisibility,
+      university_id: details.universityId || null,
+      university: details.universityId ? null : details.university.trim() || null,
+      school_visibility: details.schoolVisibility,
+      grade_visibility: details.gradeVisibility,
+      company: details.company.trim() || null,
+      expertise: details.expertise.trim() || null,
+      work_visibility: details.workVisibility,
+      languages: details.languages,
+      languages_visibility: details.languagesVisibility,
+    },
+  })
+  if (error) return { data: null, error }
+  return { data: toProfileDetails(data), error: null }
+}
+
 // Storage'daki dosyayı Storage API ile siler (SQL ile değil). Storage politikası profilde
 // KULLANILAN dosyanın silinmesine izin vermez; bu durumda istek hiçbir şeyi silmez.
 // Başarısız olursa sorun değil: bir sonraki yüklemeden önce kullanılmayan dosyalar yeniden temizlenir.

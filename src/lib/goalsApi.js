@@ -31,6 +31,33 @@ export async function fetchGoalsForDate(userId, goalDate) {
   return { data: data ? data.map(toGoal) : null, error }
 }
 
+// Hedefler ve Takvim sayfaları: tarih aralığındaki hedefler (en fazla 500).
+export async function fetchGoalsInRange(userId, fromDate, toDate) {
+  if (!supabase) return notConfigured()
+
+  let query = supabase.from('goals').select(GOAL_COLUMNS).eq('user_id', userId)
+  if (fromDate) query = query.gte('goal_date', fromDate)
+  if (toDate) query = query.lte('goal_date', toDate)
+  const { data, error } = await query
+    .order('goal_date', { ascending: true })
+    .order('created_at', { ascending: true })
+    .limit(500)
+
+  return { data: data ? data.map(toGoal) : null, error }
+}
+
+// Başlık ve/veya tarih düzenleme (izinli kolonlar: title, is_completed, goal_date).
+export async function updateGoal(goalId, { title, goalDate }) {
+  if (!supabase) return notConfigured()
+
+  const patch = {}
+  if (title !== undefined) patch.title = title
+  if (goalDate !== undefined) patch.goal_date = goalDate
+  const { data, error } = await supabase.from('goals').update(patch).eq('id', goalId).select(GOAL_COLUMNS).single()
+
+  return { data: data ? toGoal(data) : null, error }
+}
+
 export async function createGoal(userId, { title, goalDate }) {
   if (!supabase) return notConfigured()
 

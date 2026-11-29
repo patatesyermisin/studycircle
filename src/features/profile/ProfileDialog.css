@@ -102,6 +102,71 @@
   font-size: 0.875rem;
 }
 
+.profile-details-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-role-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.profile-detail-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.profile-detail-row {
+  display: grid;
+  grid-template-columns: minmax(120px, auto) minmax(0, 1fr);
+  gap: 4px 12px;
+}
+
+.profile-detail-row dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.profile-detail-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .profile-detail-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .profile-dialog-safety {
   display: flex;
   flex-wrap: wrap;

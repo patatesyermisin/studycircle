@@ -7,24 +7,24 @@
 .streak-card-content {
   position: relative;
   z-index: 1;
-  max-width: 60%;
+  max-width: min(100%, 360px);
 }
 
-.streak-card-days {
-  margin: 0 0 6px;
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.streak-card-message {
-  margin: 0;
+.streak-card-skeleton {
+  height: 150px;
 }
 
 .streak-card-art {
   position: absolute;
   right: 8px;
   bottom: 0;
-  width: 140px;
+  width: 110px;
   height: auto;
+  opacity: 0.7;
+}
+
+@media (max-width: 480px) {
+  .streak-card-art {
+    display: none;
+  }
 }

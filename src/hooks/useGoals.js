@@ -39,6 +39,9 @@ export default function useGoals(userId) {
     setReloadToken((token) => token + 1)
   }, [])
 
+  // Hedefler/Takvim sayfasında yapılan değişiklikten sonra yükleme ekranı göstermeden yeniler.
+  const refresh = useCallback(() => setReloadToken((token) => token + 1), [])
+
   function markPending(id, pending) {
     setPendingIds((current) => {
       const next = new Set(current)
@@ -103,5 +106,6 @@ export default function useGoals(userId) {
     toggleGoal,
     removeGoal,
     reload,
+    refresh,
   }
 }

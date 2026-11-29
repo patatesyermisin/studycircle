@@ -1,4 +1,5 @@
 import { primeProfile } from './profileCache'
+import { toStudySummary } from './statsApi'
 import { supabase } from './supabaseClient'
 
 // Kullanıcı arama, profil görüntüleme, arkadaşlık işlemleri ve çevrim içi sinyali.
@@ -51,6 +52,11 @@ function toUserCard(row) {
     // Yalnızca profil penceresinde (get_user_profile) gelir.
     blockedByMe: row.blocked_by_me ?? false,
     canMessage: row.can_message ?? false,
+    // Gelişmiş profil: yalnızca get_user_profile'da ve yalnızca izleyicinin görmesine izin verilen
+    // alanlar gelir (sunucu süzer). Gelmeyen alan gösterilmez.
+    details: row.details ?? {},
+    // Çalışma istatistikleri: kendin için her zaman; başkaları için yalnızca paylaşıldıysa (sunucu süzer).
+    stats: toStudySummary(row.stats),
   }
   // Aynı kişinin avatarı lobi ve sohbette de güncel görünsün.
   primeProfile({
